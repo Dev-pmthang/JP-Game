@@ -3,10 +3,10 @@ import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CharacterVisual } from '../../src/core/schemas/character';
 import type { StageOptions } from '../../src/game/createStage';
-import { PhaserStage, STAGE_START_TIMEOUT_MS, type StageStatus } from '../../src/game/PhaserStage';
+import { StageHost, STAGE_START_TIMEOUT_MS, type StageStatus } from '../../src/game/StageHost';
 import type { StageHandle } from '../../src/game/StageHandle';
 
-// The component under test is the real one; only Phaser itself is replaced.
+// The component under test is the real one; only the renderer itself is replaced.
 const fake = vi.hoisted(() => ({
   options: null as StageOptions | null,
   destroyed: 0,
@@ -14,7 +14,7 @@ const fake = vi.hoisted(() => ({
 }));
 
 vi.mock('../../src/game/createStage', () => ({
-  createStage: (_parent: HTMLElement, options: StageOptions): StageHandle => {
+  createStage: async (_parent: HTMLElement, options: StageOptions): Promise<StageHandle> => {
     if (fake.throwOnCreate) throw new Error('WebGL is not available');
     fake.options = options;
     return { handleEvent: () => undefined, destroy: () => void fake.destroyed++ };
@@ -28,7 +28,7 @@ let finished: number;
 
 function mount() {
   return render(
-    <PhaserStage
+    <StageHost
       left={visual}
       right={visual}
       label="Arena"

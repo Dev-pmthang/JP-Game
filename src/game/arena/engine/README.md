@@ -1,0 +1,20 @@
+# Arena engine
+
+These modules come from the owner's Momo-Kana project (branch `feature/kho-nhan-vat`,
+commit `6c43159`) and are kept in their original JavaScript, so later changes
+there can be carried over file by file. The `.d.ts` file next to each one is
+the typed surface the rest of the game uses. ESLint skips this folder.
+
+| File | What it draws |
+| --- | --- |
+| `paper.js` | A full-body painting cut into body, forearms and weapon, moved by joints, with hair and cloth that trail the body. |
+| `stage.js` | The shrine painting laid out in depth: far view, gate, trees and lanterns. |
+| `fx.js` | Effects of ordinary blows: sword waves, star shots, impacts, petals. |
+| `cine.js` | Set pieces of skills, ultimates and finishers. |
+| `mesh.js` | Shared maths. |
+
+Changes made here, compared with the source:
+
+- `paper.js`: a `flip` argument mirrors a fighter (scale, shadow, hair lag, lighting, weapon tip), so either fighter can stand on either side.
+- `stage.js`: the layers are loaded from addresses given by the caller instead of `/art/`.
+- `mesh.js`: only the maths the four modules use.

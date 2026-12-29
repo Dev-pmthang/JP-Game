@@ -98,6 +98,61 @@ rt {
   outline-offset: 3px;
 }
 
+/* The arena's frame: as tall as the screen allows, and never so wide that the painting runs out at the sides. */
+.arena-frame {
+  --arena-height: clamp(210px, 40vh, 420px);
+  height: var(--arena-height);
+  max-width: calc(var(--arena-height) * 3);
+}
+
+/* Damage rising from the fighter who was struck. The delay, set per blow, is the moment the blow lands. */
+.arena-damage {
+  position: absolute;
+  top: 30%;
+  z-index: 5;
+  width: 40%;
+  text-align: center;
+  pointer-events: none;
+  font-size: clamp(22px, 3.4vw, 40px);
+  font-weight: 900;
+  color: #fff;
+  text-shadow:
+    0 0 4px #a80033,
+    2px 2px 0 #a80033,
+    -2px -2px 0 #a80033,
+    -2px 2px 0 #a80033,
+    2px -2px 0 #a80033;
+  animation: arena-damage 1.5s ease-out both;
+}
+.arena-damage[data-side='left'] {
+  left: 4%;
+}
+.arena-damage[data-side='right'] {
+  right: 4%;
+}
+.arena-damage[data-tier='ultimate'],
+.arena-damage[data-tier='finisher'] {
+  font-size: clamp(28px, 4.6vw, 56px);
+  color: #fde047;
+}
+@keyframes arena-damage {
+  0% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.6);
+  }
+  18% {
+    opacity: 1;
+    transform: translateY(0) scale(1.15);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-46px) scale(1);
+  }
+}
+
 /* The name of a move appearing on the arena. It is removed by a timer, so it stays readable without motion. */
 .skill-callout {
   animation: callout-in 0.22s ease-out both;

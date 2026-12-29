@@ -107,7 +107,7 @@ How it works, and what follows from it:
 
 Fighters are defined in `public/data/characters.json`: name, HP and attack multipliers, question packs, moves and looks. Each fighter has an ordinary move, used on every correct answer, and a special move, released on every third correct answer in a row as a critical hit. The count restarts after a wrong answer or a timeout, and the number 3 is a setting (0 switches specials off). Random critical hits are off by default and can be switched on in the settings.
 
-The two included fighters, Momo and Yuki, are shown from the project owner's own illustrations (`public/characters/`, arena in `public/backgrounds/`). A fighter without artwork is drawn by code. To show a fighter from your own artwork, add a sprite sheet and point the fighter at it; three frames (ready, striking, struck) are enough. `docs/CHARACTER_ART.md` explains the format. No artwork is included in this project.
+The two included fighters, Momo and Yuki, are shown from the project owner's own illustrations (`public/characters/`, arena in `public/backgrounds/`). In a browser with WebGL 2 they are full-length paintings moved by joints on a shrine with depth; otherwise three still poses each are used. The blow that knocks the opponent out is the fighter's finisher. A fighter without artwork is drawn by code. To show a fighter from your own artwork, add a sprite sheet and point the fighter at it; three frames (ready, striking, struck) are enough. `docs/CHARACTER_ART.md` explains the format. No artwork is included in this project.
 
 ## Question packs
 
@@ -133,7 +133,8 @@ To add your own questions use the **Question packs** screen, which also offers a
 src/core/            Rules and data schemas in pure TypeScript. No React, Phaser or browser APIs.
 src/application/     Use cases, ports (interfaces), services, the preferences store.
 src/infrastructure/  Implementations of the ports: content loading, IndexedDB, file readers.
-src/game/            The Phaser arena. It plays back what the rules decided and holds no rules.
+src/game/            The arena: jointed fighters in 2.5D (three.js, src/game/arena), with a sprite
+                     stage (Phaser) as fallback. It plays back what the rules decided and holds no rules.
 src/pages/, src/components/, src/app/   The React interface.
 src/localization/    Vietnamese and English text.
 tests/               unit, integration (jsdom) and e2e (browser) tests.
@@ -143,4 +144,4 @@ ESLint enforces the direction of the dependencies. `DEVELOPMENT_PLAN.md` has the
 
 ## Third-party software
 
-React, Phaser, Vite, Tailwind CSS, Zod, Zustand, Dexie, Papa Parse, SheetJS, Mammoth and PDF.js, each under its own open-source licence, and the Noto Sans JP font under the SIL Open Font License. Versions are in `package.json`.
+React, three.js, Phaser, Vite, Tailwind CSS, Zod, Zustand, Dexie, Papa Parse, SheetJS, Mammoth and PDF.js, each under its own open-source licence, and the Noto Sans JP font under the SIL Open Font License. Versions are in `package.json`.

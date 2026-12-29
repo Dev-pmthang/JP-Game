@@ -79,6 +79,31 @@ The included fighters, Momo and Yuki, use two more settings.
 
 Several fighters may share one sheet: Momo and Yuki both use `characters/poses.webp`, three frames wide and two high, with Momo on frames 0–2 and Yuki on frames 3–5.
 
+## Jointed paintings and the 2.5D arena
+
+Momo and Yuki also carry a full-length painting that is moved by joints. When both fighters of a battle have one and the browser has WebGL 2, the battle is shown on the 2.5D arena instead of from the sprite sheet.
+
+```json
+"arenaLayers": "backgrounds/shrine",
+"rig": {
+  "key": "momo",
+  "layers": "characters/momo/layers.webp",
+  "relief": "characters/momo/relief.webp"
+}
+```
+
+- `rig.layers` is the painting cut into body, forearms and weapon, laid out on one sheet. `rig.relief` is its relief, which the light of lanterns and spells rolls over.
+- `rig.key` names the set of joints and movements made for that exact painting. Two exist: `momo` (a blade: runs up to the target) and `yuki` (a staff: stays back and casts). They live in `src/game/arena/engine/paper.js` and are listed in `src/game/arena/plan.ts`. A new painting needs its own rig there; the data alone cannot describe one.
+- `arenaLayers` is a folder with the arena cut by depth: `far.webp`, `gate.webp`, `trees.webp`, `lamps.webp`. Only the shrine's layout exists.
+- Each painting faces one way (Momo right, Yuki left). On the other side it is mirrored.
+- Keep the sprite sheet: it is what is shown without WebGL 2, or when a painting fails to load.
+
+The sheets were made in the owner's Momo-Kana project (`layers.py`, `depth.py`); this project only uses the results.
+
+## Four tiers of move
+
+`"trigger": "finisher"` is the fourth tier: the blow that knocks the opponent out is shown and named as the attacker's finisher. Its `damageMultiplier` is not used, because the damage is that of the move that earned the blow. A fighter without a finisher keeps the move that dealt the knockout.
+
 ## Three tiers of move
 
 A fighter's `skills` hold one move for each `trigger`: `"normal"` for every correct answer, `"critical"` for the skill (every third correct answer in a row by default) and `"ultimate"` for the ultimate (every fifth). A fighter without an ultimate simply never uses one.

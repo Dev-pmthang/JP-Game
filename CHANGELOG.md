@@ -2,6 +2,29 @@
 
 Newest first. Phase numbers follow `MASTER_IMPLEMENTATION.md`.
 
+## 1.4.0 — Jointed fighters on a 2.5D arena, finishers (2026-12-29)
+
+### Added
+- A new arena, used whenever both fighters have a jointed painting: Momo and Yuki are shown full length and really move. Each painting is cut into body, forearms and weapon and moved by joints, with hair and cloth that trail the body, a shadow on the floor and light from the lanterns and from spells. The shrine is laid out in depth (far view, gate, trees, lanterns), so the camera can swing, close in and cut. It is drawn with three.js, which is downloaded only when a stage opens.
+- Every tier of move has its own staging: an ordinary blow, a skill, an ultimate with a cut-in and the fighter's own backdrop, and a finisher in slow motion.
+- Finishers: a fourth tier of move (`trigger: "finisher"`). The blow that knocks the opponent out is the attacker's finisher, also when it is the opponent punishing a mistake. A finisher only names and stages the blow; the damage is that of the move that earned it.
+- Either fighter can stand on either side, and a fighter can face herself: a painting drawn for the other side is mirrored, effects included.
+- Damage numbers rise from the fighter who was struck at the moment the blow lands, and the HP on screen waits for that moment too.
+- New character data: `visual.rig` (`key`, `layers`, `relief`) and `visual.arenaLayers`. New setting `battle.stagedMoveDuration` (4.5 s): the longest the battle waits for a skill, an ultimate or a finisher to be shown. It is not shortened by the battle speed.
+- With reduced motion requested, the arena keeps the camera still and plays big moves as their plain clip, without cut-in or backdrop.
+
+### Changed
+- The battle screen: the arena sits in a frame with both fighters' cards (name, HP, life bar in pink and violet) and the clock over its top edge. The arena is taller, and never wider than three times its height.
+- The moves are renamed after their staging. Momo — 斬 Trảm, 花嵐 Bão Hoa, 桜花満開 Anh Đào Mãn Khai, 一閃 Nhất Thiểm. Yuki — 星 Tinh Đạn, 星雨 Mưa Sao, 月蝕 Nguyệt Thực, 月落 Nguyệt Lạc. Their IDs changed with them.
+- The sprite stage (Phaser) is now the fallback: it is used when a fighter has no jointed painting, when the browser has no WebGL 2, or when the paintings fail to load. It is downloaded only then.
+- `src/game/createStage` chooses the renderer and returns a promise; the React host is `src/game/StageHost` (was `PhaserStage`).
+
+### Not changed
+- The rule for skills and ultimates stays at every third and every fifth correct answer in a row (`damage.specialEvery`, `damage.ultimateEvery`). Momo-Kana uses every second and third; both numbers can be set under Settings.
+
+### Not included
+- The 20 stage fighters, the quest mode and the collection of Momo-Kana's newest branch.
+
 ## 1.3.0 — Momo and Yuki, ultimate moves (2026-12-29)
 
 ### Added

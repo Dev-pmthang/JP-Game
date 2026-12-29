@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useContent } from '../app/providers/ContentProvider';
 import { usePlayerData } from '../app/providers/PlayerDataProvider';
 import { useAppStore } from '../application/store/appStore';
-import { BattleHud } from '../components/battle/BattleHud';
+import { ARENA_HEADROOM, BattleHud } from '../components/battle/BattleHud';
 import { PauseOverlay } from '../components/battle/PauseOverlay';
 import { SkillCallout, type Callout } from '../components/battle/SkillCallout';
 import { NeonLink } from '../components/common/NeonButton';
@@ -81,7 +81,11 @@ function BattleArena({ player, opponent }: BattleArenaProps) {
     enabled: stageSettled,
     onEvent: (event: BattleEvent) => {
       stageRef.current?.handleEvent(event);
-      if (event.type === 'answerResolved') setCallout((last) => ({ hit: event.resolution.hit, id: (last?.id ?? 0) + 1 }));
+      if (event.type === 'answerResolved') {
+        const { hit } = event.resolution;
+        const landsInMs = stageRef.current?.impactDelayMs?.(hit) ?? 0;
+        setCallout((last) => ({ hit, id: (last?.id ?? 0) + 1, landsInMs }));
+      }
     },
     onFinished: (result: BattleResult) => {
       setLastBattle({ result, playerId: player.id, opponentId: opponent.id });
@@ -132,16 +136,15 @@ function BattleArena({ player, opponent }: BattleArenaProps) {
           {t.battle.state[snapshot.state]}
         </p>
 
-        <BattleHud snapshot={snapshot} playerName={playerName} opponentName={opponentName} onPause={pause} />
-
-        <div className="relative mb-3">
+        <BattleHud snapshot={snapshot} playerName={playerName} opponentName={opponentName} onPause={pause} blow={callout}>
           <BattleStage
             left={player.visual}
             right={opponent.visual}
             label={t.battle.stageLabel(playerName, opponentName)}
             loadingText={t.battle.stageLoading}
             errorText={t.battle.stageError}
-            className="h-[26vh] min-h-44 w-full rounded-xl ring-1 ring-neon-pink/40 sm:h-[36vh]"
+            className="h-full w-full"
+            headroom={ARENA_HEADROOM}
             onStatusChange={onStageStatus}
             onAttackAnimationComplete={battle.completeAnimation}
           />
@@ -149,12 +152,12 @@ function BattleArena({ player, opponent }: BattleArenaProps) {
           {ending && (
             <p
               data-testid="ending"
-              className="pointer-events-none absolute inset-x-0 top-3 text-center text-4xl font-black tracking-wider text-neon-yellow drop-shadow-[0_0_18px_rgb(250_204_21/0.8)] sm:text-6xl"
+              className="pointer-events-none absolute inset-x-0 top-1/2 z-10 -translate-y-1/2 text-center text-4xl font-black tracking-wider text-neon-yellow drop-shadow-[0_2px_10px_rgb(0_0_0/0.9)] sm:text-6xl"
             >
               {ending}
             </p>
           )}
-        </div>
+        </BattleHud>
 
         {/* While paused the question is removed from the page, so a pause gives no extra reading time. */}
         {paused ? (

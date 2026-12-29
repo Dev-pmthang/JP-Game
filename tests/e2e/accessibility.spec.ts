@@ -25,7 +25,16 @@ const pages: [name: string, open: (page: Page) => Promise<void>][] = [
   ['main menu', async (page) => void (await page.goto('./'))],
   ['fighter selection', async (page) => void (await page.goto('./#/select'))],
   ['two-player lobby', async (page) => void (await page.goto('./#/versus'))],
-  ['fighters and moves', async (page) => void (await page.goto('./#/fighters'))],
+  [
+    'fighters and moves',
+    async (page) => {
+      await page.goto('./#/fighters');
+      // Checked once the stage is up and the buttons have finished changing colour, not halfway through.
+      await expect(page.locator('[data-stage="ready"]')).toBeVisible({ timeout: 20_000 });
+      await expect(page.getByRole('button', { name: 'Thử chiêu Trảm' })).toBeEnabled();
+      await page.waitForTimeout(400);
+    },
+  ],
   ['practice', async (page) => void (await page.goto('./#/practice'))],
   ['review, empty', async (page) => void (await page.goto('./#/review'))],
   ['progress, empty', async (page) => void (await page.goto('./#/progress'))],

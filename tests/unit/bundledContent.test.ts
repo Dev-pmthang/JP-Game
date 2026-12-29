@@ -12,6 +12,7 @@ import { ContentManifestSchema } from '../../src/core/schemas/manifest';
 import { isPlayable, QuestionSetSchema } from '../../src/core/schemas/question';
 import { parseOrThrow } from '../../src/core/schemas/validate';
 import { parseFurigana, stripFurigana } from '../../src/core/util/furigana';
+import { planArena, RIGS } from '../../src/game/arena/plan';
 
 const publicDir = resolve(import.meta.dirname, '../../public');
 const readJson = (path: string): unknown => JSON.parse(readFileSync(resolve(publicDir, path), 'utf8'));
@@ -40,6 +41,24 @@ describe('bundled content', () => {
     }
   });
 
+  it('gives every fighter a jointed painting the arena has a rig for, and the arena its layers', () => {
+    const [momo, yuki] = content.characters;
+    if (!momo || !yuki) throw new Error('Two fighters are bundled');
+    for (const character of content.characters) {
+      const { rig, arenaLayers } = character.visual;
+      expect(rig && RIGS.has(rig.key), character.id).toBe(true);
+      for (const file of [rig?.layers, rig?.relief, ...['far', 'gate', 'trees', 'lamps'].map((layer) => `${arenaLayers}/${layer}.webp`)]) {
+        expect(existsSync(resolve(publicDir, file ?? '')), character.id + ' ' + file).toBe(true);
+      }
+    }
+    // Any pairing can be staged, including a fighter against herself.
+    for (const [left, right] of [[momo, yuki], [yuki, momo], [momo, momo], [yuki, yuki]] as const) {
+      const plan = planArena({ left: left.visual, right: right.visual });
+      expect(plan?.layers).toBe('backgrounds/shrine');
+      expect([plan?.fighters.left.rig, plan?.fighters.right.rig]).toEqual([RIGS.get(left.id), RIGS.get(right.id)]);
+    }
+  });
+
   it('gives every fighter pictures, a sheet of poses that plays, an arena, and a move of each tier', () => {
     for (const character of content.characters) {
       const { portrait, fullBody, sheet, arena } = character.visual;
@@ -51,10 +70,11 @@ describe('bundled content', () => {
       expect(plan, character.id).not.toBeNull();
       expect([...(plan?.supplied ?? [])].sort()).toEqual(['attack', 'defeat', 'hit', 'idle', 'skill']);
       expect(character.visual.framing).toBe('bust');
-      expect(character.skills.map((skill) => skill.trigger)).toEqual(['normal', 'critical', 'ultimate']);
+      expect(character.skills.map((skill) => skill.trigger)).toEqual(['normal', 'critical', 'ultimate', 'finisher']);
       for (const skill of character.skills) expect(isSkillEffectName(skill.effect), skill.id).toBe(true);
     }
     // The two fighters share one sheet, three frames each, and never the same frame.
+    // The sheet is what the sprite stage falls back to; the jointed arena uses the paintings below.
     const frames = content.characters.map((character) => planSpriteSheet(character.visual)?.clips.idle.start);
     expect(frames).toEqual([0, 3]);
   });

@@ -7,7 +7,7 @@ import { NeonButton } from '../components/common/NeonButton';
 import { PageShell } from '../components/common/PageShell';
 import { FighterPortrait } from '../components/menu/FighterPortrait';
 import type { HitInfo } from '../core/battle/types';
-import { tierOf } from '../core/character/moveTier';
+import { tierOf, type MoveTier } from '../core/character/moveTier';
 import type { Character, Skill } from '../core/schemas/character';
 import { localize, type LocalizedText } from '../core/schemas/localized';
 import { hasFuriganaMarkup, stripFurigana } from '../core/util/furigana';
@@ -26,12 +26,13 @@ function demoHit(skill: Skill): HitInfo {
     target: 'right',
     damage: 0,
     hpLost: 0,
-    critical: skill.trigger !== 'normal',
+    critical: skill.trigger === 'critical' || skill.trigger === 'ultimate',
     combo: 0,
     skill,
     targetHpBefore: 1,
     targetHp: 1,
-    ko: false,
+    // Only shown: the partner gets up again once the finisher has played.
+    ko: skill.trigger === 'finisher',
   };
 }
 
@@ -100,10 +101,17 @@ interface MoveTrialProps {
   ultimateEvery: number;
 }
 
-const BADGE: Record<'normal' | 'special' | 'ultimate', string> = {
+const BADGE: Record<MoveTier, string> = {
   normal: 'bg-slate-600 text-white',
   special: 'bg-neon-yellow text-ink',
   ultimate: 'bg-neon-pink-deep text-white',
+  finisher: 'bg-violet-700 text-white',
+};
+const CARD_RING: Record<MoveTier, string> = {
+  normal: 'ring-white/10',
+  special: 'ring-neon-yellow/60',
+  ultimate: 'ring-neon-pink/60',
+  finisher: 'ring-violet-400/70',
 };
 
 function MoveName({ name, badge, kind }: { name: LocalizedText; badge: string; kind: keyof typeof BADGE }) {
@@ -151,6 +159,8 @@ function MoveTrial({ fighter, partner, specialEvery, ultimateEvery }: MoveTrialP
   const name = localize(fighter.name, language);
   const when = (skill: Skill): string => {
     switch (skill.trigger) {
+      case 'finisher':
+        return t.fighters.whenFinisher;
       case 'ultimate':
         return ultimateEvery > 0 ? t.fighters.whenUltimate(ultimateEvery) : t.fighters.whenOff;
       case 'critical':
@@ -161,7 +171,12 @@ function MoveTrial({ fighter, partner, specialEvery, ultimateEvery }: MoveTrialP
         return t.fighters.whenNormal;
     }
   };
-  const badgeText = { normal: t.fighters.normalBadge, special: t.fighters.specialBadge, ultimate: t.fighters.ultimateBadge };
+  const badgeText: Record<MoveTier, string> = {
+    normal: t.fighters.normalBadge,
+    special: t.fighters.specialBadge,
+    ultimate: t.fighters.ultimateBadge,
+    finisher: t.fighters.finisherBadge,
+  };
 
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
@@ -173,7 +188,7 @@ function MoveTrial({ fighter, partner, specialEvery, ultimateEvery }: MoveTrialP
             label={t.fighters.stageLabel(name)}
             loadingText={t.battle.stageLoading}
             errorText={t.battle.stageError}
-            className="aspect-video w-full rounded-xl ring-1 ring-neon-pink/40"
+            className="aspect-video w-full overflow-hidden rounded-2xl bg-[#2a143c] ring-2 ring-pink-200/40"
             onStatusChange={onStageStatus}
             onAttackAnimationComplete={onMoveDone}
           />
@@ -194,11 +209,12 @@ function MoveTrial({ fighter, partner, specialEvery, ultimateEvery }: MoveTrialP
               <li
                 key={skill.id}
                 data-tier={tier}
-                className={`panel rounded-xl p-4 ring-1 ${tier === 'ultimate' ? 'ring-neon-pink/60' : tier === 'special' ? 'ring-neon-yellow/60' : 'ring-white/10'}`}
+                className={`panel rounded-xl p-4 ring-1 ${CARD_RING[tier]}`}
               >
                 <MoveName name={skill.name} badge={badgeText[tier]} kind={tier} />
                 <p className="mt-1 text-sm text-slate-300">
-                  {t.element[skill.element]} · {t.fighters.power(Number(skill.damageMultiplier.toFixed(2)))}
+                  {t.element[skill.element]}
+                  {tier !== 'finisher' && <> · {t.fighters.power(Number(skill.damageMultiplier.toFixed(2)))}</>}
                 </p>
                 <p className="text-sm text-slate-300">{when(skill)}</p>
                 <NeonButton

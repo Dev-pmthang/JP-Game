@@ -13,8 +13,8 @@
     },
     "level": "N5",
     "description": {
-      "vi": "Kiếm sĩ tóc hồng buộc cao, tai báo đốm, khoác haori hoa anh đào. Ra đòn nhanh và dứt khoát bằng katana.",
-      "en": "A swordswoman with a high pink ponytail, leopard ears and a cherry blossom haori. Fast and decisive with her katana."
+      "vi": "Kiếm sĩ tóc hồng buộc cao, tai báo đốm, khoác haori hoa anh đào. Lao tới chém bằng katana, nhanh và dứt khoát.",
+      "en": "A swordswoman with a high pink ponytail, leopard ears and a cherry blossom haori. She runs in and cuts with her katana, fast and decisive."
     },
     "questionSetIds": [
       "pack_n5_starter"
@@ -29,11 +29,11 @@
     ],
     "skills": [
       {
-        "id": "sakura_slash",
+        "id": "zan",
         "name": {
-          "ja": "桜[さくら]斬[ぎ]り",
-          "vi": "Anh Đào Trảm",
-          "en": "Sakura Slash"
+          "ja": "斬[ざん]",
+          "vi": "Trảm",
+          "en": "Slash"
         },
         "element": "slash",
         "effect": "fire_slash",
@@ -41,11 +41,11 @@
         "trigger": "normal"
       },
       {
-        "id": "petal_blade_wave",
+        "id": "hana_arashi",
         "name": {
-          "ja": "花吹雪[はなふぶき]の剣波[けんぱ]",
-          "vi": "Sóng Kiếm Hoa Vũ",
-          "en": "Petal Blade Wave"
+          "ja": "花嵐[はなあらし]",
+          "vi": "Bão Hoa",
+          "en": "Flower Storm"
         },
         "element": "slash",
         "effect": "cross_slash",
@@ -53,16 +53,28 @@
         "trigger": "critical"
       },
       {
-        "id": "cherry_cross_slash",
+        "id": "ouka_mankai",
         "name": {
-          "ja": "桜花[おうか]十字斬[じゅうじぎ]り",
-          "vi": "Thập Tự Anh Đào Trảm",
-          "en": "Cherry Cross Slash"
+          "ja": "桜花満開[おうかまんかい]",
+          "vi": "Anh Đào Mãn Khai",
+          "en": "Cherry Blossoms in Full Bloom"
         },
         "element": "slash",
         "effect": "cross_slash",
         "damageMultiplier": 1.4,
         "trigger": "ultimate"
+      },
+      {
+        "id": "issen",
+        "name": {
+          "ja": "一閃[いっせん]",
+          "vi": "Nhất Thiểm",
+          "en": "Single Flash"
+        },
+        "element": "slash",
+        "effect": "cross_slash",
+        "damageMultiplier": 1,
+        "trigger": "finisher"
       }
     ],
     "visual": {
@@ -72,6 +84,12 @@
       "frameWidth": 512,
       "frameHeight": 512,
       "arena": "backgrounds/shrine.webp",
+      "arenaLayers": "backgrounds/shrine",
+      "rig": {
+        "key": "momo",
+        "layers": "characters/momo/layers.webp",
+        "relief": "characters/momo/relief.webp"
+      },
       "palette": {
         "primary": "#f472b6",
         "secondary": "#7f1d4e",
@@ -133,8 +151,8 @@
     },
     "level": "N5",
     "description": {
-      "vi": "Pháp sư tóc tím, tai mèo, khoác áo choàng và cầm trượng trăng khuyết. Dùng phép sao và tia sáng tím, bền bỉ hơn nhưng ra đòn nhẹ hơn.",
-      "en": "A purple-haired mage with cat ears, a cloak and a crescent moon staff. Casts star spells and violet rays; tougher, but hits a little lighter."
+      "vi": "Pháp sư tóc tím, tai mèo, khoác áo choàng và cầm trượng trăng khuyết. Đứng xa bắn sao và gọi trăng, bền bỉ hơn nhưng ra đòn nhẹ hơn.",
+      "en": "A purple-haired mage with cat ears, a cloak and a crescent moon staff. She stays back, shoots stars and calls down the moon; tougher, but hits a little lighter."
     },
     "questionSetIds": [
       "pack_n5_starter"
@@ -149,11 +167,11 @@
     ],
     "skills": [
       {
-        "id": "violet_ray",
+        "id": "hoshi",
         "name": {
-          "ja": "紫光[しこう]の矢[や]",
-          "vi": "Tử Quang Tiễn",
-          "en": "Violet Ray"
+          "ja": "星[ほし]",
+          "vi": "Tinh Đạn",
+          "en": "Star Shot"
         },
         "element": "arcane",
         "effect": "lightning_bolt",
@@ -161,11 +179,11 @@
         "trigger": "normal"
       },
       {
-        "id": "star_spell",
+        "id": "seiu",
         "name": {
-          "ja": "星[ほし]の術[じゅつ]",
-          "vi": "Tinh Tú Thuật",
-          "en": "Star Spell"
+          "ja": "星雨[せいう]",
+          "vi": "Mưa Sao",
+          "en": "Star Rain"
         },
         "element": "arcane",
         "effect": "star_burst",
@@ -173,16 +191,28 @@
         "trigger": "critical"
       },
       {
-        "id": "crescent_starburst",
+        "id": "gesshoku",
         "name": {
-          "ja": "三日月[みかづき]星爆[せいばく]",
-          "vi": "Nguyệt Khuyết Tinh Bạo",
-          "en": "Crescent Starburst"
+          "ja": "月蝕[げっしょく]",
+          "vi": "Nguyệt Thực",
+          "en": "Lunar Eclipse"
         },
         "element": "arcane",
         "effect": "star_burst",
         "damageMultiplier": 1.4,
         "trigger": "ultimate"
+      },
+      {
+        "id": "getsuraku",
+        "name": {
+          "ja": "月落[げつらく]",
+          "vi": "Nguyệt Lạc",
+          "en": "Moonfall"
+        },
+        "element": "arcane",
+        "effect": "star_burst",
+        "damageMultiplier": 1,
+        "trigger": "finisher"
       }
     ],
     "visual": {
@@ -192,6 +222,12 @@
       "frameWidth": 512,
       "frameHeight": 512,
       "arena": "backgrounds/shrine.webp",
+      "arenaLayers": "backgrounds/shrine",
+      "rig": {
+        "key": "yuki",
+        "layers": "characters/yuki/layers.webp",
+        "relief": "characters/yuki/relief.webp"
+      },
       "palette": {
         "primary": "#8b5cf6",
         "secondary": "#2e1065",

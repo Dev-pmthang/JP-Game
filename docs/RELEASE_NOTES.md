@@ -1,5 +1,21 @@
 # Release notes
 
+## 1.4.0 — 2026-12-29
+
+Momo and Yuki now move. The three still poses are replaced by full-length paintings moved by joints, on a shrine with real depth.
+
+- Every move is acted out: Momo runs in and cuts, Yuki stays back and casts. Skills, ultimates and finishers each have their own staging.
+- New fourth tier, the **finisher** (Kết liễu): the blow that knocks the opponent out. It changes how the blow looks and what it is called, not its damage.
+- The battle screen has a new look: the fighters' cards and the clock sit on the arena, and damage numbers rise where a blow lands.
+- You can play either fighter; both can also be picked at once.
+- On a device without WebGL 2 the game falls back to the still poses of 1.3.0.
+- Skills still come on every third correct answer in a row and ultimates on every fifth. Change both under Settings.
+
+### Not verified
+
+- Phones and tablets themselves: the arena was checked in Microsoft Edge on a PC, at a desktop size and at a phone size. Frame rate on a slow phone is not known.
+- Two players on two machines with the new arena, beyond the automated test of one round.
+
 ## 1.3.0 — 2026-12-29
 
 The fighters are now Momo and Yuki, shown from illustrations in front of a shrine at dusk, and each has an ultimate move.

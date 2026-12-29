@@ -75,7 +75,7 @@ describe('fighter selection', () => {
     expect(yuki.textContent).toContain('×1.1');
     expect(yuki.textContent).toContain('×0.95');
     expect(yuki.textContent).toContain('24 câu hỏi');
-    expect(yuki.querySelector('ruby')?.textContent).toContain('しこう');
+    expect(yuki.querySelector('ruby')?.textContent).toContain('ほし');
   });
 });
 

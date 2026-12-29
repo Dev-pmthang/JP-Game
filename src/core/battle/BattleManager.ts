@@ -1,3 +1,4 @@
+import { tierOf } from '../character/moveTier';
 import { nextCombo } from '../combo/combo';
 import { calculateDamage, rollCritical } from '../damage/DamageCalculator';
 import { evaluateAnswer, type PreparedQuestion, type QuizManager } from '../quiz/QuizManager';
@@ -379,6 +380,8 @@ export class BattleManager {
     if (kind === 'attack') attacker.stats.damageDealt += hpLost;
     const ko = target.hp === 0;
     if (ko) this.knockout = true;
+    // The blow that knocks out is the attacker's finisher, when it has one. The damage is already decided.
+    if (ko) skill = attacker.skills.find((candidate) => candidate.trigger === 'finisher') ?? skill;
     return {
       kind,
       attacker: attacker.side,
@@ -402,7 +405,11 @@ export class BattleManager {
   private finishQuestion(): void {
     this.transition('answerResolving');
     this.transition('attackAnimation');
-    this.stateRemainingMs = this.scaled(this.config.battle.attackAnimationDuration);
+    // A staged move has its own length, which the speed of the battle does not shorten.
+    const staged = Object.values(this.roundResolutions).some(({ hit }) => hit.skill !== null && tierOf(hit.skill) !== 'normal');
+    this.stateRemainingMs = staged
+      ? this.config.battle.stagedMoveDuration * 1000
+      : this.scaled(this.config.battle.attackAnimationDuration);
   }
 
   private afterAnimation(): void {

@@ -4,7 +4,8 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['dist', 'node_modules', 'test-results', 'playwright-report', 'coverage'] },
+  // src/game/arena/engine holds the owner's Momo-Kana renderer in its original JavaScript; see the README there.
+  { ignores: ['dist', 'node_modules', 'test-results', 'playwright-report', 'coverage', 'src/game/arena/engine/*.js'] },
   js.configs.recommended,
   ...tseslint.configs.strict,
   {

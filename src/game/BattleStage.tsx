@@ -1,1 +1,1 @@
-export { PhaserStage as BattleStage, type StageStatus } from './PhaserStage';
+export { StageHost as BattleStage, type StageStatus } from './StageHost';

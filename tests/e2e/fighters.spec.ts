@@ -65,15 +65,20 @@ function makeSheet(): Buffer {
   ]);
 }
 
-/** Serves the bundled fighters, with Momo changed to use a sprite sheet of whole figures at `sheet`. */
+/**
+ * Serves the bundled fighters, with Momo changed to have no jointed painting
+ * and a sprite sheet of whole figures at `sheet`, so the sprite stage is used.
+ */
 async function giveMomoArtwork(page: Page, sheet: string): Promise<void> {
   await page.route('**/data/characters.json', async (route) => {
     const response = await route.fetch();
     const characters = (await response.json()) as { id: string; visual: Record<string, unknown> }[];
     const momo = characters.find((character) => character.id === 'momo');
     if (!momo) throw new Error('Momo is not in the bundled characters');
+    const withoutRig = { ...momo.visual };
+    delete withoutRig.rig;
     momo.visual = {
-      ...momo.visual,
+      ...withoutRig,
       type: 'spritesheet',
       framing: 'full',
       sheet,
@@ -100,9 +105,16 @@ test('the fighters page plays every move of both fighters', async ({ page }, tes
   await expect(page).toHaveURL(/#\/fighters$/);
   await expect(page.locator('[data-stage="ready"]')).toBeVisible({ timeout: 20_000 });
 
+  // Both fighters have a jointed painting, so they are shown on the 2.5D arena.
+  const stage = page.locator('[data-renderer]');
+  await expect(stage).toHaveAttribute('data-renderer', 'arena');
+  await expect(stage.locator('canvas')).toHaveCount(1);
+  await expect(stage).toHaveAttribute('data-move', 'idle');
+
+  const tiers = ['normal', 'special', 'ultimate', 'finisher'];
   const fighters: [string, string[]][] = [
-    ['Momo', ['Anh Đào Trảm', 'Sóng Kiếm Hoa Vũ', 'Thập Tự Anh Đào Trảm']],
-    ['Yuki', ['Tử Quang Tiễn', 'Tinh Tú Thuật', 'Nguyệt Khuyết Tinh Bạo']],
+    ['Momo', ['Trảm', 'Bão Hoa', 'Anh Đào Mãn Khai', 'Nhất Thiểm']],
+    ['Yuki', ['Tinh Đạn', 'Mưa Sao', 'Nguyệt Thực', 'Nguyệt Lạc']],
   ];
   for (const [fighter, moves] of fighters) {
     await page.getByRole('radio', { name: new RegExp(fighter) }).click();
@@ -112,14 +124,50 @@ test('the fighters page plays every move of both fighters', async ({ page }, tes
       await expect(button).toBeEnabled();
       await button.click();
       await expect(page.getByTestId('skill-callout')).toContainText(move);
+      // The stage plays the tier the move belongs to, whichever side the fighter stands on.
+      await expect(stage).toHaveAttribute('data-move', tiers[moves.indexOf(move)] ?? '');
       // Caught mid-move, for the report.
       await page.waitForTimeout(700);
       await page.screenshot({ path: testInfo.outputPath(`${testInfo.project.name}-${fighter}-${moves.indexOf(move)}.png`) });
       // The stage reports the end of the move, which frees the buttons again.
       await expect(button).toBeEnabled({ timeout: 15_000 });
     }
+    // Once the last move is over the fighters stand ready again.
+    await expect(stage).toHaveAttribute('data-move', 'idle', { timeout: 10_000 });
   }
   expect(problems).toEqual([]);
+});
+
+test('with reduced motion the big moves are played without their cut-in', async ({ page }) => {
+  const problems = watchForProblems(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('./#/fighters');
+  await expect(page.locator('[data-stage="ready"]')).toBeVisible({ timeout: 20_000 });
+  const stage = page.locator('[data-renderer="arena"]');
+  const button = page.getByRole('button', { name: 'Thử chiêu Nhất Thiểm' });
+  await button.click();
+  // The finisher is announced, and shown as the ultimate's plain clip.
+  await expect(page.getByTestId('skill-callout')).toContainText('Kết liễu!');
+  await expect(stage).toHaveAttribute('data-move', 'ultimate');
+  await expect(button).toBeEnabled({ timeout: 5_000 });
+  expect(problems).toEqual([]);
+});
+
+test('the sprite stage takes over when the jointed paintings cannot be loaded', async ({ page }) => {
+  const warnings: string[] = [];
+  page.on('console', (message) => {
+    if (message.type() === 'warning' && message.text().includes('using the sprite stage')) warnings.push(message.text());
+  });
+  await page.route('**/characters/*/layers.webp', (route) => route.fulfill({ status: 404, body: 'not found' }));
+
+  await page.goto('./#/fighters');
+  await expect(page.locator('[data-stage="ready"]')).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator('[data-renderer]')).toHaveAttribute('data-renderer', 'sprites');
+  await expect(page.locator('[data-stage] canvas')).toHaveCount(1);
+  const button = page.getByRole('button', { name: 'Thử chiêu Trảm' });
+  await button.click();
+  await expect(button).toBeEnabled({ timeout: 10_000 });
+  expect(warnings).toHaveLength(1);
 });
 
 test('a fighter with a sprite sheet is shown from the artwork', async ({ page }, testInfo) => {
@@ -130,8 +178,9 @@ test('a fighter with a sprite sheet is shown from the artwork', async ({ page },
 
   await page.goto('./#/fighters');
   await expect(page.locator('[data-stage="ready"]')).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator('[data-renderer]')).toHaveAttribute('data-renderer', 'sprites');
   await page.screenshot({ path: testInfo.outputPath(`${testInfo.project.name}-artwork-ready.png`) });
-  const button = page.getByRole('button', { name: 'Thử chiêu Sóng Kiếm Hoa Vũ' });
+  const button = page.getByRole('button', { name: 'Thử chiêu Bão Hoa' });
   await button.click();
   await page.waitForTimeout(260);
   await page.screenshot({ path: testInfo.outputPath(`${testInfo.project.name}-artwork-striking.png`) });
@@ -148,7 +197,7 @@ test('a sprite sheet that cannot be loaded falls back to the drawn fighter', asy
 
   await page.goto('./#/fighters');
   await expect(page.locator('[data-stage="ready"]')).toBeVisible({ timeout: 20_000 });
-  const button = page.getByRole('button', { name: 'Thử chiêu Anh Đào Trảm' });
+  const button = page.getByRole('button', { name: 'Thử chiêu Trảm' });
   await button.click();
   await expect(button).toBeEnabled({ timeout: 10_000 });
   expect(warnings).toHaveLength(1);

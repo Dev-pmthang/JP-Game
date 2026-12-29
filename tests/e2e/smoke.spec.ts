@@ -54,9 +54,10 @@ test('a full battle: menu → fighters → questions → victory → results →
   await expect(start).toBeEnabled();
   await start.click();
 
-  // Arena: Phaser reports ready and has drawn a canvas of real size.
+  // Arena: the stage reports ready and has drawn a canvas of real size.
   await expect(page).toHaveURL(/#\/battle$/);
   await expect(page.locator('[data-stage="ready"]')).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator('[data-renderer]')).toHaveAttribute('data-renderer', 'arena');
   const canvas = page.locator('[data-stage] canvas');
   await expect(canvas).toHaveCount(1);
   const box = await canvas.boundingBox();
@@ -118,12 +119,12 @@ test('a full battle: menu → fighters → questions → victory → results →
   const afterHit = await page.evaluate(() => ({
     outcome: document.querySelector('[data-testid="feedback"]')?.getAttribute('data-outcome') ?? null,
     feedback: document.querySelector('[data-testid="feedback"]')?.textContent ?? '',
-    opponentHp: document.querySelector('[data-testid="opponent-hp"]')?.textContent ?? '',
   }));
   expect(afterHit.outcome).toBe('correct');
   const dealt = Number(afterHit.feedback.match(/Gây (\d+) sát thương/)?.[1]);
   expect(dealt).toBeGreaterThanOrEqual(20);
-  expect(afterHit.opponentHp).toBe(`${1100 - dealt} / 1100`);
+  // The HP on screen changes when the blow is seen to land, a moment after the answer.
+  await expect(page.getByTestId('opponent-hp')).toHaveText(`${1100 - dealt} / 1100`);
   await page.locator('[data-stage]').screenshot({ path: testInfo.outputPath(`${testInfo.project.name}-4-attack.png`) });
   await shot('5-correct-answer');
 

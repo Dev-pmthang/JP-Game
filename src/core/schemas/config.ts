@@ -18,6 +18,11 @@ export const BattleSectionSchema = z.object({
    * renderer may end the wait sooner by reporting that the animation finished.
    */
   attackAnimationDuration: z.number().min(0).default(0.9),
+  /**
+   * The same wait for a staged move: a skill, an ultimate or a finisher, which
+   * take longer to show than an ordinary blow.
+   */
+  stagedMoveDuration: z.number().min(0).default(4.5),
   /** Seconds between a resolved question and the next one. */
   delayBetweenQuestions: z.number().min(0).default(1.5),
   /** Seconds the explanation stays on screen after a wrong answer (immediate feedback only). */

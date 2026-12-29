@@ -8,6 +8,7 @@
     "maxQuestions": 0,
     "questionTimeout": 15,
     "attackAnimationDuration": 0.9,
+    "stagedMoveDuration": 4.5,
     "delayBetweenQuestions": 1.5,
     "feedbackDuration": 6,
     "introDuration": 1.5,

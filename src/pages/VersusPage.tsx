@@ -8,7 +8,7 @@ import { PeerLinkError, type PeerChannel, type PeerRoom } from '../application/p
 import { useAppStore } from '../application/store/appStore';
 import { createVersusBattle } from '../application/use-cases/createVersusBattle';
 import { awaitHello, GuestSession, HostSession, requestStart, VersusRejected, type VersusSession } from '../application/versus/sessions';
-import { BattleHud } from '../components/battle/BattleHud';
+import { ARENA_HEADROOM, BattleHud } from '../components/battle/BattleHud';
 import { SkillCallout, type Callout } from '../components/battle/SkillCallout';
 import { NeonButton } from '../components/common/NeonButton';
 import { PageShell } from '../components/common/PageShell';
@@ -340,7 +340,11 @@ function VersusArena({ match, onLeave }: { match: Match; onLeave(): void }) {
     () =>
       session.onCue((cue) => {
         stageRef.current?.handleEvent(cue);
-        if (cue.type === 'answerResolved') setCallout((last) => ({ hit: cue.resolution.hit, id: (last?.id ?? 0) + 1 }));
+        if (cue.type === 'answerResolved') {
+          const { hit } = cue.resolution;
+          const landsInMs = stageRef.current?.impactDelayMs?.(hit) ?? 0;
+          setCallout((last) => ({ hit, id: (last?.id ?? 0) + 1, landsInMs }));
+        }
       }),
     [session],
   );
@@ -373,16 +377,15 @@ function VersusArena({ match, onLeave }: { match: Match; onLeave(): void }) {
           {t.battle.state[snapshot.state]}
         </p>
 
-        <BattleHud snapshot={snapshot} playerName={`${myName} (${t.select.you})`} opponentName={opponentName} />
-
-        <div className="relative mb-3">
+        <BattleHud snapshot={snapshot} playerName={`${myName} (${t.select.you})`} opponentName={opponentName} blow={callout}>
           <BattleStage
             left={me.visual}
             right={opponent.visual}
             label={t.battle.stageLabel(myName, opponentName)}
             loadingText={t.battle.stageLoading}
             errorText={t.battle.stageError}
-            className="h-[26vh] min-h-44 w-full rounded-xl ring-1 ring-neon-pink/40 sm:h-[36vh]"
+            className="h-full w-full"
+            headroom={ARENA_HEADROOM}
             onStatusChange={onStageStatus}
             onAttackAnimationComplete={() => session.animationComplete()}
           />
@@ -390,12 +393,12 @@ function VersusArena({ match, onLeave }: { match: Match; onLeave(): void }) {
           {ending && (
             <p
               data-testid="ending"
-              className="pointer-events-none absolute inset-x-0 top-3 text-center text-4xl font-black tracking-wider text-neon-yellow drop-shadow-[0_0_18px_rgb(250_204_21/0.8)] sm:text-6xl"
+              className="pointer-events-none absolute inset-x-0 top-1/2 z-10 -translate-y-1/2 text-center text-4xl font-black tracking-wider text-neon-yellow drop-shadow-[0_2px_10px_rgb(0_0_0/0.9)] sm:text-6xl"
             >
               {ending}
             </p>
           )}
-        </div>
+        </BattleHud>
 
         {status === 'disconnected' ? (
           <section role="alert" className="panel flex flex-col items-start gap-3 rounded-xl p-5">

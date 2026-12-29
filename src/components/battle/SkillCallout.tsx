@@ -12,12 +12,14 @@ export interface Callout {
   hit: HitInfo;
   /** Changes with every blow, so two identical blows in a row are both announced. */
   id: number;
+  /** How long until the stage shows the blow landing, in ms. The HP on screen waits for it. */
+  landsInMs?: number;
 }
 
 /**
  * Names the move a fighter has just used, on that fighter's side of the
  * arena. A special move is announced more loudly. Penalty blows are not
- * moves and are not announced.
+ * moves and are not announced, except the finisher that ends the battle.
  */
 export function SkillCallout({ callout }: { callout: Callout | null }) {
   const { t, language } = useT();
@@ -32,12 +34,13 @@ export function SkillCallout({ callout }: { callout: Callout | null }) {
 
   if (!callout || shownId !== callout.id) return null;
   const { hit } = callout;
-  if (hit.kind !== 'attack' || !hit.skill) return null;
-
+  if (!hit.skill) return null;
   const tier = tierOf(hit.skill);
+  // The blow that ends the battle is announced whoever lands it.
+  if (hit.kind !== 'attack' && tier !== 'finisher') return null;
   const loud = tier !== 'normal' || hit.critical;
   // A lucky critical hit with an ordinary move is announced as such.
-  const banner = tier === 'ultimate' ? t.battle.ultimate : tier === 'special' ? t.battle.special : hit.critical ? t.battle.critical : null;
+  const banner = tier === 'finisher' ? t.battle.finisher : tier === 'ultimate' ? t.battle.ultimate : tier === 'special' ? t.battle.special : hit.critical ? t.battle.critical : null;
   const name = localize(hit.skill.name, language);
   const japanese = typeof hit.skill.name === 'string' ? '' : stripFurigana(hit.skill.name.ja ?? '');
   return (
@@ -50,7 +53,7 @@ export function SkillCallout({ callout }: { callout: Callout | null }) {
       {banner && (
         <p
           className={`text-xs font-black uppercase tracking-[0.25em] sm:text-sm ${
-            tier === 'ultimate'
+            tier === 'ultimate' || tier === 'finisher'
               ? 'text-neon-pink drop-shadow-[0_0_10px_rgb(255_45_120/0.9)]'
               : 'text-neon-yellow drop-shadow-[0_0_10px_rgb(250_204_21/0.9)]'
           }`}

@@ -18,9 +18,11 @@ export const SkillSchema = z.object({
   sound: z.string().optional(),
   /**
    * When the skill is used: on any hit, on a critical hit (the special move),
-   * once a combo is running, or as the ultimate move.
+   * once a combo is running, as the ultimate move, or as the finisher: the
+   * blow that knocks the opponent out. A finisher only names and stages that
+   * blow; its damage was already decided by the move that earned it.
    */
-  trigger: z.enum(['normal', 'critical', 'combo', 'ultimate']).default('normal'),
+  trigger: z.enum(['normal', 'critical', 'combo', 'ultimate', 'finisher']).default('normal'),
 });
 export type Skill = z.infer<typeof SkillSchema>;
 
@@ -62,6 +64,27 @@ export const CharacterVisualSchema = z.object({
   framing: z.enum(['full', 'bust']).default('full'),
   /** A picture of this fighter's arena. The arena of the fighter on the left is used. */
   arena: z.string().optional(),
+  /**
+   * The same arena cut into layers that stand at different depths: a folder
+   * holding `far.webp`, `gate.webp`, `trees.webp` and `lamps.webp`. Used by
+   * the jointed stage; without it that stage is not used.
+   */
+  arenaLayers: z.string().optional(),
+  /**
+   * A full-body painting moved by joints. When both fighters have one and the
+   * browser can draw it, the battle is shown on the jointed stage; otherwise
+   * the sprite sheet (or the drawing by code) is used, so this is never required.
+   */
+  rig: z
+    .object({
+      /** Which registered set of joints and movements fits this painting. */
+      key: z.string().min(1),
+      /** The painting, cut into body, forearms and weapon. */
+      layers: z.string().min(1),
+      /** The relief of the same painting, which light rolls over. */
+      relief: z.string().min(1),
+    })
+    .optional(),
   sheet: z.string().optional(),
   frameWidth: z.number().int().positive().optional(),
   frameHeight: z.number().int().positive().optional(),

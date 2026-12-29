@@ -28,6 +28,7 @@ export function FighterCard({ character, selected, onSelect, packSummary, compac
   const skill = character.skills.find((candidate) => candidate.trigger === 'normal') ?? character.skills[0];
   const special = character.skills.find((candidate) => candidate.trigger === 'critical');
   const ultimate = character.skills.find((candidate) => candidate.trigger === 'ultimate');
+  const finisher = character.skills.find((candidate) => candidate.trigger === 'finisher');
   const ring = accent === 'pink' ? 'ring-neon-pink shadow-[0_0_28px_rgb(255_45_120/0.5)]' : 'ring-neon-cyan shadow-[0_0_28px_rgb(34_211_238/0.45)]';
   const badge = accent === 'pink' ? 'bg-neon-pink-deep text-white' : 'bg-neon-cyan text-ink';
 
@@ -100,6 +101,11 @@ export function FighterCard({ character, selected, onSelect, packSummary, compac
             {ultimate && (
               <span className="text-sm text-slate-200">
                 {t.select.ultimate}: <strong className="text-neon-pink">{localize(ultimate.name, language)}</strong>
+              </span>
+            )}
+            {finisher && (
+              <span className="text-sm text-slate-200">
+                {t.select.finisher}: <strong className="text-violet-300">{localize(finisher.name, language)}</strong>
               </span>
             )}
             <span className="text-sm text-slate-400">

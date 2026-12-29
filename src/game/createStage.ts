@@ -1,73 +1,63 @@
-import Phaser from 'phaser';
 import type { SideId } from '../core/battle/side';
-import type { BattleEvent } from '../core/battle/types';
 import type { CharacterVisual } from '../core/schemas/character';
-import { StageScene } from './scenes/StageScene';
+import { planArena } from './arena/plan';
 import type { StageHandle } from './StageHandle';
-import type { StageCue } from '../core/versus/protocol';
 
 export interface StageOptions {
   fighters: Record<SideId, CharacterVisual>;
-  /** The player asked the system for less motion: no camera shake and no screen flash. */
+  /** The player asked the system for less motion: no camera moves, no shake and no screen flash. */
   reducedMotion: boolean;
+  /**
+   * How much of the stage's height, from the top, is covered by the page
+   * (the fighters' cards): 0 to 0.5. The fighters are kept below it.
+   */
+  headroom?: number;
   onReady(): void;
   /** Called when the animation for an answer has finished playing. */
   onAttackAnimationComplete(): void;
 }
 
 /**
- * Starts Phaser inside the given element. The canvas follows the element's
- * size, so the page layout decides how large the stage is.
+ * Starts a stage inside the given element and resolves with its handle.
+ *
+ * Fighters that have a jointed painting are shown on the 2.5D arena. When
+ * they have none, when the browser has no WebGL 2, or when the artwork does
+ * not load, the sprite stage is used instead: a battle is never left without
+ * a stage because of its artwork. Each renderer is downloaded only when used.
  */
-export function createStage(parent: HTMLElement, options: StageOptions): StageHandle {
-  let ready = false;
+export async function createStage(parent: HTMLElement, options: StageOptions): Promise<StageHandle> {
+  const sprites = async (): Promise<StageHandle> => (await import('./createPhaserStage')).createPhaserStage(parent, options);
+
+  const plan = planArena(options.fighters);
+  if (!plan) return sprites();
+
+  let current: StageHandle | null = null;
   let destroyed = false;
-  const waiting: (BattleEvent | StageCue)[] = [];
+  const fallBack = (cause: unknown): void => {
+    console.warn('The jointed arena could not be shown; using the sprite stage.', cause);
+    current?.destroy();
+    current = null;
+    void sprites().then((stage) => {
+      if (destroyed) stage.destroy();
+      else current = stage;
+    });
+  };
 
-  const scene = new StageScene({
-    fighters: options.fighters,
-    reducedMotion: options.reducedMotion,
-    onReady: () => {
-      ready = true;
-      for (const event of waiting.splice(0)) play(event);
-      options.onReady();
-    },
-  });
-
-  function play(event: BattleEvent | StageCue): void {
-    if (event.type === 'answerResolved') {
-      scene.playHit(event.resolution.hit, () => {
-        if (!destroyed) options.onAttackAnimationComplete();
-      });
-    } else if (event.type === 'battleEnded') {
-      scene.playEnding(event.result);
-    }
+  try {
+    const { createArenaStage } = await import('./arena/createArenaStage');
+    current = createArenaStage(parent, { ...options, plan, onFail: fallBack });
+  } catch (cause) {
+    console.warn('The jointed arena could not be started; using the sprite stage.', cause);
+    return sprites();
   }
 
-  const game = new Phaser.Game({
-    type: Phaser.AUTO,
-    parent,
-    backgroundColor: '#070318',
-    banner: false,
-    audio: { noAudio: true },
-    render: { antialias: true },
-    scale: {
-      mode: Phaser.Scale.RESIZE,
-      width: Math.max(1, parent.clientWidth),
-      height: Math.max(1, parent.clientHeight),
-    },
-    scene,
-  });
-
   return {
-    handleEvent(event) {
-      if (destroyed) return;
-      if (ready) play(event);
-      else waiting.push(event);
-    },
+    handleEvent: (event) => current?.handleEvent(event),
+    impactDelayMs: (hit) => current?.impactDelayMs?.(hit) ?? 0,
     destroy() {
       destroyed = true;
-      game.destroy(true);
+      current?.destroy();
+      current = null;
     },
   };
 }
