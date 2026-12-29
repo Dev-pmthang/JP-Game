@@ -8,7 +8,11 @@ export interface FuriganaSegment {
 }
 
 // Kanji (CJK unified + extension A + compatibility) and the iteration marks 々 〆 ヶ.
-const ANNOTATED = /([\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF々〆ヶ]+)\[([^\]]+)\]/g;
+const PATTERN = '([\\u3400-\\u4DBF\\u4E00-\\u9FFF\\uF900-\\uFAFF々〆ヶ]+)\\[([^\\]]+)\\]';
+// Two instances on purpose: a global pattern remembers where its last search
+// stopped, so the yes/no check must not share one with the parser.
+const ANNOTATED = new RegExp(PATTERN, 'g');
+const HAS_ANNOTATION = new RegExp(PATTERN);
 
 export function parseFurigana(source: string): FuriganaSegment[] {
   const segments: FuriganaSegment[] = [];
@@ -30,6 +34,5 @@ export function stripFurigana(source: string): string {
 
 /** True when the string contains at least one `漢字[よみ]` annotation. */
 export function hasFuriganaMarkup(source: string): boolean {
-  ANNOTATED.lastIndex = 0;
-  return ANNOTATED.test(source);
+  return HAS_ANNOTATION.test(source);
 }

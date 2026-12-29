@@ -1,0 +1,72 @@
+[
+  {
+    "schemaVersion": 1,
+    "id": "akari",
+    "name": { "vi": "Akari", "en": "Akari", "ja": "アカリ" },
+    "title": { "vi": "Kiếm sĩ lửa", "en": "Flame Swordswoman" },
+    "level": "N5",
+    "description": {
+      "vi": "Kiếm sĩ trẻ của khu phố đèn neon. Ra đòn nhanh và dứt khoát.",
+      "en": "A young blade from the neon district. Strikes fast and clean."
+    },
+    "questionSetIds": ["pack_n5_starter"],
+    "stats": { "hpMultiplier": 1.0, "attackMultiplier": 1.0 },
+    "roles": ["player", "enemy"],
+    "skills": [
+      {
+        "id": "flame_slash",
+        "name": { "ja": "炎[ほのお]斬[ぎ]り", "vi": "Hỏa trảm", "en": "Flame Slash" },
+        "element": "fire",
+        "effect": "fire_slash",
+        "damageMultiplier": 1.0,
+        "trigger": "normal"
+      }
+    ],
+    "visual": {
+      "type": "procedural",
+      "palette": {
+        "primary": "#e11d48",
+        "secondary": "#1e1b4b",
+        "glow": "#fb7185",
+        "hair": "#3b0764",
+        "skin": "#fde4cf"
+      },
+      "style": { "hair": "ponytail", "weapon": "katana" }
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "ren",
+    "name": { "vi": "Ren", "en": "Ren", "ja": "レン" },
+    "title": { "vi": "Pháp sư sấm sét", "en": "Storm Mage" },
+    "level": "N5",
+    "description": {
+      "vi": "Pháp sư điềm tĩnh, nhiều máu hơn nhưng đòn đánh nhẹ hơn một chút.",
+      "en": "A calm mage with more HP and slightly lighter hits."
+    },
+    "questionSetIds": ["pack_n5_starter"],
+    "stats": { "hpMultiplier": 1.1, "attackMultiplier": 0.95 },
+    "roles": ["player", "enemy"],
+    "skills": [
+      {
+        "id": "thunder_bolt",
+        "name": { "ja": "雷[かみなり]の矢[や]", "vi": "Lôi tiễn", "en": "Thunder Bolt" },
+        "element": "lightning",
+        "effect": "lightning_bolt",
+        "damageMultiplier": 1.0,
+        "trigger": "normal"
+      }
+    ],
+    "visual": {
+      "type": "procedural",
+      "palette": {
+        "primary": "#0e7490",
+        "secondary": "#0f172a",
+        "glow": "#67e8f9",
+        "hair": "#e2e8f0",
+        "skin": "#f1d3b8"
+      },
+      "style": { "hair": "spiky", "weapon": "staff" }
+    }
+  }
+]

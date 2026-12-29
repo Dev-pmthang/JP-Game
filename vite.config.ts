@@ -8,10 +8,13 @@ export default defineConfig({
   base: './',
   plugins: [react(), tailwindcss()],
   build: {
-    chunkSizeWarningLimit: 1600, // Phaser is a single large chunk, loaded only when a battle starts
+    chunkSizeWarningLimit: 1600, // Phaser is one large chunk, loaded only when the stage opens
   },
   test: {
+    // Unit tests run in Node. Component tests opt into jsdom with a
+    // `@vitest-environment jsdom` comment at the top of the file.
     environment: 'node',
-    include: ['tests/**/*.test.ts'],
+    include: ['tests/unit/**/*.test.ts', 'tests/integration/**/*.test.{ts,tsx}'],
+    css: false,
   },
 });

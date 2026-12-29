@@ -1,0 +1,523 @@
+{
+  "schemaVersion": 1,
+  "id": "pack_n5_starter",
+  "name": { "vi": "N5 Khởi đầu", "en": "N5 Starter" },
+  "description": {
+    "vi": "24 câu hỏi N5 tự biên soạn: ngữ pháp, từ vựng và Kanji.",
+    "en": "24 original N5 questions: grammar, vocabulary and kanji."
+  },
+  "level": "N5",
+  "tags": ["grammar", "vocabulary", "kanji"],
+  "source": "bundled",
+  "createdAt": "2026-12-29T00:00:00Z",
+  "updatedAt": "2026-12-29T00:00:00Z",
+  "questions": [
+    {
+      "id": "N5_G01",
+      "level": "N5",
+      "category": "grammar",
+      "question": "私は毎日学校___行きます。",
+      "furigana": "私[わたし]は毎日[まいにち]学校[がっこう]___行[い]きます。",
+      "translation": { "vi": "Tôi đi học mỗi ngày.", "en": "I go to school every day." },
+      "answers": [
+        { "id": "A", "text": "に" },
+        { "id": "B", "text": "を" },
+        { "id": "C", "text": "で" },
+        { "id": "D", "text": "が" }
+      ],
+      "correctAnswer": "A",
+      "explanation": {
+        "vi": "に chỉ điểm đến của động từ di chuyển như 行きます.",
+        "en": "に marks the destination of a movement verb such as 行きます."
+      },
+      "difficulty": 1
+    },
+    {
+      "id": "N5_G02",
+      "level": "N5",
+      "category": "grammar",
+      "question": "図書館___本を読みます。",
+      "furigana": "図書館[としょかん]___本[ほん]を読[よ]みます。",
+      "translation": { "vi": "Tôi đọc sách ở thư viện.", "en": "I read books at the library." },
+      "answers": [
+        { "id": "A", "text": "へ" },
+        { "id": "B", "text": "で" },
+        { "id": "C", "text": "を" },
+        { "id": "D", "text": "と" }
+      ],
+      "correctAnswer": "B",
+      "explanation": {
+        "vi": "で chỉ nơi diễn ra hành động.",
+        "en": "で marks the place where an action happens."
+      },
+      "difficulty": 1
+    },
+    {
+      "id": "N5_G03",
+      "level": "N5",
+      "category": "grammar",
+      "question": "朝ごはん___食べましたか。",
+      "furigana": "朝[あさ]ごはん___食[た]べましたか。",
+      "translation": { "vi": "Bạn đã ăn sáng chưa?", "en": "Did you eat breakfast?" },
+      "answers": [
+        { "id": "A", "text": "に" },
+        { "id": "B", "text": "で" },
+        { "id": "C", "text": "を" },
+        { "id": "D", "text": "へ" }
+      ],
+      "correctAnswer": "C",
+      "explanation": {
+        "vi": "を đánh dấu tân ngữ trực tiếp của động từ 食べます.",
+        "en": "を marks the direct object of 食べます."
+      },
+      "difficulty": 1
+    },
+    {
+      "id": "N5_G04",
+      "level": "N5",
+      "category": "grammar",
+      "question": "これは私___かばんです。",
+      "furigana": "これは私[わたし]___かばんです。",
+      "translation": { "vi": "Đây là cặp của tôi.", "en": "This is my bag." },
+      "answers": [
+        { "id": "A", "text": "を" },
+        { "id": "B", "text": "に" },
+        { "id": "C", "text": "で" },
+        { "id": "D", "text": "の" }
+      ],
+      "correctAnswer": "D",
+      "explanation": {
+        "vi": "の nối hai danh từ và chỉ sự sở hữu.",
+        "en": "の links two nouns and shows possession."
+      },
+      "difficulty": 1
+    },
+    {
+      "id": "N5_G05",
+      "level": "N5",
+      "category": "grammar",
+      "question": "友だち___映画を見ました。",
+      "furigana": "友[とも]だち___映画[えいが]を見[み]ました。",
+      "translation": { "vi": "Tôi đã xem phim với bạn.", "en": "I watched a film with a friend." },
+      "answers": [
+        { "id": "A", "text": "と" },
+        { "id": "B", "text": "を" },
+        { "id": "C", "text": "が" },
+        { "id": "D", "text": "へ" }
+      ],
+      "correctAnswer": "A",
+      "explanation": {
+        "vi": "と chỉ người cùng thực hiện hành động.",
+        "en": "と marks the person you do something with."
+      },
+      "difficulty": 1
+    },
+    {
+      "id": "N5_G06",
+      "level": "N5",
+      "category": "grammar",
+      "question": "きのうは___ありませんでした。",
+      "furigana": "",
+      "translation": { "vi": "Hôm qua trời không nóng.", "en": "It was not hot yesterday." },
+      "answers": [
+        { "id": "A", "text": "あつい" },
+        { "id": "B", "text": "あつく" },
+        { "id": "C", "text": "あついく" },
+        { "id": "D", "text": "あつ" }
+      ],
+      "correctAnswer": "B",
+      "explanation": {
+        "vi": "Phủ định của tính từ đuôi い: bỏ い, thêm く rồi mới thêm ありません.",
+        "en": "To negate an い-adjective, replace い with く before ありません."
+      },
+      "difficulty": 2
+    },
+    {
+      "id": "N5_G07",
+      "level": "N5",
+      "category": "grammar",
+      "question": "ここ___写真をとらないでください。",
+      "furigana": "ここ___写真[しゃしん]をとらないでください。",
+      "translation": { "vi": "Xin đừng chụp ảnh ở đây.", "en": "Please do not take photos here." },
+      "answers": [
+        { "id": "A", "text": "を" },
+        { "id": "B", "text": "が" },
+        { "id": "C", "text": "で" },
+        { "id": "D", "text": "と" }
+      ],
+      "correctAnswer": "C",
+      "explanation": {
+        "vi": "で chỉ nơi diễn ra hành động chụp ảnh.",
+        "en": "で marks the place where the action of taking photos happens."
+      },
+      "difficulty": 2
+    },
+    {
+      "id": "N5_G08",
+      "level": "N5",
+      "category": "grammar",
+      "question": "日本語は___ですが、おもしろいです。",
+      "furigana": "日本語[にほんご]は___ですが、おもしろいです。",
+      "translation": {
+        "vi": "Tiếng Nhật khó nhưng thú vị.",
+        "en": "Japanese is difficult, but it is interesting."
+      },
+      "answers": [
+        { "id": "A", "text": "むずかしく" },
+        { "id": "B", "text": "むずかしくて" },
+        { "id": "C", "text": "むずかし" },
+        { "id": "D", "text": "むずかしい" }
+      ],
+      "correctAnswer": "D",
+      "explanation": {
+        "vi": "Trước です, tính từ đuôi い giữ nguyên dạng từ điển.",
+        "en": "Before です, an い-adjective stays in its dictionary form."
+      },
+      "difficulty": 2
+    },
+    {
+      "id": "N5_G09",
+      "level": "N5",
+      "category": "grammar",
+      "question": "毎晩11時___ねます。",
+      "furigana": "毎晩[まいばん]11時[じ]___ねます。",
+      "translation": { "vi": "Mỗi tối tôi đi ngủ lúc 11 giờ.", "en": "I go to bed at 11 every night." },
+      "answers": [
+        { "id": "A", "text": "に" },
+        { "id": "B", "text": "で" },
+        { "id": "C", "text": "を" },
+        { "id": "D", "text": "へ" }
+      ],
+      "correctAnswer": "A",
+      "explanation": {
+        "vi": "に đi sau thời điểm cụ thể như giờ, ngày, tháng.",
+        "en": "に follows a specific point in time such as an hour or a date."
+      },
+      "difficulty": 1
+    },
+    {
+      "id": "N5_G10",
+      "level": "N5",
+      "category": "grammar",
+      "question": "つめたいコーヒーが___たいです。",
+      "furigana": "",
+      "translation": { "vi": "Tôi muốn uống cà phê lạnh.", "en": "I want to drink cold coffee." },
+      "answers": [
+        { "id": "A", "text": "のむ" },
+        { "id": "B", "text": "のみ" },
+        { "id": "C", "text": "のんで" },
+        { "id": "D", "text": "のま" }
+      ],
+      "correctAnswer": "B",
+      "explanation": {
+        "vi": "たい gắn vào thể ます bỏ ます: のみます → のみたい.",
+        "en": "たい attaches to the ます-stem: のみます → のみたい."
+      },
+      "difficulty": 2
+    },
+    {
+      "id": "N5_V01",
+      "level": "N5",
+      "category": "vocabulary",
+      "question": "「大きい」の はんたいの ことばは どれですか。",
+      "furigana": "「大[おお]きい」の はんたいの ことばは どれですか。",
+      "translation": {
+        "vi": "Từ nào trái nghĩa với \"to, lớn\"?",
+        "en": "Which word is the opposite of \"big\"?"
+      },
+      "answers": [
+        { "id": "A", "text": "ながい" },
+        { "id": "B", "text": "たかい" },
+        { "id": "C", "text": "ちいさい" },
+        { "id": "D", "text": "あたらしい" }
+      ],
+      "correctAnswer": "C",
+      "explanation": {
+        "vi": "ちいさい (nhỏ) trái nghĩa với おおきい (lớn).",
+        "en": "ちいさい (small) is the opposite of おおきい (big)."
+      },
+      "difficulty": 1
+    },
+    {
+      "id": "N5_V02",
+      "level": "N5",
+      "category": "vocabulary",
+      "question": "あしたは___です。学校は休みです。",
+      "furigana": "あしたは___です。学校[がっこう]は休[やす]みです。",
+      "translation": {
+        "vi": "Ngày mai là ___. Trường được nghỉ.",
+        "en": "Tomorrow is ___. There is no school."
+      },
+      "answers": [
+        { "id": "A", "text": "きょうしつ" },
+        { "id": "B", "text": "せんせい" },
+        { "id": "C", "text": "しゅくだい" },
+        { "id": "D", "text": "にちようび" }
+      ],
+      "correctAnswer": "D",
+      "explanation": {
+        "vi": "にちようび là Chủ nhật. Các từ còn lại: phòng học, giáo viên, bài tập về nhà.",
+        "en": "にちようび means Sunday. The others are classroom, teacher and homework."
+      },
+      "difficulty": 1
+    },
+    {
+      "id": "N5_V03",
+      "level": "N5",
+      "category": "vocabulary",
+      "question": "のどが かわきました。___を 飲みたいです。",
+      "furigana": "のどが かわきました。___を 飲[の]みたいです。",
+      "translation": {
+        "vi": "Tôi khát. Tôi muốn uống ___.",
+        "en": "I am thirsty. I want to drink ___."
+      },
+      "answers": [
+        { "id": "A", "text": "みず" },
+        { "id": "B", "text": "パン" },
+        { "id": "C", "text": "ほん" },
+        { "id": "D", "text": "くつ" }
+      ],
+      "correctAnswer": "A",
+      "explanation": {
+        "vi": "みず là nước. Các từ còn lại: bánh mì, sách, giày.",
+        "en": "みず means water. The others are bread, book and shoes."
+      },
+      "difficulty": 1
+    },
+    {
+      "id": "N5_V04",
+      "level": "N5",
+      "category": "vocabulary",
+      "question": "りんごを___買いました。",
+      "furigana": "りんごを___買[か]いました。",
+      "translation": { "vi": "Tôi đã mua ba quả táo.", "en": "I bought three apples." },
+      "answers": [
+        { "id": "A", "text": "さんにん" },
+        { "id": "B", "text": "みっつ" },
+        { "id": "C", "text": "さんまい" },
+        { "id": "D", "text": "さんぼん" }
+      ],
+      "correctAnswer": "B",
+      "explanation": {
+        "vi": "みっつ đếm đồ vật nói chung. 〜にん đếm người, 〜まい đếm vật mỏng, 〜ほん đếm vật dài.",
+        "en": "みっつ counts general objects. 〜にん counts people, 〜まい flat things, 〜ほん long things."
+      },
+      "difficulty": 2
+    },
+    {
+      "id": "N5_V05",
+      "level": "N5",
+      "category": "vocabulary",
+      "question": "雨が ふって いますから、___を 持って いきます。",
+      "furigana": "雨[あめ]が ふって いますから、___を 持[も]って いきます。",
+      "translation": {
+        "vi": "Vì trời đang mưa nên tôi mang theo ___.",
+        "en": "It is raining, so I will take ___ with me."
+      },
+      "answers": [
+        { "id": "A", "text": "とけい" },
+        { "id": "B", "text": "じしょ" },
+        { "id": "C", "text": "かさ" },
+        { "id": "D", "text": "きって" }
+      ],
+      "correctAnswer": "C",
+      "explanation": {
+        "vi": "かさ là cái ô. Các từ còn lại: đồng hồ, từ điển, tem.",
+        "en": "かさ means umbrella. The others are watch, dictionary and stamp."
+      },
+      "difficulty": 1
+    },
+    {
+      "id": "N5_V06",
+      "level": "N5",
+      "category": "vocabulary",
+      "question": "へやが くらいですから、電気を___ください。",
+      "furigana": "へやが くらいですから、電気[でんき]を___ください。",
+      "translation": {
+        "vi": "Phòng tối quá, xin hãy bật đèn.",
+        "en": "The room is dark, so please turn on the light."
+      },
+      "answers": [
+        { "id": "A", "text": "けして" },
+        { "id": "B", "text": "あけて" },
+        { "id": "C", "text": "しめて" },
+        { "id": "D", "text": "つけて" }
+      ],
+      "correctAnswer": "D",
+      "explanation": {
+        "vi": "つけます là bật. けします là tắt, あけます là mở, しめます là đóng.",
+        "en": "つけます means to turn on. けします is turn off, あけます open, しめます close."
+      },
+      "difficulty": 2
+    },
+    {
+      "id": "N5_V07",
+      "level": "N5",
+      "category": "vocabulary",
+      "question": "父の 父は 私の___です。",
+      "furigana": "父[ちち]の 父[ちち]は 私[わたし]の___です。",
+      "translation": {
+        "vi": "Bố của bố tôi là ___ của tôi.",
+        "en": "My father's father is my ___."
+      },
+      "answers": [
+        { "id": "A", "text": "そふ" },
+        { "id": "B", "text": "おじ" },
+        { "id": "C", "text": "あに" },
+        { "id": "D", "text": "むすこ" }
+      ],
+      "correctAnswer": "A",
+      "explanation": {
+        "vi": "そふ là ông. おじ là chú/bác, あに là anh trai, むすこ là con trai.",
+        "en": "そふ means grandfather. おじ is uncle, あに older brother, むすこ son."
+      },
+      "difficulty": 2
+    },
+    {
+      "id": "N5_V08",
+      "level": "N5",
+      "category": "vocabulary",
+      "question": "この りょうりは とても___です。もう 一つ 食べたいです。",
+      "furigana": "この りょうりは とても___です。もう 一[ひと]つ 食[た]べたいです。",
+      "translation": {
+        "vi": "Món này rất ___. Tôi muốn ăn thêm một cái nữa.",
+        "en": "This dish is very ___. I want to eat one more."
+      },
+      "answers": [
+        { "id": "A", "text": "まずい" },
+        { "id": "B", "text": "おいしい" },
+        { "id": "C", "text": "いそがしい" },
+        { "id": "D", "text": "せまい" }
+      ],
+      "correctAnswer": "B",
+      "explanation": {
+        "vi": "おいしい là ngon. まずい là dở, いそがしい là bận, せまい là chật.",
+        "en": "おいしい means delicious. まずい is bad-tasting, いそがしい busy, せまい narrow."
+      },
+      "difficulty": 1
+    },
+    {
+      "id": "N5_K01",
+      "level": "N5",
+      "category": "kanji",
+      "question": "「水」は どう 読みますか。",
+      "furigana": "「水」は どう 読[よ]みますか。",
+      "translation": { "vi": "Chữ 水 (nước) đọc thế nào?", "en": "How is 水 (water) read?" },
+      "answers": [
+        { "id": "A", "text": "き" },
+        { "id": "B", "text": "ひ" },
+        { "id": "C", "text": "みず" },
+        { "id": "D", "text": "つち" }
+      ],
+      "correctAnswer": "C",
+      "explanation": {
+        "vi": "水 đọc là みず (nước). き là 木 (cây), ひ là 火 (lửa), つち là 土 (đất).",
+        "en": "水 is read みず (water). き is 木 (tree), ひ is 火 (fire), つち is 土 (earth)."
+      },
+      "difficulty": 1
+    },
+    {
+      "id": "N5_K02",
+      "level": "N5",
+      "category": "kanji",
+      "question": "「先生」は どう 読みますか。",
+      "furigana": "「先生」は どう 読[よ]みますか。",
+      "translation": { "vi": "Từ 先生 (giáo viên) đọc thế nào?", "en": "How is 先生 (teacher) read?" },
+      "answers": [
+        { "id": "A", "text": "がくせい" },
+        { "id": "B", "text": "せいと" },
+        { "id": "C", "text": "せんせ" },
+        { "id": "D", "text": "せんせい" }
+      ],
+      "correctAnswer": "D",
+      "explanation": {
+        "vi": "先生 đọc là せんせい. がくせい là 学生 (sinh viên), せいと là 生徒 (học sinh).",
+        "en": "先生 is read せんせい. がくせい is 学生 (student) and せいと is 生徒 (pupil)."
+      },
+      "difficulty": 1
+    },
+    {
+      "id": "N5_K03",
+      "level": "N5",
+      "category": "kanji",
+      "question": "「やま」を かんじで 書くと どれですか。",
+      "furigana": "「やま」を かんじで 書[か]くと どれですか。",
+      "translation": { "vi": "\"やま\" (núi) viết bằng Kanji là chữ nào?", "en": "Which kanji is \"やま\" (mountain)?" },
+      "answers": [
+        { "id": "A", "text": "山" },
+        { "id": "B", "text": "川" },
+        { "id": "C", "text": "田" },
+        { "id": "D", "text": "出" }
+      ],
+      "correctAnswer": "A",
+      "explanation": {
+        "vi": "山 là núi (やま). 川 là sông, 田 là ruộng, 出 là ra.",
+        "en": "山 is mountain (やま). 川 is river, 田 is rice field, 出 is to go out."
+      },
+      "difficulty": 1
+    },
+    {
+      "id": "N5_K04",
+      "level": "N5",
+      "category": "kanji",
+      "question": "「今日」は どう 読みますか。",
+      "furigana": "「今日」は どう 読[よ]みますか。",
+      "translation": { "vi": "Từ 今日 (hôm nay) đọc thế nào?", "en": "How is 今日 (today) read?" },
+      "answers": [
+        { "id": "A", "text": "あした" },
+        { "id": "B", "text": "きょう" },
+        { "id": "C", "text": "きのう" },
+        { "id": "D", "text": "いま" }
+      ],
+      "correctAnswer": "B",
+      "explanation": {
+        "vi": "今日 đọc là きょう (hôm nay). あした là ngày mai, きのう là hôm qua, いま là bây giờ.",
+        "en": "今日 is read きょう (today). あした is tomorrow, きのう yesterday, いま now."
+      },
+      "difficulty": 2
+    },
+    {
+      "id": "N5_K05",
+      "level": "N5",
+      "category": "kanji",
+      "question": "「たべます」を かんじで 書くと どれですか。",
+      "furigana": "「たべます」を かんじで 書[か]くと どれですか。",
+      "translation": {
+        "vi": "\"たべます\" (ăn) viết bằng Kanji thế nào?",
+        "en": "How is \"たべます\" (to eat) written in kanji?"
+      },
+      "answers": [
+        { "id": "A", "text": "飲べます" },
+        { "id": "B", "text": "会べます" },
+        { "id": "C", "text": "食べます" },
+        { "id": "D", "text": "見べます" }
+      ],
+      "correctAnswer": "C",
+      "explanation": {
+        "vi": "食 là chữ của \"ăn\". 飲 là uống, 会 là gặp, 見 là nhìn.",
+        "en": "食 is the kanji for eating. 飲 is drink, 会 is meet, 見 is see."
+      },
+      "difficulty": 2
+    },
+    {
+      "id": "N5_K06",
+      "level": "N5",
+      "category": "kanji",
+      "question": "「電車」は どう 読みますか。",
+      "furigana": "「電車」は どう 読[よ]みますか。",
+      "translation": { "vi": "Từ 電車 (tàu điện) đọc thế nào?", "en": "How is 電車 (train) read?" },
+      "answers": [
+        { "id": "A", "text": "じてんしゃ" },
+        { "id": "B", "text": "でんわ" },
+        { "id": "C", "text": "くるま" },
+        { "id": "D", "text": "でんしゃ" }
+      ],
+      "correctAnswer": "D",
+      "explanation": {
+        "vi": "電車 đọc là でんしゃ. じてんしゃ là xe đạp, でんわ là điện thoại, くるま là ô tô.",
+        "en": "電車 is read でんしゃ. じてんしゃ is bicycle, でんわ telephone, くるま car."
+      },
+      "difficulty": 2
+    }
+  ]
+}

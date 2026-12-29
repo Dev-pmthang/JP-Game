@@ -1,0 +1,78 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import type { GameContent } from '../../src/application/ports/ContentRepository';
+import { checkContent } from '../../src/application/services/checkContent';
+import { questionPoolFor } from '../../src/core/character/questionPool';
+import { CharacterListSchema } from '../../src/core/schemas/character';
+import { ContentManifestSchema } from '../../src/core/schemas/manifest';
+import { isPlayable, QuestionSetSchema } from '../../src/core/schemas/question';
+import { parseOrThrow } from '../../src/core/schemas/validate';
+import { parseFurigana, stripFurigana } from '../../src/core/util/furigana';
+
+const publicDir = resolve(import.meta.dirname, '../../public');
+const readJson = (path: string): unknown => JSON.parse(readFileSync(resolve(publicDir, path), 'utf8'));
+
+const manifest = parseOrThrow(ContentManifestSchema, readJson('data/manifest.json'), 'manifest');
+const content: GameContent = {
+  contentVersion: manifest.contentVersion,
+  characters: parseOrThrow(CharacterListSchema, readJson(manifest.characters), manifest.characters),
+  questionPacks: manifest.questionPacks.map((path) => parseOrThrow(QuestionSetSchema, readJson(path), path)),
+};
+const questions = content.questionPacks.flatMap((pack) => pack.questions);
+
+const JAPANESE = /[\u3040-\u30FF\u4E00-\u9FFF]/;
+const KANA_ONLY = /^[\u3040-\u30FFー]+$/;
+
+describe('bundled content', () => {
+  it('passes every cross-file check', () => {
+    expect(checkContent(content)).toEqual([]);
+  });
+
+  it('ships at least 20 playable N5 questions', () => {
+    const playable = questions.filter((question) => question.level === 'N5' && isPlayable(question));
+    expect(playable.length).toBeGreaterThanOrEqual(20);
+  });
+
+  it('covers grammar, vocabulary and kanji', () => {
+    const categories = new Set(questions.map((question) => question.category));
+    expect([...categories].sort()).toEqual(['grammar', 'kanji', 'vocabulary']);
+  });
+
+  it('ships at least two playable fighters, each with questions', () => {
+    const players = content.characters.filter((character) => character.roles.includes('player'));
+    expect(players.length).toBeGreaterThanOrEqual(2);
+    for (const character of players) {
+      expect(questionPoolFor(character, content.questionPacks).length).toBeGreaterThanOrEqual(20);
+    }
+  });
+
+  describe.each(questions.map((question) => [question.id, question] as const))('question %s', (_id, question) => {
+    it('has Japanese text and four distinct choices', () => {
+      expect(question.question).toMatch(JAPANESE);
+      expect(new Set(question.answers.map((answer) => answer.text)).size).toBe(4);
+    });
+
+    it('has furigana that matches the question text, with kana-only readings', () => {
+      if (!question.furigana) return;
+      expect(stripFurigana(question.furigana)).toBe(question.question);
+      for (const segment of parseFurigana(question.furigana)) {
+        if (segment.reading) expect(segment.reading).toMatch(KANA_ONLY);
+      }
+    });
+
+    it('has a Vietnamese and an English translation and explanation', () => {
+      for (const field of [question.translation, question.explanation]) {
+        expect(field).toBeTypeOf('object');
+        if (typeof field !== 'object') continue;
+        expect(field.vi?.trim()).toBeTruthy();
+        expect(field.en?.trim()).toBeTruthy();
+      }
+    });
+  });
+
+  it('spreads the correct answer across all four positions', () => {
+    const positions = new Set(questions.map((question) => question.correctAnswer));
+    expect([...positions].sort()).toEqual(['A', 'B', 'C', 'D']);
+  });
+});

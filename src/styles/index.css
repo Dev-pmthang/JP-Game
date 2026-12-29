@@ -1,0 +1,106 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-ink: #05060f;
+  --color-panel: #0d1024;
+  --color-panel-2: #151936;
+  --color-neon-pink: #ff2d78;
+  --color-neon-cyan: #22d3ee;
+  --color-neon-violet: #a855f7;
+  --color-neon-yellow: #fde047;
+
+  --font-sans: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  /* Bundled Noto Sans JP first, so Japanese renders the same on every device. */
+  --font-jp: 'Noto Sans JP Variable', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', Meiryo, sans-serif;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  color: #e2e8f0;
+  background-color: var(--color-ink);
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgb(168 85 247 / 0.28), transparent),
+    radial-gradient(ellipse 60% 40% at 100% 100%, rgb(255 45 120 / 0.16), transparent),
+    radial-gradient(ellipse 60% 40% at 0% 100%, rgb(34 211 238 / 0.14), transparent),
+    linear-gradient(rgb(34 211 238 / 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(34 211 238 / 0.04) 1px, transparent 1px);
+  background-size:
+    auto,
+    auto,
+    auto,
+    40px 40px,
+    40px 40px;
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Japanese text: the lang attribute selects Japanese glyph forms; this sets the typeface. */
+:lang(ja) {
+  font-family: var(--font-jp);
+  line-break: strict;
+  overflow-wrap: anywhere;
+}
+
+ruby {
+  ruby-align: center;
+}
+
+rt {
+  font-size: 0.5em;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: #a5f3fc;
+  user-select: none;
+}
+
+@layer components {
+  .neon-title {
+    text-shadow:
+      0 0 6px rgb(255 45 120 / 0.9),
+      0 0 26px rgb(255 45 120 / 0.55),
+      0 0 60px rgb(168 85 247 / 0.5);
+  }
+
+  .panel {
+    border: 1px solid rgb(34 211 238 / 0.25);
+    background: linear-gradient(160deg, rgb(21 25 54 / 0.92), rgb(13 16 36 / 0.92));
+    box-shadow:
+      0 0 0 1px rgb(5 6 15 / 0.6) inset,
+      0 12px 40px rgb(0 0 0 / 0.45);
+    backdrop-filter: blur(6px);
+  }
+
+  /* Angled corners, like a fighting-game menu plate. */
+  .cut-corners {
+    clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+  }
+
+  .blank {
+    display: inline-block;
+    min-width: 2.2em;
+    margin: 0 0.15em;
+    border-bottom: 3px solid var(--color-neon-yellow);
+    vertical-align: baseline;
+    height: 1em;
+  }
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-neon-yellow);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

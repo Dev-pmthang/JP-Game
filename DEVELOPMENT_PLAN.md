@@ -1,28 +1,35 @@
 # Japanese Quiz Battle — Development Plan
 
-Status: **Phase 0 complete, awaiting approval to start Phase 1**
+Status: **Phase 1 complete, awaiting approval to start Phase 2**
+Contract: `MASTER_IMPLEMENTATION.md`
 Last updated: 2026-12-29
 
 A 2D side-view RPG fighting game in which every attack is earned by answering a Japanese multiple-choice question. It ships as a static website with no backend.
 
 ---
 
-## 1. Starting point
+## 1. Current state
 
-| Item | Finding |
+| Item | State |
 |---|---|
-| Project folder `C:\CTY_AUTONOMUS\MT\APP\JP_GAME` | Empty. Nothing to preserve or migrate. |
-| Git | Installed (2.55), folder is not yet a repository. |
-| Node.js / npm | **Not installed on this machine.** Required before Phase 1 (Node LTS). |
-| Art, audio, question content | None supplied. See risks R1 and R2. |
+| Contract | `MASTER_IMPLEMENTATION.md` is the master specification. Where this plan and the master differ, the master wins, except for the two decisions recorded in section 12 (question format and fighter stats). |
+| Project root | `C:\CTY_AUTONOMUS\MT\APP\JP_GAME`, Git repository on `main` |
+| Tools | Node.js 26.15.1, npm 11.21.3, Git 2.55.0 |
+| Phase reports | `docs/reports/` |
+| Art, audio | None supplied; fighters are procedural (risk R1). No audio yet. |
+| Questions | 24 original N5 questions bundled in `public/question-packs/n5-starter.json` |
+
+Installed versions (pinned by `package-lock.json`): TypeScript 6.0.3, Vite 8.4, React 19.3, React Router 7.18, Phaser 3.90, Tailwind CSS 4.3, Zod 4.6, Zustand 5.1, Vitest 5.1, Testing Library 16.3, Playwright 1.66, ESLint 10.17 with typescript-eslint 8.79, Noto Sans JP (variable) 6.0.
+
+TypeScript stays on the 6.0 line because typescript-eslint 8 does not support TypeScript 7 yet.
 
 ---
 
 ## 2. Decisions that shape everything else
 
-These are the choices that are expensive to change later. Each one is a recommendation; section 12 lists the ones that need your answer.
+These are the choices that are expensive to change later. Section 12 records the decisions taken.
 
-1. **Three layers, one direction of dependency.** `core` (pure TypeScript rules) knows nothing about React, Phaser or the browser. `game` (Phaser) and `ui` (React) both listen to `core`; `core` never calls them. This is what keeps damage maths out of animations.
+1. **Five layers, one direction of dependency.** `core` (pure TypeScript rules) knows nothing about React, Phaser or the browser. `application` coordinates use cases and ports, `infrastructure` implements them, `game` (Phaser) and the React presentation layer listen to `core`; `core` never calls them. This is what keeps damage maths out of animations.
 2. **Phaser draws the fight, React draws the words.** The stage, fighters and skill effects are Phaser. The question, the four answers, HP bars, timer and every menu are React DOM laid over the canvas. Japanese text, furigana (`<ruby>`), long explanations, responsive layout and accessibility are all far better in DOM than in canvas text.
 3. **The battle is an event stream.** `BattleManager` resolves an answer into a result (`damage`, `critical`, `combo`, new HP) and emits it. Phaser plays the matching animation; React updates the HUD. Animations never compute anything.
 4. **Game modes are data, not code branches.** Practice, Battle, Survival, Time Attack, Boss and Review are six `ModeRules` objects run by the same `BattleManager`.
@@ -48,9 +55,11 @@ These are the choices that are expensive to change later. Each one is a recommen
 | CSV | `papaparse` | Handles quoting, BOM and UTF-8 correctly. |
 | XLSX | SheetJS Community Edition | Installed from the vendor's own tarball: the copy on the npm registry is years out of date and has known advisories. Loaded on demand. |
 | Audio | Phaser sound + Web Audio; Web Speech API for pronunciation | Japanese text-to-speech is free and built into browsers; a question may also carry its own audio file. |
-| Tests | Vitest | Unit tests for `core` and the document parser. |
+| Tests | Vitest, React Testing Library, Playwright | Unit tests for `core`, component tests in jsdom, browser tests against the production build using the installed Edge. |
+| Lint | ESLint with typescript-eslint | Static checks and the layer-boundary rules. |
+| Japanese typeface | Noto Sans JP (variable), bundled | Japanese renders identically on devices with no Japanese font installed; only the glyph ranges in use are downloaded. |
 
-Exact versions are pinned by the lockfile when the project is created in Phase 1. No paid service or API key is involved anywhere.
+Exact versions are pinned by the lockfile; section 1 lists them. No paid service or API key is involved anywhere.
 
 Deliberately not used: a backend, a state-machine library, an animation library besides Phaser, a UI component kit, Howler.
 
@@ -111,41 +120,48 @@ Time is supplied to `core` through a clock interface, so battles can be tested w
 
 ## 5. Folder structure
 
+The five layers of the master specification. Dependencies point inward: `core` imports nothing from the other layers.
+
 ```
 JP_GAME/
 ├─ public/
-│  ├─ data/                      Content shipped with the game
-│  │  ├─ manifest.json           Version + list of bundled files
-│  │  ├─ characters.json
-│  │  ├─ config.default.json
-│  │  └─ question-sets/          One JSON file per set
-│  └─ assets/
-│     ├─ characters/  fx/  audio/
-│     └─ cmaps/                  PDF.js character maps (needed for Japanese PDFs)
+│  ├─ data/
+│  │  ├─ manifest.json           Central list of bundled content files
+│  │  └─ characters.json         Fighter definitions
+│  ├─ question-packs/
+│  │  └─ n5-starter.json
+│  └─ assets/                    icons/ now; fighters/, backgrounds/, effects/, audio/ later
 ├─ src/
-│  ├─ core/                      Pure TypeScript
-│  │  ├─ schemas/                Zod schemas + inferred types
-│  │  ├─ battle/                 BattleManager, DamageCalculator, modes, events
-│  │  ├─ quiz/                   QuizManager
-│  │  ├─ characters/             CharacterManager
-│  │  ├─ config/                 ConfigManager, defaults, presets
-│  │  ├─ questions/              QuestionBankManager, validation
-│  │  ├─ stats/                  StatsManager, review priority
-│  │  └─ util/                   Seeded RNG, clock, event emitter
-│  ├─ storage/                   Repository interfaces, IndexedDB adapter, prefs, seeding
-│  ├─ importers/                 pdf, docx, csv, xlsx, json, parseQuestions, ocr (extension point)
-│  ├─ game/                      Phaser: scenes, actors, fx, AnimationManager, AudioManager
-│  ├─ ui/                        React: screens, admin, components, hooks, i18n
+│  ├─ core/                      1. Domain: pure TypeScript, no React, Phaser, browser or storage
+│  │  ├─ schemas/                Zod schemas and inferred types (question, character, config, manifest)
+│  │  ├─ battle/                 Sides now; state machine and damage in Phase 2
+│  │  ├─ character/              Question pool for a character
+│  │  └─ util/                   Seedable random source, event emitter, furigana parser
+│  ├─ application/               2. Use cases, ports and UI/application state
+│  │  ├─ ports/                  ContentRepository
+│  │  ├─ services/               Cross-file content checks
+│  │  └─ store/                  Zustand store (language, fighter selection)
+│  ├─ infrastructure/            3. Implementations of ports
+│  │  └─ repositories/           StaticContentRepository (bundled JSON)
+│  ├─ game/                      4. Phaser: stage scene, fighter views, backdrop
+│  ├─ components/                5. Presentation: common/, menu/, quiz/
+│  ├─ pages/                     Main menu, fighter selection, arena, about
+│  ├─ localization/              vi.ts (default, defines the dictionary type), en.ts
+│  ├─ app/                       App shell, router, providers
+│  ├─ styles/
 │  └─ main.tsx
-├─ tests/                        Vitest: core + parser fixtures
-├─ docs/                         DEPLOYMENT.md, CONTENT_FORMAT.md
-├─ .github/workflows/deploy.yml
+├─ tests/
+│  ├─ unit/                      Vitest, Node
+│  ├─ integration/               Vitest; component tests use jsdom and Testing Library
+│  └─ e2e/                       Playwright against the production build, desktop and mobile
+├─ docs/reports/                 One report per phase, with screenshots
+├─ MASTER_IMPLEMENTATION.md
 ├─ DEVELOPMENT_PLAN.md
 ├─ CHANGELOG.md
 └─ README.md
 ```
 
-An ESLint import rule will fail the build if anything under `src/core` imports React, Phaser or browser storage.
+Boundaries are enforced by ESLint (`eslint.config.js`): `src/core` may not import React, Phaser, Zustand, Dexie, browser globals or any outer layer; `src/game` may not import pages, application or infrastructure.
 
 ---
 
@@ -170,7 +186,7 @@ All schemas carry `schemaVersion` so stored and imported data can be migrated.
     { "id": "D", "text": "が" }
   ],
   "correctAnswer": "A",
-  "explanation": "Use に to indicate a destination.",   // optional
+  "explanation": { "vi": "に chỉ điểm đến.", "en": "に marks a destination." },   // optional
   "difficulty": 1,                // 1–5
   "timeLimit": 15,                // optional; overrides the configured question timeout
   "audio": "",                    // optional URL or asset path; otherwise text-to-speech is offered
@@ -183,7 +199,7 @@ All schemas carry `schemaVersion` so stored and imported data can be migrated.
 
 Notes:
 - `furigana` uses `漢字[かんじ]` notation and is rendered with `<ruby>`. A plain kana reading is also accepted and shown as a line under the question.
-- `translation` accepts a plain string on import (as in the brief's example) and is stored as a language map.
+- `translation` and `explanation` accept either a plain string (as in the brief's example) or a language map. Character names, titles, descriptions and skill names work the same way; a `ja` entry may carry furigana.
 - Questions with `status: "needs_review"` are stored but never served in a battle.
 - Answer order is shuffled at display time by default; the stored `A`–`D` ids do not change.
 
@@ -437,31 +453,51 @@ No secrets, environment keys or localhost URLs are needed. The only environment 
 | R9 | Japanese text-to-speech voices differ by device; some have none. | Pronunciation button appears only when a `ja-JP` voice exists or the question has an audio file. |
 | R10 | Mobile portrait layout: stage and question panel compete for height. | Stage takes the top third, question and answers the rest; Phaser scales to fit. Designed in Phase 1, polished in Phase 6. |
 
-### Decisions needed from you
+### Decisions made
 
-| # | Question | Default if you have no preference |
+| # | Question | Decision |
 |---|---|---|
-| D1 | Interface language | Vietnamese and English, switchable; Vietnamese first |
-| D2 | Character art (R1) | Procedural stylised fighters now, your art later |
-| D3 | Hosting | GitHub Pages, public repository |
-| D4 | How content reaches players (R3) | Bundled packs committed to the repository |
-| D5 | Should the enemy also attack on a timer in normal battles, or only punish wrong answers? | Only wrong answers and timeouts; timed attacks in Boss mode |
-| D6 | Install Node.js LTS on this machine with winget | Yes — Phase 1 cannot start without it |
+| D1 | Interface language | Vietnamese by default, English switchable |
+| D2 | Character art | Procedural fighters now; sprite sheets later through the same `FighterView` interface |
+| D3 | Hosting | GitHub Pages for a public repository; Cloudflare Pages otherwise |
+| D4 | How content reaches players | Bundled packs committed to the repository |
+| D5 | Enemy behaviour | Strikes only on wrong answers and timeouts; timed attacks are reserved for a later Boss mode |
+| D6 | Node.js | Installed (26.15.1) |
+| D7 | Question format | Keep `answers: [{id, text}]` with `correctAnswer: "A"`, localized translation and explanation, and a review status. The master's `options` / `correctOptionIndex` shape will be accepted as import input in Phase 5. |
+| D8 | Fighter stats | Keep one global damage configuration plus per-character `hpMultiplier` and `attackMultiplier`. |
+| D9 | Menu entries | An entry appears only from the phase in which it works. |
+| D10 | Document locations | Plan and changelog at the repository root; phase reports in `docs/reports/`. |
 
 ---
 
 ## 13. Roadmap
 
-Every phase ends with: TypeScript check, unit tests, production build, manual test of the phase's features, bug fixes, then updates to this file and `CHANGELOG.md`.
+The phases are those of `MASTER_IMPLEMENTATION.md` section 14. One phase at a time; each ends with type check, lint, unit and component tests, production build, browser tests, a report in `docs/reports/`, updates to this file and `CHANGELOG.md`, a commit, and a stop for approval.
 
-| Phase | Scope | Done when |
+| Phase | Scope | Status |
 |---|---|---|
-| **0 — Architecture** ✅ | This document. | Approved. |
-| **1 — Core prototype** | Project scaffold; schemas; `DamageCalculator`, `QuizManager`, `BattleManager` with tests; config defaults; bundled starter set and three characters; main menu; character select; battle screen (HP, timer, question, four answers, combo); placeholder fighters with basic attack and hit; results screen. | A full battle can be won, lost and timed out in the browser; damage matches the table in section 7. |
-| **2 — Characters and effects** | Six animation states; the six skill effects; damage numbers, screen shake, critical and combo presentation; sound effects and music; quality and intensity settings respected. | Every character shows a distinct skill; effects scale with the quality setting; no logic in the scene. |
-| **3 — Question bank** | IndexedDB repositories and seeding; set and question CRUD, duplicate, search, filter, preview; assignment to characters; JSON/CSV/XLSX import and export; PDF and DOCX import with preview, correction and review flags. | Sample files of each format import correctly; a PDF without an answer key yields only `needs_review` questions. |
-| **4 — Configuration** | Settings dashboard; presets; JSON import, export, template download, restore defaults; validation with readable errors. | An invalid file is rejected with reasons; the brief's example file imports cleanly. |
-| **5 — Education** | Practice, Survival, Time Attack, Boss and Review modes; attempt log; statistics dashboard; review queue and priority; feedback options; pronunciation. | Each mode is playable; statistics agree with a hand-counted session. |
-| **6 — Release** | Responsive and touch polish; performance pass; browser checks (Chrome, Edge, Firefox, Safari, mobile); GitHub Actions deployment; README, deployment and content-format guides; backup export. | The deployed site is fully playable as static content with no backend. |
+| **0 — Audit** | Environment, repository state, conflicts between plan and master. Report: `docs/reports/PHASE_0_AUDIT.md`. | ✅ Complete |
+| **1 — Foundation and skeleton** | Tooling, five-layer structure, routing, Vietnamese and English dictionaries, main menu, fighter selection with two procedural fighters, Phaser stage, responsive styling, 24 validated N5 questions. Report: `docs/reports/PHASE_1_REPORT.md`. | ✅ Complete, awaiting approval |
+| **2 — Core quiz and battle domain** | Explicit battle state machine with rejected invalid transitions, answer evaluation, timers, damage formula and configuration, HP and end conditions, combo and critical rules, injected randomness. Pure TypeScript with unit tests. | Next |
+| **3 — Playable battle loop** | Quiz UI wired to use cases, battle events driving Phaser animations (attack, hit, idle, victory, defeat), HP bars, countdown, feedback, pause, results screen. Full Playwright path from menu to result. | Pending |
+| **4 — Persistence, settings, learning feedback** | Repository interfaces on IndexedDB (Dexie), settings screen with validated JSON import and export, saved progress and statistics, incorrect-question review, practice mode. | Pending |
+| **5 — Question bank import and export** | JSON, CSV, XLSX, DOCX and text-PDF import with preview, validation, correction and confirmation; templates; JSON export. | Pending |
+| **6 — Polish and release** | Accessibility and responsive polish, loading and error states, GitHub Pages base path and Actions workflow, README, clean-clone verification, release notes. | Pending |
 
-Phase 1 starts only after approval.
+### Post-MVP backlog
+
+Planned in the first version of this document and not part of the master roadmap. Each needs separate approval.
+
+- Sprite-sheet and atlas fighters (the schema and the `FighterView` interface already allow them).
+- The six element-specific skill effects, sound effects, music and pronunciation audio.
+- Survival, Time Attack and Boss modes.
+- Statistics dashboard with progress over time; weighted review priority (section 9).
+- Admin dashboard with character-to-pack assignment.
+- Local two-player and online PvP. The battle rules will take commands per side so either can be added without changing them.
+- OCR for scanned PDFs.
+
+### Phase 1 notes for later phases
+
+- Sections 4, 8, 9 and 10 describe designs that are still intended but not yet built; the phase in which each lands is given in the roadmap above or in the backlog.
+- The arena page currently shows a read-only question preview. Phase 3 replaces it with the quiz panel.
+- `src/core/schemas/config.ts` exists and is tested, but nothing reads a configuration file yet. Phase 2 adds `public/data/config.default.json` and the configuration manager.

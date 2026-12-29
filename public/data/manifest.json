@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "contentVersion": "2026.12.29",
+  "characters": "data/characters.json",
+  "questionPacks": ["question-packs/n5-starter.json"]
+}

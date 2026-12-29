@@ -1,0 +1,88 @@
+/** Vietnamese — the default interface language. Its shape defines the dictionary type. */
+export const vi = {
+  common: {
+    back: 'Quay lại',
+    loading: 'Đang tải…',
+    language: 'Ngôn ngữ',
+    menu: 'Về menu chính',
+  },
+  menu: {
+    tagline: 'Trả lời đúng tiếng Nhật để tung đòn. Trả lời càng nhanh, đòn càng mạnh.',
+    start: 'Bắt đầu trận đấu',
+    about: 'Giới thiệu',
+    contentInfo: (questions: number, fighters: number) => `${questions} câu hỏi N5 · ${fighters} đấu sĩ`,
+  },
+  select: {
+    title: 'Chọn đấu sĩ',
+    subtitle: 'Chọn đấu sĩ của bạn và đối thủ để vào sân đấu.',
+    you: 'Bạn',
+    opponent: 'Đối thủ',
+    selected: 'Đã chọn',
+    choose: 'Chọn',
+    level: 'Trình độ',
+    hp: 'Máu',
+    attack: 'Tấn công',
+    skill: 'Chiêu thức',
+    questionPack: 'Bộ câu hỏi',
+    questionCount: (count: number) => `${count} câu hỏi`,
+    start: 'Vào sân đấu',
+    needBoth: 'Hãy chọn đấu sĩ của bạn và đối thủ.',
+    mode: 'Chế độ: Đấu với máy',
+  },
+  element: {
+    fire: 'Lửa',
+    ice: 'Băng',
+    lightning: 'Sét',
+    slash: 'Kiếm',
+    arcane: 'Phép thuật',
+    beam: 'Năng lượng',
+  },
+  category: {
+    grammar: 'Ngữ pháp',
+    vocabulary: 'Từ vựng',
+    kanji: 'Kanji',
+    reading: 'Đọc hiểu',
+    listening: 'Nghe',
+    other: 'Khác',
+  },
+  battle: {
+    title: 'Sân đấu',
+    previewNote:
+      'Bản xem trước của giai đoạn 1: sân đấu và đấu sĩ đã sẵn sàng. Luật chiến đấu và phần trả lời câu hỏi sẽ được thêm ở giai đoạn 2 và 3.',
+    stageLoading: 'Đang dựng sân đấu…',
+    stageError: 'Không thể dựng sân đấu trên trình duyệt này.',
+    stageLabel: (left: string, right: string) => `Sân đấu: ${left} đối đầu ${right}`,
+    sampleTitle: 'Xem trước câu hỏi',
+    sampleCounter: (index: number, total: number) => `Câu ${index} / ${total}`,
+    nextSample: 'Câu khác',
+    showFurigana: 'Hiện furigana',
+    meaning: 'Nghĩa',
+    noSelectionTitle: 'Chưa chọn đấu sĩ',
+    noSelectionHint: 'Bạn cần chọn đấu sĩ của mình và đối thủ trước khi vào sân đấu.',
+    goSelect: 'Đến màn chọn đấu sĩ',
+    changeFighters: 'Đổi đấu sĩ',
+  },
+  about: {
+    title: 'Giới thiệu',
+    intro:
+      'Japanese Quiz Battle là trò chơi đối kháng 2D giúp luyện tiếng Nhật: mỗi đòn đánh đến từ một câu trả lời đúng.',
+    contentTitle: 'Nội dung câu hỏi',
+    content:
+      'Bộ câu hỏi N5 đi kèm được biên soạn riêng cho trò chơi này, không sao chép từ đề thi JLPT hay giáo trình có bản quyền.',
+    dataTitle: 'Dữ liệu của bạn',
+    data: 'Trò chơi chạy hoàn toàn trên trình duyệt, không có máy chủ. Tùy chọn ngôn ngữ được lưu trên thiết bị này và không được đồng bộ sang thiết bị khác.',
+    techTitle: 'Công nghệ',
+    tech: 'TypeScript, React, Phaser 3, Vite, Tailwind CSS. Phông chữ tiếng Nhật: Noto Sans JP (giấy phép SIL Open Font).',
+    statusTitle: 'Tiến độ',
+    status: 'Giai đoạn 1: nền tảng, menu, chọn đấu sĩ và sân đấu. Trận đấu hoàn chỉnh sẽ có ở các giai đoạn sau.',
+    contentVersion: (version: string) => `Phiên bản nội dung: ${version}`,
+  },
+  error: {
+    contentTitle: 'Không tải được dữ liệu trò chơi',
+    contentHint: 'Hãy kiểm tra kết nối rồi thử lại. Chi tiết lỗi:',
+    retry: 'Thử lại',
+    notFoundTitle: 'Không tìm thấy trang',
+  },
+};
+
+export type Dictionary = typeof vi;
