@@ -62,7 +62,7 @@ Modified:
 | Browser regression | `npx playwright test` | 4 passed, 0 failed (desktop and mobile) |
 | Domain purity | ESLint boundary rules on `src/core` | Pass: no React, Phaser, Zustand, browser globals or outer-layer imports |
 
-`Math.random` does not appear anywhere in `src/`.
+`Math.random` is not called anywhere in `src/`. Its only occurrence is a comment in `DamageCalculator.ts` stating that it must not be used.
 
 ### Coverage (`npm run coverage`, core and application layers)
 
