@@ -5,7 +5,6 @@ import { draftsFromTable, packToTable } from '../../core/import/table';
 import { parseQuestionText } from '../../core/import/textGrammar';
 import { ImportError, MAX_IMPORT_QUESTIONS, type ImportNotice, type ParsedImport } from '../../core/import/types';
 import type { QuestionSet } from '../../core/schemas/question';
-import { parseCsv, toCsv } from './csv';
 import { decodeText } from './decodeText';
 import { readDocx } from './docx';
 import { readPdf, type PdfSetup } from './pdf';
@@ -31,6 +30,7 @@ async function parse(file: PickedFile, loadPdf: () => Promise<PdfSetup>): Promis
     }
     case 'csv': {
       const { text, encoding } = decodeText(file.bytes);
+      const { parseCsv } = await import('./csv');
       const { drafts, notices } = draftsFromTable(parseCsv(text));
       return { format, drafts, notices: [...encodingNotice(encoding), ...notices], meta: {} };
     }
@@ -75,7 +75,10 @@ export function createQuestionFiles(loadPdf: () => Promise<PdfSetup>): QuestionF
     async export(pack: QuestionSet, format: ExportFormat): Promise<ExportedFile> {
       const name = `${safeName(pack)}.${format}`;
       if (format === 'json') return { name, type: 'application/json', data: packToJson(pack) };
-      if (format === 'csv') return { name, type: 'text/csv;charset=utf-8', data: toCsv(packToTable(pack)) };
+      if (format === 'csv') {
+        const { toCsv } = await import('./csv');
+        return { name, type: 'text/csv;charset=utf-8', data: toCsv(packToTable(pack)) };
+      }
       return {
         name,
         type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',

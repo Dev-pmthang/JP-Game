@@ -418,6 +418,9 @@ export const vi = {
     contentHint: 'Hãy kiểm tra kết nối rồi thử lại. Chi tiết lỗi:',
     retry: 'Thử lại',
     notFoundTitle: 'Không tìm thấy trang',
+    crashTitle: 'Trang này gặp lỗi',
+    crashHint: 'Dữ liệu đã lưu của bạn không bị ảnh hưởng. Hãy tải lại trang hoặc quay về menu. Chi tiết lỗi:',
+    reload: 'Tải lại trang',
   },
 };
 

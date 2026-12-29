@@ -8,7 +8,7 @@ const BASE =
 
 const VARIANTS: Record<Variant, string> = {
   primary:
-    'bg-neon-pink text-white shadow-[0_0_24px_rgb(255_45_120/0.55)] hover:brightness-110 active:translate-y-px',
+    'bg-neon-pink-deep text-white shadow-[0_0_24px_rgb(255_45_120/0.55)] hover:brightness-90 active:translate-y-px',
   secondary: 'bg-panel-2 text-neon-cyan ring-1 ring-inset ring-neon-cyan/50 hover:bg-neon-cyan/15 active:translate-y-px',
 };
 

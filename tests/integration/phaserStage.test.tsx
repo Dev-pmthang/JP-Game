@@ -138,3 +138,23 @@ describe('stage host', () => {
     expect(reports).toHaveLength(2);
   });
 });
+
+describe('reduced motion', () => {
+  it('tells the stage to stay calm when the system asks for less motion, and not otherwise', async () => {
+    mount();
+    await settle();
+    expect(fake.options?.reducedMotion).toBe(false);
+    cleanup();
+
+    const matchMedia = vi.fn((query: string) => ({ matches: query === '(prefers-reduced-motion: reduce)' }));
+    vi.stubGlobal('matchMedia', matchMedia);
+    try {
+      mount();
+      await settle();
+      expect(matchMedia).toHaveBeenCalledWith('(prefers-reduced-motion: reduce)');
+      expect(fake.options?.reducedMotion).toBe(true);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+});

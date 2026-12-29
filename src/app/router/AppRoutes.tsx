@@ -1,18 +1,31 @@
-import { Route, Routes } from 'react-router-dom';
+import { lazy, Suspense } from 'react';
+import { Route, Routes, useLocation } from 'react-router-dom';
+import { ErrorBoundary } from '../../components/common/ErrorBoundary';
 import { NeonLink } from '../../components/common/NeonButton';
 import { PageShell } from '../../components/common/PageShell';
 import { useT } from '../../localization/useT';
 import { AboutPage } from '../../pages/AboutPage';
 import { BattlePage } from '../../pages/BattlePage';
 import { FighterSelectPage } from '../../pages/FighterSelectPage';
-import { ImportPage } from '../../pages/ImportPage';
 import { MainMenuPage } from '../../pages/MainMenuPage';
-import { PacksPage } from '../../pages/PacksPage';
 import { PracticePage } from '../../pages/PracticePage';
 import { ProgressPage } from '../../pages/ProgressPage';
 import { ResultPage } from '../../pages/ResultPage';
 import { ReviewPage } from '../../pages/ReviewPage';
 import { SettingsPage } from '../../pages/SettingsPage';
+
+// The question pack screens are loaded when first opened: most visits never need them.
+const PacksPage = lazy(() => import('../../pages/PacksPage').then((module) => ({ default: module.PacksPage })));
+const ImportPage = lazy(() => import('../../pages/ImportPage').then((module) => ({ default: module.ImportPage })));
+
+function PageLoading() {
+  const { t } = useT();
+  return (
+    <p role="status" className="grid min-h-full place-items-center text-lg text-slate-300">
+      {t.common.loading}
+    </p>
+  );
+}
 
 function NotFoundPage() {
   const { t } = useT();
@@ -27,20 +40,25 @@ function NotFoundPage() {
 
 /** Route table. Kept apart from the router itself so tests can mount it in a memory router. */
 export function AppRoutes() {
+  const { pathname } = useLocation();
   return (
-    <Routes>
-      <Route path="/" element={<MainMenuPage />} />
-      <Route path="/select" element={<FighterSelectPage />} />
-      <Route path="/battle" element={<BattlePage />} />
-      <Route path="/result" element={<ResultPage />} />
-      <Route path="/practice" element={<PracticePage />} />
-      <Route path="/review" element={<ReviewPage />} />
-      <Route path="/progress" element={<ProgressPage />} />
-      <Route path="/packs" element={<PacksPage />} />
-      <Route path="/packs/import" element={<ImportPage />} />
-      <Route path="/settings" element={<SettingsPage />} />
-      <Route path="/about" element={<AboutPage />} />
-      <Route path="*" element={<NotFoundPage />} />
-    </Routes>
+    <ErrorBoundary resetKey={pathname}>
+      <Suspense fallback={<PageLoading />}>
+        <Routes>
+          <Route path="/" element={<MainMenuPage />} />
+          <Route path="/select" element={<FighterSelectPage />} />
+          <Route path="/battle" element={<BattlePage />} />
+          <Route path="/result" element={<ResultPage />} />
+          <Route path="/practice" element={<PracticePage />} />
+          <Route path="/review" element={<ReviewPage />} />
+          <Route path="/progress" element={<ProgressPage />} />
+          <Route path="/packs" element={<PacksPage />} />
+          <Route path="/packs/import" element={<ImportPage />} />
+          <Route path="/settings" element={<SettingsPage />} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </Suspense>
+    </ErrorBoundary>
   );
 }

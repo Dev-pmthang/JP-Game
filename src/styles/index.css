@@ -5,6 +5,8 @@
   --color-panel: #0d1024;
   --color-panel-2: #151936;
   --color-neon-pink: #ff2d78;
+  /* Background for white text: 4.9:1, where the brighter pink gives only 3.6:1. */
+  --color-neon-pink-deep: #e0005a;
   --color-neon-cyan: #22d3ee;
   --color-neon-violet: #a855f7;
   --color-neon-yellow: #fde047;

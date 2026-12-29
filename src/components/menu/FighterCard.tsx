@@ -27,7 +27,7 @@ export function FighterCard({ character, selected, onSelect, packSummary, compac
   const japaneseName = typeof character.name === 'string' ? undefined : character.name.ja;
   const skill = character.skills[0];
   const ring = accent === 'pink' ? 'ring-neon-pink shadow-[0_0_28px_rgb(255_45_120/0.5)]' : 'ring-neon-cyan shadow-[0_0_28px_rgb(34_211_238/0.45)]';
-  const badge = accent === 'pink' ? 'bg-neon-pink text-white' : 'bg-neon-cyan text-ink';
+  const badge = accent === 'pink' ? 'bg-neon-pink-deep text-white' : 'bg-neon-cyan text-ink';
 
   return (
     <button

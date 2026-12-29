@@ -9,6 +9,7 @@ import type { FighterView } from '../fighters/FighterView';
 
 export interface StageSetup {
   fighters: Record<SideId, CharacterVisual>;
+  reducedMotion: boolean;
   onReady(): void;
 }
 
@@ -72,6 +73,7 @@ export class StageScene extends Phaser.Scene {
         damage: hit.hpLost > 0 ? hit.damage : 0,
         critical: hit.critical,
         heavy: hit.kind === 'attack',
+        calm: this.setup.reducedMotion,
       });
       if (hit.ko) target.playDefeat();
       else target.playHit();

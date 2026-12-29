@@ -33,11 +33,13 @@ export interface ImpactOptions {
   critical: boolean;
   /** A penalty blow is drawn smaller than an earned attack. */
   heavy: boolean;
+  /** Leave out the camera shake and the screen flash. */
+  calm: boolean;
 }
 
 /** The moment a blow lands: sparks, a shock ring, a floating number and a camera shake. */
 export function playImpact(scene: Phaser.Scene, options: ImpactOptions): void {
-  const { x, y, scale, colour, damage, critical, heavy } = options;
+  const { x, y, scale, colour, damage, critical, heavy, calm } = options;
   const strength = critical ? 1.6 : heavy ? 1 : 0.6;
 
   const sparks = scene.add.particles(x, y, SPARK_TEXTURE, {
@@ -88,6 +90,7 @@ export function playImpact(scene: Phaser.Scene, options: ImpactOptions): void {
     });
   }
 
+  if (calm) return;
   scene.cameras.main.shake(critical ? 220 : 120, 0.004 * strength);
   if (critical) scene.cameras.main.flash(120, 255, 255, 255);
 }

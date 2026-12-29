@@ -1,19 +1,31 @@
 # 日本語クイズバトル — Japanese Quiz Battle
 
-A 2D anime-style fighting game for practising Japanese: every strike comes from a correct answer to a multiple-choice question. It is a static website with no backend.
+A 2D anime-style fighting game for practising Japanese. You attack by answering multiple-choice questions: a correct answer strikes your opponent, and a faster answer strikes harder. A wrong answer or a timeout lets the opponent strike you.
 
-**Status:** Phase 1 of 6 complete. The menu, fighter selection and arena work; the battle itself (answering, damage, HP, results) arrives in Phases 2 and 3. See `DEVELOPMENT_PLAN.md` for the roadmap and `docs/reports/` for the report of each phase.
+It is a static website. There is no server, no account and no paid service; everything you do is stored in your own browser.
+
+**Version 1.0.0.** All six phases of `MASTER_IMPLEMENTATION.md` are complete. What is and is not included is listed under [Limitations](#limitations).
+
+## What you can do
+
+- **Battle** a computer opponent: pick two fighters, answer against the clock, win by knockout or on remaining HP.
+- **Practise** without a timer, on all questions or only on the ones you got wrong.
+- **Review** every question you missed, with the correct answer and the explanation.
+- **Follow your progress**: battles played, accuracy, and the last 20 battles.
+- **Add your own questions** from JSON, CSV, Excel, Word, PDF or plain-text files, check and correct them in a preview, and export any pack again.
+- **Change the rules**: time limits, HP, damage, difficulty and when explanations are shown. Settings can be saved to a file and loaded back.
+- Use it in **Vietnamese** (default) or **English**, with furigana on or off, on a desktop or a phone, with the mouse, touch or the keyboard.
 
 ## Run it locally
 
-Developed and tested on Node.js 26.15.1 with npm 11. Older Node.js versions have not been tried.
+Developed and tested with Node.js 26.15.1 and npm 11 on Windows 11. Other Node.js versions have not been tried.
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open the address Vite prints (normally http://localhost:5173).
+Open the address Vite prints. `npm install` downloads one package (`xlsx`) from `cdn.sheetjs.com` instead of the npm registry, so that site must be reachable.
 
 ## Commands
 
@@ -21,27 +33,92 @@ Open the address Vite prints (normally http://localhost:5173).
 |---|---|
 | `npm run dev` | Development server with hot reload |
 | `npm run typecheck` | TypeScript, strict, no output |
-| `npm run lint` | ESLint, including the layer-boundary rules |
+| `npm run lint` | ESLint, including the rules that keep the layers apart |
 | `npm run test` | Unit and component tests (Vitest) |
+| `npm run coverage` | The same tests, with coverage of `src/core` and `src/application` |
 | `npm run build` | Type check, then production build into `dist/` |
-| `npm run preview` | Serve the production build on http://localhost:4173 |
-| `npm run test:e2e` | Browser tests against the production build. Run `npm run build` first. Uses the installed Microsoft Edge. |
-| `npm run verify` | All of the above checks in order |
+| `npm run preview` | Serve the production build |
+| `npm run test:e2e` | Browser tests against the production build. Run `npm run build` first. |
+| `npm run test:e2e:pages` | The same browser tests with the build served from a subfolder, as on GitHub Pages |
+| `npm run verify` | Every check above, in order |
+| `npm run make:samples` | Regenerate the downloadable import templates and the PDF test files |
 
-## Where things are
+The browser tests use the Microsoft Edge installed on the machine, at a desktop size and at a phone size. To use another browser, change `channel` in `playwright.config.ts`.
 
-- `public/question-packs/` — question packs (JSON). `public/data/characters.json` — fighters. `public/data/manifest.json` lists what is loaded.
-- `src/core/` — rules and data schemas in pure TypeScript.
-- `src/application/`, `src/infrastructure/` — use cases, ports and their implementations.
-- `src/game/` — Phaser stage and fighters. `src/pages/`, `src/components/` — React interface.
-- `src/localization/` — Vietnamese (default) and English text.
+## Testing
 
-All content is validated when the game starts. A malformed question pack stops the game with a message naming the file and field, rather than being partly loaded.
+- **Unit tests** cover the rules: battle state machine, damage, combos, the question pool, progress, settings validation and the import readers.
+- **Component tests** run each screen in jsdom against in-memory storage.
+- **Browser tests** play the real build: a battle from menu to result, persistence across a reload, importing each file format, a keyboard-only round, and an automated accessibility scan (WCAG 2.1 A and AA rules of axe-core) of every screen.
 
-## Data and privacy
+The results of each phase, including what was not tested, are in `docs/reports/`.
 
-Everything runs in the browser. The only thing stored so far is the interface language, in the browser's local storage on that device. Nothing is sent to a server and nothing is shared between devices.
+## Deployment
 
-## Content
+The build uses relative paths and hash routing (`…/#/battle`), so the same `dist/` folder works at a domain root, in a subfolder, or on any static host. No base path has to be configured.
 
-The bundled N5 questions were written for this project. They are not taken from JLPT papers or copyrighted textbooks. Japanese text is set in Noto Sans JP (SIL Open Font License), bundled with the build.
+### GitHub Pages
+
+1. Push the repository to GitHub, with `main` as the default branch.
+2. In the repository, open **Settings → Pages** and set **Source** to **GitHub Actions**.
+3. Push to `main`, or run the **Deploy to GitHub Pages** workflow by hand.
+
+`.github/workflows/deploy.yml` then type-checks, lints, tests and builds the project and publishes `dist/`. The site appears at `https://<user>.github.io/<repository>/`.
+
+The workflow file has not yet been run on GitHub: this project has no remote repository so far. What has been verified locally is the build itself, and that it works when served from a subfolder (`npm run test:e2e:pages`).
+
+### Any other static host
+
+Run `npm run build` and upload the contents of `dist/`. The host needs no rewrite rules.
+
+## Where your data is stored
+
+Everything stays in the browser you play in. Nothing is sent anywhere.
+
+| Data | Where |
+|---|---|
+| Settings, battle history, per-question progress, imported question packs | IndexedDB, database `japanese-quiz-battle` |
+| Language, furigana on/off, which packs are switched on | LocalStorage, key `jqb.preferences` |
+
+Consequences:
+
+- Another browser, another device, or a private window starts empty.
+- Clearing the site's data in the browser deletes everything. There is no undo.
+- If the browser refuses storage (some private modes), the game still works and says that nothing will be kept after the page is closed.
+- Back up what matters: export your question packs (Question packs → JSON) and your settings (Settings → Save to file). Progress and history cannot be exported.
+
+## Question packs
+
+The included content is in `public/question-packs/` (questions) and `public/data/` (fighters, default settings, and the manifest listing what is loaded). All of it is validated when the game starts; a malformed file stops the game with a message naming the file and the field.
+
+To add your own questions use the **Question packs** screen, which also offers a template for each format. `docs/QUESTION_PACK_FORMAT.md` describes the formats. The game never decides which answer is correct: a question whose file states no answer is kept out of play until you add one.
+
+## Limitations
+
+- **One player against the computer.** There is no two-player mode. The battle rules treat both sides alike, so one can be added without rewriting them.
+- **Small included content**: 24 N5 questions and two fighters. More comes from importing.
+- **No sound or music.**
+- **Fighters are drawn by code**, not from sprite sheets.
+- **Imports need text**: scanned PDFs, `.doc` and `.xls` files are refused. Free-text documents must follow the layout in `docs/QUESTION_PACK_FORMAT.md`. PDF extraction has quirks listed in `docs/reports/PHASE_5_REPORT.md`.
+- **Review is a simple rule** (a missed question stays until answered correctly twice in a row), not spaced repetition.
+- **Tested only in Microsoft Edge** on Windows, at desktop and emulated phone sizes. Firefox, Safari and real phones have not been tried.
+- **Accessibility** was checked with automated rules and a keyboard-only run. It has not been tested with a screen reader.
+- **No licence has been chosen** for this project's own code and content.
+
+## How the code is organised
+
+```text
+src/core/            Rules and data schemas in pure TypeScript. No React, Phaser or browser APIs.
+src/application/     Use cases, ports (interfaces), services, the preferences store.
+src/infrastructure/  Implementations of the ports: content loading, IndexedDB, file readers.
+src/game/            The Phaser arena. It plays back what the rules decided and holds no rules.
+src/pages/, src/components/, src/app/   The React interface.
+src/localization/    Vietnamese and English text.
+tests/               unit, integration (jsdom) and e2e (browser) tests.
+```
+
+ESLint enforces the direction of the dependencies. `DEVELOPMENT_PLAN.md` has the full structure and the decisions behind it; `CHANGELOG.md` lists what each phase added.
+
+## Third-party software
+
+React, Phaser, Vite, Tailwind CSS, Zod, Zustand, Dexie, Papa Parse, SheetJS, Mammoth and PDF.js, each under its own open-source licence, and the Noto Sans JP font under the SIL Open Font License. Versions are in `package.json`.

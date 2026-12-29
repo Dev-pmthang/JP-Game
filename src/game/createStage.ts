@@ -7,6 +7,8 @@ import type { StageHandle } from './StageHandle';
 
 export interface StageOptions {
   fighters: Record<SideId, CharacterVisual>;
+  /** The player asked the system for less motion: no camera shake and no screen flash. */
+  reducedMotion: boolean;
   onReady(): void;
   /** Called when the animation for an answer has finished playing. */
   onAttackAnimationComplete(): void;
@@ -23,6 +25,7 @@ export function createStage(parent: HTMLElement, options: StageOptions): StageHa
 
   const scene = new StageScene({
     fighters: options.fighters,
+    reducedMotion: options.reducedMotion,
     onReady: () => {
       ready = true;
       for (const event of waiting.splice(0)) play(event);

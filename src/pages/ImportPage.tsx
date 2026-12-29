@@ -219,7 +219,7 @@ function ImportSession({ stored }: { stored: QuestionSet | undefined }) {
   }
 
   const filePicker = (
-    <label className="cut-corners inline-flex min-h-12 cursor-pointer items-center justify-center self-start bg-neon-pink px-6 py-3 text-base font-bold uppercase tracking-wider text-white shadow-[0_0_24px_rgb(255_45_120/0.55)] focus-within:outline focus-within:outline-2 focus-within:outline-neon-yellow hover:brightness-110">
+    <label className="cut-corners inline-flex min-h-12 cursor-pointer items-center justify-center self-start bg-neon-pink-deep px-6 py-3 text-base font-bold uppercase tracking-wider text-white shadow-[0_0_24px_rgb(255_45_120/0.55)] focus-within:outline focus-within:outline-2 focus-within:outline-neon-yellow hover:brightness-90">
       {text.choose}
       <input
         type="file"

@@ -415,5 +415,8 @@ export const en: Dictionary = {
     contentHint: 'Check your connection and try again. Error details:',
     retry: 'Try again',
     notFoundTitle: 'Page not found',
+    crashTitle: 'This page ran into a problem',
+    crashHint: 'Your saved data is not affected. Reload the page or go back to the menu. Error details:',
+    reload: 'Reload the page',
   },
 };

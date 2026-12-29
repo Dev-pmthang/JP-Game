@@ -74,6 +74,7 @@ export function PhaserStage({
         if (cancelled) return;
         stage = createStage(host, {
           fighters,
+          reducedMotion: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false,
           onReady: () => {
             // After a timeout the page has moved on without the stage; a late start is ignored.
             if (!cancelled && !settled) report('ready');

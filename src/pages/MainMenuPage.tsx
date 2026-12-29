@@ -3,12 +3,14 @@ import { usePlayerData } from '../app/providers/PlayerDataProvider';
 import { LanguageSwitch } from '../components/common/LanguageSwitch';
 import { NeonLink } from '../components/common/NeonButton';
 import { StorageNotice } from '../components/common/StorageNotice';
+import { usePageHeading } from '../components/common/usePageHeading';
 import { useT } from '../localization/useT';
 
 export function MainMenuPage() {
   const { t } = useT();
   const content = useContent();
   const { importedPacks } = usePlayerData();
+  const heading = usePageHeading();
   const questionCount = [...content.questionPacks, ...importedPacks].reduce((total, pack) => total + pack.questions.length, 0);
 
   return (
@@ -23,7 +25,7 @@ export function MainMenuPage() {
           <p lang="ja" className="neon-title text-[clamp(2.2rem,9vw,4.75rem)] font-black leading-tight text-white">
             日本語クイズバトル
           </p>
-          <h1 className="mt-2 text-[clamp(1rem,3.4vw,1.6rem)] font-bold uppercase tracking-[0.35em] text-neon-cyan">
+          <h1 ref={heading} tabIndex={-1} className="mt-2 text-[clamp(1rem,3.4vw,1.6rem)] font-bold uppercase tracking-[0.35em] text-neon-cyan">
             Japanese Quiz Battle
           </h1>
         </header>
