@@ -3,6 +3,7 @@ import './styles/index.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './app/App';
+import { createWebAudioPlayer } from './infrastructure/audio/webAudioPlayer';
 import { loadPdfjs } from './infrastructure/importers/pdfjsBrowser';
 import { createQuestionFiles } from './infrastructure/importers/questionFiles';
 import { createPeerjsLink } from './infrastructure/network/peerjsLink';
@@ -21,8 +22,11 @@ const openBrowserStorage = () => openStorage();
 // The document libraries behind this are loaded only when a file is imported or exported.
 const questionFiles = createQuestionFiles(loadPdfjs);
 
+// Sound is made in the browser; it stays silent until the player first presses something.
+const audio = createWebAudioPlayer();
+
 createRoot(root).render(
   <StrictMode>
-    <App repository={repository} openStorage={openBrowserStorage} questionFiles={questionFiles} peerLink={createPeerjsLink()} />
+    <App repository={repository} openStorage={openBrowserStorage} questionFiles={questionFiles} peerLink={createPeerjsLink()} audio={audio} />
   </StrictMode>,
 );

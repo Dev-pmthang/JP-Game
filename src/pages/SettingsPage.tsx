@@ -1,4 +1,5 @@
-import { useState, type ChangeEvent } from 'react';
+import { useEffect, useState, type ChangeEvent } from 'react';
+import { useAudio } from '../app/providers/AudioProvider';
 import { usePlayerData } from '../app/providers/PlayerDataProvider';
 import { parseConfigText, serializeConfig } from '../application/services/configFile';
 import { downloadText } from '../components/common/download';
@@ -48,7 +49,23 @@ interface Draft {
   numbers: Record<FieldKey, string>;
   shuffleAnswers: boolean;
   feedback: GameConfig['learning']['feedback'];
+  sound: SoundDraft;
 }
+
+/** Loudness is edited in whole percent. */
+interface SoundDraft {
+  music: boolean;
+  musicVolume: number;
+  soundEffects: boolean;
+  effectsVolume: number;
+}
+
+const soundOf = (config: GameConfig): SoundDraft => ({
+  music: config.game.music,
+  musicVolume: Math.round(config.game.musicVolume * 100),
+  soundEffects: config.game.soundEffects,
+  effectsVolume: Math.round(config.game.effectsVolume * 100),
+});
 
 const sectionOf = (config: GameConfig, section: Section): Record<string, unknown> => config[section];
 
@@ -56,7 +73,7 @@ function toDraft(config: GameConfig): Draft {
   const numbers = Object.fromEntries(
     NUMBER_FIELDS.map((field) => [field.key, String(sectionOf(config, field.section)[field.key])]),
   ) as Record<FieldKey, string>;
-  return { difficulty: config.difficulty, numbers, shuffleAnswers: config.battle.shuffleAnswers, feedback: config.learning.feedback };
+  return { difficulty: config.difficulty, numbers, shuffleAnswers: config.battle.shuffleAnswers, feedback: config.learning.feedback, sound: soundOf(config) };
 }
 
 /** The configuration the draft describes, checked by the same schema as a configuration file. */
@@ -66,6 +83,10 @@ function fromDraft(draft: Draft, base: GameConfig): ValidationResult<GameConfig>
   candidate.difficulty = draft.difficulty;
   candidate.battle.shuffleAnswers = draft.shuffleAnswers;
   candidate.learning.feedback = draft.feedback;
+  candidate.game.music = draft.sound.music;
+  candidate.game.musicVolume = draft.sound.musicVolume / 100;
+  candidate.game.soundEffects = draft.sound.soundEffects;
+  candidate.game.effectsVolume = draft.sound.effectsVolume / 100;
   for (const field of NUMBER_FIELDS) {
     const text = draft.numbers[field.key].trim();
     sectionOf(candidate, field.section)[field.key] = text === '' ? Number.NaN : Number(text);
@@ -82,6 +103,20 @@ export function SettingsPage() {
   const [message, setMessage] = useState<Message | null>(null);
 
   const dirty = JSON.stringify(draft) !== JSON.stringify(toDraft(config));
+  const audio = useAudio();
+
+  // What is being set is what is heard, before it is saved. Leaving the page goes back to the saved loudness.
+  const { sound } = draft;
+  useEffect(() => {
+    audio.audition({ music: sound.music ? sound.musicVolume / 100 : 0, effects: sound.soundEffects ? sound.effectsVolume / 100 : 0 });
+  }, [audio, sound.music, sound.musicVolume, sound.soundEffects, sound.effectsVolume]);
+  useEffect(() => () => audio.audition(null), [audio]);
+
+  const setSound = (change: Partial<SoundDraft>): void => {
+    // Sound has nothing to do with difficulty, so the preset stays as it is.
+    setDraft((current) => ({ ...current, sound: { ...current.sound, ...change } }));
+    setMessage(null);
+  };
   const sections: Section[] = ['battle', 'damage', 'game'];
 
   const setNumber = (key: FieldKey, value: string): void => {
@@ -91,7 +126,7 @@ export function SettingsPage() {
   };
 
   const chooseDifficulty = (difficulty: GameConfig['difficulty']): void => {
-    setDraft((current) => (difficulty === 'custom' ? { ...current, difficulty } : { ...toDraft(applyDifficulty(defaults, difficulty)), shuffleAnswers: current.shuffleAnswers, feedback: current.feedback }));
+    setDraft((current) => (difficulty === 'custom' ? { ...current, difficulty } : { ...toDraft(applyDifficulty(defaults, difficulty)), shuffleAnswers: current.shuffleAnswers, feedback: current.feedback, sound: current.sound }));
     setMessage(null);
   };
 
@@ -230,6 +265,64 @@ export function SettingsPage() {
             </select>
           </label>
         </section>
+
+        <fieldset className="panel rounded-xl p-5">
+          <legend className="px-1 text-lg font-bold text-neon-cyan">{t.settings.sound.title}</legend>
+          <p className="mb-4 text-sm text-slate-400">{t.settings.sound.hint}</p>
+          <div className="grid gap-5 sm:grid-cols-2">
+            {(
+              [
+                ['music', 'musicVolume', t.settings.sound.music, t.settings.sound.musicVolume],
+                ['soundEffects', 'effectsVolume', t.settings.sound.effects, t.settings.sound.effectsVolume],
+              ] as const
+            ).map(([toggle, volume, toggleLabel, volumeLabel]) => (
+              <div key={toggle} className="flex flex-col gap-2">
+                <label className="inline-flex min-h-11 cursor-pointer items-center gap-3 font-semibold text-slate-100">
+                  <input
+                    type="checkbox"
+                    name={toggle}
+                    checked={draft.sound[toggle]}
+                    onChange={(event) => setSound({ [toggle]: event.target.checked })}
+                    className="h-5 w-5 accent-cyan-400"
+                  />
+                  {toggleLabel}
+                </label>
+                <label className="block">
+                  <span className="flex justify-between text-sm text-slate-200">
+                    <span>{volumeLabel}</span>
+                    <span className="tabular-nums" aria-hidden="true">
+                      {draft.sound[volume]}%
+                    </span>
+                  </span>
+                  <input
+                    type="range"
+                    name={volume}
+                    min={0}
+                    max={100}
+                    step={5}
+                    value={draft.sound[volume]}
+                    disabled={!draft.sound[toggle]}
+                    aria-valuetext={`${draft.sound[volume]}%`}
+                    onChange={(event) => setSound({ [volume]: Number(event.target.value) })}
+                    className="mt-1 h-11 w-full accent-cyan-400 disabled:opacity-40"
+                  />
+                </label>
+              </div>
+            ))}
+          </div>
+          <NeonButton
+            type="button"
+            variant="secondary"
+            className="mt-3"
+            disabled={!draft.sound.soundEffects || draft.sound.effectsVolume === 0}
+            onClick={() => {
+              audio.play('correct');
+              audio.play('skillHit');
+            }}
+          >
+            {t.settings.sound.test}
+          </NeonButton>
+        </fieldset>
 
         {message?.kind === 'problems' && (
           <div role="alert" className="rounded-lg bg-rose-500/15 px-4 py-3 text-rose-100 ring-1 ring-rose-400/60">

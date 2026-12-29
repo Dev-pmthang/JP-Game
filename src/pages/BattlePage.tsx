@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAudio, useBattleMusic } from '../app/providers/AudioProvider';
 import { useContent } from '../app/providers/ContentProvider';
 import { usePlayerData } from '../app/providers/PlayerDataProvider';
 import { useAppStore } from '../application/store/appStore';
@@ -69,6 +70,8 @@ function BattleArena({ player, opponent }: BattleArenaProps) {
 
   // Decided once, when the battle starts: the packs that are switched on, plus the player's own.
   const [callout, setCallout] = useState<Callout | null>(null);
+  const audio = useAudio();
+  useBattleMusic();
   const library = usePackLibrary();
   const [packs] = useState(() => selectBattlePacks(player, library));
 
@@ -85,7 +88,9 @@ function BattleArena({ player, opponent }: BattleArenaProps) {
         const { hit } = event.resolution;
         const landsInMs = stageRef.current?.impactDelayMs?.(hit) ?? 0;
         setCallout((last) => ({ hit, id: (last?.id ?? 0) + 1, landsInMs }));
+        audio.playHit(hit, landsInMs);
       }
+      if (event.type === 'battleEnded' && event.result.reason !== 'cancelled') audio.playResult(event.result.winner);
     },
     onFinished: (result: BattleResult) => {
       setLastBattle({ result, playerId: player.id, opponentId: opponent.id });

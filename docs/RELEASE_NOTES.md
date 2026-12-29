@@ -1,5 +1,21 @@
 # Release notes
 
+## 1.6.0 — 2026-12-29
+
+The game has sound.
+
+- **Music**: one tune for the menus, another for battles.
+- **Moves**: every tier sounds different, and the sound lands when the blow lands on the arena. Ultimates and finishers build up first. Fire, ice, lightning and the other elements each have their own sound.
+- **Answers and endings**: a chime for a right answer, a buzz for a wrong one, a jingle for winning and for losing.
+- **Settings → Âm thanh**: switch music and effects on or off and set how loud each is. You hear the change before you save it.
+- Sound starts after your first click or key press; browsers do not allow it earlier.
+
+### Not verified
+
+- **How it sounds.** The assistant cannot hear. Automated tests in Microsoft Edge measured that music and effects reach the output, at the right moments and at the loudness set, and that silence is silent. Whether the tunes and effects are pleasant, well balanced, or right for the game has to be judged by ear.
+- Phones themselves, in particular iPhones, whose rules for starting sound are stricter.
+- Two machines: the sound of a two-player battle is covered by the same code as a solo battle, but was not listened to or measured there.
+
 ## 1.5.0 — 2026-12-29
 
 Twenty new fighters, 22 in all.

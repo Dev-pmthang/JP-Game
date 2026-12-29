@@ -1,6 +1,6 @@
 {
   "name": "japanese-quiz-battle",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "private": true,
   "description": "2D RPG fighting game powered by Japanese multiple-choice questions",
   "type": "module",

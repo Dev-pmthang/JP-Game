@@ -2,6 +2,19 @@
 
 Newest first. Phase numbers follow `MASTER_IMPLEMENTATION.md`.
 
+## 1.6.0 — Background music and sound effects (2026-12-29)
+
+### Added
+- Background music: a calm tune on the menus and a faster one with drums in battles (solo and two-player). It changes with the screen and stops while the page is hidden.
+- Sound effects for moves, timed to the stage: an ordinary blow swings and lands; a skill has its own launch and a heavier impact; an ultimate and a finisher build up for exactly as long as the stage takes to land them, then hit. A finisher ends on a bell. The impact is coloured by the move's element (fire, ice, lightning, slash, arcane, beam), or by the colour the move names in `sound`.
+- A chime for a right answer and a buzz for a wrong one, a jingle for victory and for defeat, and a tick when a fighter is chosen. The fighters page plays each move's sounds when it is tried.
+- Settings → Âm thanh: a switch and a loudness slider each for music and for effects, and a button to try the effects. A change is heard at once, before it is saved. New settings `game.musicVolume` (0.5) and `game.effectsVolume` (0.8); `game.music` and `game.soundEffects`, which were stored but did nothing, now work.
+- Nothing is recorded or downloaded: music is played from notes in `src/core/audio/tracks.ts` and every effect is synthesised with Web Audio (`src/infrastructure/audio/webAudioPlayer.ts`), behind the port `AudioPlayer`.
+
+### Notes
+- Browsers allow sound only after the player has pressed something, so the first screen is silent until the first key press or click.
+- A browser without Web Audio stays silent; nothing else changes.
+
 ## 1.5.0 — Twenty stage fighters (2026-12-29)
 
 ### Added

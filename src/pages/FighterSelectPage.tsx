@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom';
+import { useAudio } from '../app/providers/AudioProvider';
 import { useContent } from '../app/providers/ContentProvider';
 import { useAppStore } from '../application/store/appStore';
 import { NeonButton } from '../components/common/NeonButton';
@@ -18,8 +19,17 @@ export function FighterSelectPage() {
   const content = useContent();
   const library = usePackLibrary();
   const selection = useAppStore((state) => state.selection);
-  const selectPlayer = useAppStore((state) => state.selectPlayer);
-  const selectOpponent = useAppStore((state) => state.selectOpponent);
+  const audio = useAudio();
+  const choosePlayer = useAppStore((state) => state.selectPlayer);
+  const chooseOpponent = useAppStore((state) => state.selectOpponent);
+  const selectPlayer = (id: string): void => {
+    audio.play('select');
+    choosePlayer(id);
+  };
+  const selectOpponent = (id: string): void => {
+    audio.play('select');
+    chooseOpponent(id);
+  };
 
   const players = content.characters.filter((character) => character.roles.includes('player'));
   const opponents = content.characters.filter((character) => character.roles.includes('enemy'));

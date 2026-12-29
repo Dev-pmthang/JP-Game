@@ -70,6 +70,9 @@ export const LearningSectionSchema = z.object({
 export const GameSectionSchema = z.object({
   soundEffects: z.boolean().default(true),
   music: z.boolean().default(true),
+  /** Loudness from 0 to 1. The switches above turn each off without losing its loudness. */
+  effectsVolume: z.number().min(0).max(1).default(0.8),
+  musicVolume: z.number().min(0).max(1).default(0.5),
   animationQuality: z.enum(['low', 'medium', 'high']).default('high'),
   effectsIntensity: z.number().min(0).max(1).default(1),
   battleSpeed: z.number().min(0.5).max(2).default(1),

@@ -1,3 +1,5 @@
+import { AudioProvider } from '../../../src/app/providers/AudioProvider';
+import { createSilentAudioPlayer, type AudioPlayer } from '../../../src/application/ports/AudioPlayer';
 import { act, render } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -77,6 +79,8 @@ export interface RenderOptions {
   questionFiles?: QuestionFiles;
   /** Default: rooms that exist only inside the test. */
   peerLink?: PeerLink;
+  /** Default: no sound, and nothing to observe. */
+  audio?: AudioPlayer;
 }
 
 /** Empty storage that behaves like a working browser database. */
@@ -92,11 +96,13 @@ export function renderApp({
   storage = workingStorage(),
   questionFiles = questionFilesForTests(),
   peerLink = memoryLink(),
+  audio = createSilentAudioPlayer(),
 }: RenderOptions = {}) {
   const openStorage = () => Promise.resolve(storage);
   return render(
     <ContentProvider repository={repository}>
       <PlayerDataProvider openStorage={openStorage}>
+        <AudioProvider player={audio}>
         <QuestionFilesProvider value={questionFiles}>
           <BattleEnvironmentProvider value={{ ticker: clock.ticker, nextSeed: () => seed }}>
             <PeerLinkProvider value={peerLink}>
@@ -106,6 +112,7 @@ export function renderApp({
             </PeerLinkProvider>
           </BattleEnvironmentProvider>
         </QuestionFilesProvider>
+        </AudioProvider>
       </PlayerDataProvider>
     </ContentProvider>,
   );

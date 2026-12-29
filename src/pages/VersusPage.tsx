@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useBattleEnvironment } from '../app/providers/BattleEnvironment';
 import { useContent } from '../app/providers/ContentProvider';
 import { usePeerLink } from '../app/providers/PeerLinkProvider';
+import { useAudio, useBattleMusic } from '../app/providers/AudioProvider';
 import { usePlayerData } from '../app/providers/PlayerDataProvider';
 import { PeerLinkError, type PeerChannel, type PeerRoom } from '../application/ports/PeerLink';
 import { useAppStore } from '../application/store/appStore';
@@ -336,6 +337,8 @@ function VersusArena({ match, onLeave }: { match: Match; onLeave(): void }) {
   );
 
   const [callout, setCallout] = useState<Callout | null>(null);
+  const audio = useAudio();
+  useBattleMusic();
   useEffect(
     () =>
       session.onCue((cue) => {
@@ -344,9 +347,11 @@ function VersusArena({ match, onLeave }: { match: Match; onLeave(): void }) {
           const { hit } = cue.resolution;
           const landsInMs = stageRef.current?.impactDelayMs?.(hit) ?? 0;
           setCallout((last) => ({ hit, id: (last?.id ?? 0) + 1, landsInMs }));
+          audio.playHit(hit, landsInMs);
         }
+        if (cue.type === 'battleEnded' && cue.result.reason !== 'cancelled') audio.playResult(cue.result.winner);
       }),
-    [session],
+    [session, audio],
   );
   useEffect(
     () =>

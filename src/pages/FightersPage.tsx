@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
+import { useAudio } from '../app/providers/AudioProvider';
 import { useContent } from '../app/providers/ContentProvider';
 import { usePlayerData } from '../app/providers/PlayerDataProvider';
 import { SkillCallout, type Callout } from '../components/battle/SkillCallout';
@@ -148,6 +149,7 @@ function MoveTrial({ fighter, partner, specialEvery, ultimateEvery }: MoveTrialP
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
   const [callout, setCallout] = useState<Callout | null>(null);
+  const audio = useAudio();
 
   const onStageStatus = useCallback((status: StageStatus, stage: StageHandle | null) => {
     stageRef.current = stage;
@@ -162,6 +164,8 @@ function MoveTrial({ fighter, partner, specialEvery, ultimateEvery }: MoveTrialP
     setBusy(true);
     setCallout((last) => ({ hit, id: (last?.id ?? 0) + 1 }));
     stageRef.current.handleEvent({ type: 'answerResolved', resolution: { hit } });
+    // Nobody is answering here, so there is no chime: only the move itself.
+    audio.playHit(hit, stageRef.current.impactDelayMs?.(hit) ?? 0, null);
   };
 
   const name = localize(fighter.name, language);
