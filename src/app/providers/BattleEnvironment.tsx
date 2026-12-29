@@ -1,15 +1,18 @@
 import { createContext, useContext } from 'react';
-import { frameTicker, type Ticker } from '../../application/services/ticker';
+import { frameTicker, steadyTicker, type Ticker } from '../../application/services/ticker';
 
 export interface BattleEnvironment {
   /** Drives battle time. */
   ticker: Ticker;
+  /** Drives a two-player battle, which must go on while the tab is in the background. Default: `ticker`. */
+  steadyTicker?: Ticker;
   /** Supplies the seed for a new battle: question order, answer order and critical hits. */
   nextSeed(): number;
 }
 
 const defaults: BattleEnvironment = {
   ticker: frameTicker,
+  steadyTicker,
   nextSeed: () => Date.now() >>> 0,
 };
 

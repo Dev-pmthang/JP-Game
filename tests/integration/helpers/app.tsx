@@ -7,7 +7,10 @@ import { ContentProvider } from '../../../src/app/providers/ContentProvider';
 import { PlayerDataProvider } from '../../../src/app/providers/PlayerDataProvider';
 import { AppRoutes } from '../../../src/app/router/AppRoutes';
 import type { ContentRepository } from '../../../src/application/ports/ContentRepository';
+import { PeerLinkProvider } from '../../../src/app/providers/PeerLinkProvider';
 import { QuestionFilesProvider } from '../../../src/app/providers/QuestionFilesProvider';
+import type { PeerLink } from '../../../src/application/ports/PeerLink';
+import { memoryLink } from '../../helpers/memoryLink';
 import type { QuestionFiles } from '../../../src/application/ports/QuestionFiles';
 import type { AppStorage } from '../../../src/application/ports/Storage';
 import { questionFilesForTests } from '../../helpers/questionFiles';
@@ -72,6 +75,8 @@ export interface RenderOptions {
   storage?: AppStorage;
   /** Default: the real readers and writers. */
   questionFiles?: QuestionFiles;
+  /** Default: rooms that exist only inside the test. */
+  peerLink?: PeerLink;
 }
 
 /** Empty storage that behaves like a working browser database. */
@@ -86,6 +91,7 @@ export function renderApp({
   seed = 7,
   storage = workingStorage(),
   questionFiles = questionFilesForTests(),
+  peerLink = memoryLink(),
 }: RenderOptions = {}) {
   const openStorage = () => Promise.resolve(storage);
   return render(
@@ -93,9 +99,11 @@ export function renderApp({
       <PlayerDataProvider openStorage={openStorage}>
         <QuestionFilesProvider value={questionFiles}>
           <BattleEnvironmentProvider value={{ ticker: clock.ticker, nextSeed: () => seed }}>
-            <MemoryRouter initialEntries={[path]}>
-              <AppRoutes />
-            </MemoryRouter>
+            <PeerLinkProvider value={peerLink}>
+              <MemoryRouter initialEntries={[path]}>
+                <AppRoutes />
+              </MemoryRouter>
+            </PeerLinkProvider>
           </BattleEnvironmentProvider>
         </QuestionFilesProvider>
       </PlayerDataProvider>

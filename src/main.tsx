@@ -5,6 +5,7 @@ import { createRoot } from 'react-dom/client';
 import { App } from './app/App';
 import { loadPdfjs } from './infrastructure/importers/pdfjsBrowser';
 import { createQuestionFiles } from './infrastructure/importers/questionFiles';
+import { createPeerjsLink } from './infrastructure/network/peerjsLink';
 import { StaticContentRepository } from './infrastructure/repositories/StaticContentRepository';
 import { openStorage } from './infrastructure/storage/indexedDbStorage';
 
@@ -22,6 +23,6 @@ const questionFiles = createQuestionFiles(loadPdfjs);
 
 createRoot(root).render(
   <StrictMode>
-    <App repository={repository} openStorage={openBrowserStorage} questionFiles={questionFiles} />
+    <App repository={repository} openStorage={openBrowserStorage} questionFiles={questionFiles} peerLink={createPeerjsLink()} />
   </StrictMode>,
 );

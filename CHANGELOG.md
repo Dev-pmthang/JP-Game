@@ -2,6 +2,20 @@
 
 Newest first. Phase numbers follow `MASTER_IMPLEMENTATION.md`.
 
+## 1.1.0 — Two players on two machines (2026-12-29)
+
+### Added
+- Two-player battles between two machines, joined by a room code (`/versus`). Direct connection over WebRTC; the public PeerJS server is used only to find the other machine.
+- The host's machine runs the rules; the guest sees the same battle mirrored, so each player is on the left of their own screen.
+- The answer to a question is not sent to a player who has not answered it yet.
+- Heartbeat between the two machines: a silent opponent is declared gone after 8 seconds.
+- A clock that keeps running in a background tab, used for two-player battles.
+
+### Engineering
+- New dependency `peerjs` (85 kB chunk, loaded only on the two-player screen).
+- New port `PeerLink` with a PeerJS implementation and an in-memory one for tests; sessions in `src/application/versus`; mirroring, room codes and the message protocol in `src/core/versus`.
+- 52 new tests (590 in total) and an opt-in browser test over the real network.
+
 ## 1.0.0 — Phase 6: polish and release (2026-12-29)
 
 ### Added

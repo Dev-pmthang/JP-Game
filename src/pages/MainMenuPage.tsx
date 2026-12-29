@@ -34,6 +34,9 @@ export function MainMenuPage() {
 
         <nav className="flex w-full max-w-xs flex-col gap-4">
           <NeonLink to="/select">{t.menu.start}</NeonLink>
+          <NeonLink to="/versus" variant="secondary">
+            {t.menu.versus}
+          </NeonLink>
           <NeonLink to="/practice" variant="secondary">
             {t.menu.practice}
           </NeonLink>

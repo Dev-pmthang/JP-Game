@@ -1,5 +1,32 @@
 # Release notes
 
+## 1.1.0 — 2026-12-29
+
+### Two players on two machines
+
+- New screen **Two players**: create a room and share its six-character code, or join with a code. Both players answer the same questions; correct answers strike, faster ones harder.
+- The machines connect directly (WebRTC) after finding each other through the public PeerJS matchmaking server. The battle runs on the machine that created the room.
+- The correct answer is withheld from the other machine until that player has answered.
+- A player who closes the page or drops off the network is detected within about 8 seconds; the battle then ends without a result.
+
+### Verified
+
+- 590 unit and component tests, including full matches between the two ends joined in memory.
+- A real match between two browser windows over the internet, run three times: room creation, a wrong code, joining, the same question on both screens, answers and HP on both sides, the next question, and one window closing.
+
+### Not verified
+
+- Two different physical machines, different networks, or phones. Both windows of the real test ran on one computer, where a direct connection always succeeds.
+- Networks that block direct connections: the error message is tested, the situation itself was not reproduced.
+- How reliable the public PeerJS server is over time.
+
+### Known issues
+
+- No relay server: where direct connections are blocked, two-player mode does not work.
+- The joining player's answers are timed on arrival at the host, so they lose roughly the network delay.
+- No rematch in the same room, and no pause.
+- A tab left in the background for minutes may be slowed by the browser enough to be taken for disconnected.
+
 ## 1.0.0 — 2026-12-29
 
 First complete release. All six phases of `MASTER_IMPLEMENTATION.md` are done.

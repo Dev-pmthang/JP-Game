@@ -1,6 +1,6 @@
 # Japanese Quiz Battle — Development Plan
 
-Status: **All six phases complete. Version 1.0.0. Not yet published** (all phases pre-approved by the owner on 2026-12-29)
+Status: **All six phases complete. Version 1.1.0 adds two-player battles between two machines (after the roadmap; see `docs/RELEASE_NOTES.md`)** (all phases pre-approved by the owner on 2026-12-29)
 Contract: `MASTER_IMPLEMENTATION.md`
 Last updated: 2026-12-29
 

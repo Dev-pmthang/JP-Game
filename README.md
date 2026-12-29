@@ -4,11 +4,12 @@ A 2D anime-style fighting game for practising Japanese. You attack by answering 
 
 It is a static website. There is no server, no account and no paid service; everything you do is stored in your own browser.
 
-**Version 1.0.0.** All six phases of `MASTER_IMPLEMENTATION.md` are complete. What is and is not included is listed under [Limitations](#limitations).
+**Version 1.1.0.** All six phases of `MASTER_IMPLEMENTATION.md` are complete. What is and is not included is listed under [Limitations](#limitations).
 
 ## What you can do
 
 - **Battle** a computer opponent: pick two fighters, answer against the clock, win by knockout or on remaining HP.
+- **Play a friend on another machine**: one creates a room, the other enters its six-character code. See [Two players](#two-players).
 - **Practise** without a timer, on all questions or only on the ones you got wrong.
 - **Review** every question you missed, with the correct answer and the explanation.
 - **Follow your progress**: battles played, accuracy, and the last 20 battles.
@@ -39,6 +40,7 @@ Open the address Vite prints. `npm install` downloads one package (`xlsx`) from 
 | `npm run build` | Type check, then production build into `dist/` |
 | `npm run preview` | Serve the production build |
 | `npm run test:e2e` | Browser tests against the production build. Run `npm run build` first. |
+| `E2E_NETWORK=1 npx playwright test tests/e2e/versus.spec.ts --project=desktop` | A real two-window match over the internet. Not part of `verify`: it depends on the public PeerJS service. |
 | `npm run test:e2e:pages` | The same browser tests with the build served from a subfolder, as on GitHub Pages |
 | `npm run verify` | Every check above, in order |
 | `npm run make:samples` | Regenerate the downloadable import templates and the PDF test files |
@@ -87,6 +89,19 @@ Consequences:
 - If the browser refuses storage (some private modes), the game still works and says that nothing will be kept after the page is closed.
 - Back up what matters: export your question packs (Question packs → JSON) and your settings (Settings → Save to file). Progress and history cannot be exported.
 
+## Two players
+
+Open **Two players** (Đấu hai người) on both machines. One player creates a room and tells the other its code; the other types the code and joins. Both get the same question at the same time. A correct answer strikes the opponent, harder the faster it is; a wrong answer or a timeout costs the penalty. Both players may land a blow in the same round.
+
+How it works, and what follows from it:
+
+- The two browsers find each other through the public [PeerJS](https://peerjs.com) matchmaking server, then connect directly (WebRTC). Only the room identifier goes to that server; questions, answers and results travel between the two browsers only. This is the one feature of the game that needs a service the project does not run: if that server is down, rooms cannot be created or joined.
+- Some networks (company networks, some mobile carriers) block direct connections. The game then says that the two machines could not connect. There is no relay server.
+- The battle runs on the machine that created the room. Its question packs and settings apply to both players, and its clock decides who was faster, so the player who joined is at a disadvantage of roughly the network delay.
+- The correct answer is not sent to the other machine until that player has answered.
+- A two-player battle cannot be paused. If either player closes the page or loses the connection, the battle ends without a result, within about 8 seconds.
+- Each finished battle is saved in each player's own history. A new battle needs a new room.
+
 ## Question packs
 
 The included content is in `public/question-packs/` (questions) and `public/data/` (fighters, default settings, and the manifest listing what is loaded). All of it is validated when the game starts; a malformed file stops the game with a message naming the file and the field.
@@ -95,7 +110,7 @@ To add your own questions use the **Question packs** screen, which also offers a
 
 ## Limitations
 
-- **One player against the computer.** There is no two-player mode. The battle rules treat both sides alike, so one can be added without rewriting them.
+- **Two players need two machines and the internet.** There is no two-players-on-one-device mode, no relay for networks that block direct connections, and no matchmaking with strangers.
 - **Small included content**: 24 N5 questions and two fighters. More comes from importing.
 - **No sound or music.**
 - **Fighters are drawn by code**, not from sprite sheets.

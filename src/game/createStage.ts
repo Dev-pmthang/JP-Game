@@ -4,6 +4,7 @@ import type { BattleEvent } from '../core/battle/types';
 import type { CharacterVisual } from '../core/schemas/character';
 import { StageScene } from './scenes/StageScene';
 import type { StageHandle } from './StageHandle';
+import type { StageCue } from '../core/versus/protocol';
 
 export interface StageOptions {
   fighters: Record<SideId, CharacterVisual>;
@@ -21,7 +22,7 @@ export interface StageOptions {
 export function createStage(parent: HTMLElement, options: StageOptions): StageHandle {
   let ready = false;
   let destroyed = false;
-  const waiting: BattleEvent[] = [];
+  const waiting: (BattleEvent | StageCue)[] = [];
 
   const scene = new StageScene({
     fighters: options.fighters,
@@ -33,7 +34,7 @@ export function createStage(parent: HTMLElement, options: StageOptions): StageHa
     },
   });
 
-  function play(event: BattleEvent): void {
+  function play(event: BattleEvent | StageCue): void {
     if (event.type === 'answerResolved') {
       scene.playHit(event.resolution.hit, () => {
         if (!destroyed) options.onAttackAnimationComplete();

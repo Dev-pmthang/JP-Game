@@ -142,10 +142,16 @@ export function ResultPage() {
         </dl>
 
         <div className="mt-5 flex flex-wrap gap-3">
-          <NeonLink to="/battle">{t.result.rematch}</NeonLink>
-          <NeonLink to="/select" variant="secondary">
-            {t.result.changeFighters}
-          </NeonLink>
+          {lastBattle.mode === 'versus' ? (
+            <NeonLink to="/versus">{t.versus.again}</NeonLink>
+          ) : (
+            <>
+              <NeonLink to="/battle">{t.result.rematch}</NeonLink>
+              <NeonLink to="/select" variant="secondary">
+                {t.result.changeFighters}
+              </NeonLink>
+            </>
+          )}
           <NeonLink to="/" variant="secondary">
             {t.common.menu}
           </NeonLink>

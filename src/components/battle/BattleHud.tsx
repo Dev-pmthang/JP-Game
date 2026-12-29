@@ -56,7 +56,8 @@ interface BattleHudProps {
   snapshot: BattleSnapshot;
   playerName: string;
   opponentName: string;
-  onPause(): void;
+  /** Omitted where a battle cannot be paused: with two players. */
+  onPause?(): void;
 }
 
 /** Names, HP bars, the battle clock, the combo counter and the pause button. */
@@ -95,6 +96,7 @@ export function BattleHud({ snapshot, playerName, opponentName, onPause }: Battl
         >
           {t.battle.combo(left.combo)}
         </span>
+        {onPause && (
         <button
           type="button"
           onClick={onPause}
@@ -103,6 +105,7 @@ export function BattleHud({ snapshot, playerName, opponentName, onPause }: Battl
         >
           {t.battle.pause}
         </button>
+        )}
       </div>
     </div>
   );

@@ -13,6 +13,8 @@ export interface FinishedBattle {
   result: BattleResult;
   playerId: string;
   opponentId: string;
+  /** Absent for a battle against the computer. */
+  mode?: 'versus';
 }
 
 interface AppState {
