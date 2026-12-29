@@ -6,7 +6,7 @@ A 2D anime-style fighting game for practising Japanese: every strike comes from 
 
 ## Run it locally
 
-Requires Node.js 22 or newer (developed on 26.15.1).
+Developed and tested on Node.js 26.15.1 with npm 11. Older Node.js versions have not been tried.
 
 ```bash
 npm install
