@@ -2,6 +2,21 @@
 
 Newest first. Phase numbers follow `MASTER_IMPLEMENTATION.md`.
 
+## 1.0.0 — Phase 6: polish and release (2026-12-29)
+
+### Added
+- A crash screen with a way back when a page fails to render.
+- Page titles in the browser tab; focus moves to the page heading on navigation.
+- The arena does not shake or flash when the system asks for reduced motion.
+- GitHub Pages workflow (`.github/workflows/deploy.yml`), not yet run on GitHub.
+- Browser tests: accessibility scan of every screen, a keyboard-only round, and the whole suite against the build served from a subfolder (`npm run test:e2e:pages`).
+- `docs/RELEASE_NOTES.md`.
+
+### Changed
+- Primary buttons use a deeper pink so that their text meets WCAG AA contrast.
+- The question pack screens and the CSV reader load on demand; the app chunk went from 629 kB to 586 kB.
+- README rewritten for the finished project.
+
 ## Phase 5 — Question bank import and export (2026-12-29)
 
 ### Added

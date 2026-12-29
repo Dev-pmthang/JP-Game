@@ -1,6 +1,6 @@
 # Japanese Quiz Battle — Development Plan
 
-Status: **Phase 5 complete. Phase 6 next** (all phases pre-approved by the owner on 2026-12-29)
+Status: **All six phases complete. Version 1.0.0. Not yet published** (all phases pre-approved by the owner on 2026-12-29)
 Contract: `MASTER_IMPLEMENTATION.md`
 Last updated: 2026-12-29
 
@@ -508,7 +508,7 @@ The phases are those of `MASTER_IMPLEMENTATION.md` section 14. One phase at a ti
 | **3 — Playable battle loop** | Quiz UI wired to use cases, battle events driving Phaser animations (attack, hit, idle, victory, defeat), HP bars, countdown, feedback, pause, results screen. Full Playwright path from menu to result. Report: `docs/reports/PHASE_3_REPORT.md`. | ✅ Complete |
 | **4 — Persistence, settings, learning feedback** | Repository interfaces on IndexedDB (Dexie), settings screen with validated JSON import and export, saved progress and statistics, incorrect-question review, practice mode. Report: `docs/reports/PHASE_4_REPORT.md`. | ✅ Complete |
 | **5 — Question bank import and export** | JSON, CSV, XLSX, DOCX and text-PDF import with preview, validation, correction and confirmation; templates; JSON export. Report: `docs/reports/PHASE_5_REPORT.md`. | ✅ Complete |
-| **6 — Polish and release** | Accessibility and responsive polish, loading and error states, GitHub Pages base path and Actions workflow, README, clean-clone verification, release notes. | Next |
+| **6 — Polish and release** | Accessibility and responsive polish, loading and error states, GitHub Pages base path and Actions workflow, README, clean-clone verification, release notes. Report: `docs/reports/PHASE_6_REPORT.md`. | ✅ Complete (workflow not yet run on GitHub) |
 
 ### Post-MVP backlog
 
