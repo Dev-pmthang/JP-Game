@@ -5,6 +5,7 @@ import type { GameContent } from '../../src/application/ports/ContentRepository'
 import { checkContent } from '../../src/application/services/checkContent';
 import { questionPoolFor } from '../../src/core/character/questionPool';
 import { CharacterListSchema } from '../../src/core/schemas/character';
+import { GameConfigSchema } from '../../src/core/schemas/config';
 import { ContentManifestSchema } from '../../src/core/schemas/manifest';
 import { isPlayable, QuestionSetSchema } from '../../src/core/schemas/question';
 import { parseOrThrow } from '../../src/core/schemas/validate';
@@ -16,6 +17,7 @@ const readJson = (path: string): unknown => JSON.parse(readFileSync(resolve(publ
 const manifest = parseOrThrow(ContentManifestSchema, readJson('data/manifest.json'), 'manifest');
 const content: GameContent = {
   contentVersion: manifest.contentVersion,
+  config: parseOrThrow(GameConfigSchema, readJson(manifest.config), manifest.config),
   characters: parseOrThrow(CharacterListSchema, readJson(manifest.characters), manifest.characters),
   questionPacks: manifest.questionPacks.map((path) => parseOrThrow(QuestionSetSchema, readJson(path), path)),
 };
@@ -69,6 +71,12 @@ describe('bundled content', () => {
         expect(field.en?.trim()).toBeTruthy();
       }
     });
+  });
+
+  it('ships a default configuration that states every setting explicitly and matches the schema defaults', () => {
+    const raw = readJson(manifest.config);
+    expect(raw).toEqual(content.config);
+    expect(content.config).toEqual(GameConfigSchema.parse({}));
   });
 
   it('spreads the correct answer across all four positions', () => {

@@ -1,6 +1,6 @@
 # Japanese Quiz Battle — Development Plan
 
-Status: **Phase 1 complete, awaiting approval to start Phase 2**
+Status: **Phase 2 complete, awaiting approval to start Phase 3**
 Contract: `MASTER_IMPLEMENTATION.md`
 Last updated: 2026-12-29
 
@@ -105,16 +105,29 @@ Deliberately not used: a backend, a state-machine library, an animation library 
 
 ### Battle flow
 
+Implemented in Phase 2 as an explicit state machine (`src/core/battle/stateMachine.ts`); any move not in its table is rejected.
+
 ```
-idle → intro → presenting → awaitingAnswer → resolving → feedback → (next question | ended)
+idle → preparing → questionActive → answerResolving → attackAnimation → feedback → nextQuestion → questionActive → …
+                                                                     ↘ victory | defeat | draw (knockout)
+paused ⇄ preparing | questionActive | attackAnimation | feedback        cancelled ← any unfinished state
 ```
 
-- `awaitingAnswer` ends on an answer or on question timeout. A timeout counts as incorrect.
-- `resolving` computes the result immediately; the UI is then given time to animate it.
-- `feedback` shows the correct answer and explanation according to the player's feedback setting.
-- The battle ends when either HP reaches zero, the battle timer expires, or the question limit is reached. On timer or question-limit expiry the higher remaining HP percentage wins; equal is a draw.
+- `questionActive` ends on an answer or on the question timeout, each resolved exactly once. It also ends the battle directly if the battle clock runs out mid-question.
+- `answerResolving` and `nextQuestion` are decision points passed through without waiting. HP, combo and the result are final at `answerResolving`, before any animation.
+- `attackAnimation` waits for the renderer to report completion, or for `attackAnimationDuration`, whichever comes first. A knockout is declared when it ends.
+- `feedback` lasts `feedbackDuration` after a mistake when feedback is immediate, otherwise `delayBetweenQuestions`; the player can skip it.
+- `nextQuestion` applies the time limit and the question limit: the side with the larger share of its HP wins; equal shares draw.
+- Victory and defeat are from the left side's point of view. A battle that ends on time has the reason `time`; there is no separate timeout state.
+- When several endings coincide, knockout beats time, which beats the question limit. A question timeout is resolved before a time limit that expires in the same instant.
 
-Time is supplied to `core` through a clock interface, so battles can be tested without waiting and pausing is exact.
+**Timing.** The battle clock and question clock run only while a question is active. The battle is advanced by `update(elapsedMs)` calls, so tests run without waiting and a pause freezes everything exactly.
+
+**Commands.** `start`, `submitAnswer(side, answerId)`, `update`, `completeAnimation`, `skipFeedback`, `pause`, `resume`, `cancel`. A command that does not fit the current state returns a rejection with a reason (`invalid_state`, `battle_over`, `already_answered`, `side_does_not_answer`, `unknown_answer`) and changes nothing. Commands name a side, so a second answering player needs no rule changes.
+
+**Combo.** Consecutive correct answers by one side in one battle. A wrong answer or a timeout resets it to zero; pausing does not affect it. The first correct answer deals normal damage; each further one adds `comboStep` to the multiplier up to `comboMaxMultiplier`.
+
+**Critical hits.** One roll per correct answer from an injected, seedable random source; critical when the roll is below `criticalChance`. Characters do not change the chance. Mistakes never consume a roll.
 
 ---
 
@@ -134,12 +147,17 @@ JP_GAME/
 ├─ src/
 │  ├─ core/                      1. Domain: pure TypeScript, no React, Phaser, browser or storage
 │  │  ├─ schemas/                Zod schemas and inferred types (question, character, config, manifest)
-│  │  ├─ battle/                 Sides now; state machine and damage in Phase 2
+│  │  ├─ battle/                 State machine, BattleManager, sides, battle types and events
+│  │  ├─ quiz/                   QuizManager and answer evaluation
+│  │  ├─ damage/                 DamageCalculator and the critical-hit roll
+│  │  ├─ combo/                  Combo rules
+│  │  ├─ stats/                  Results summary
 │  │  ├─ character/              Question pool for a character
 │  │  └─ util/                   Seedable random source, event emitter, furigana parser
 │  ├─ application/               2. Use cases, ports and UI/application state
 │  │  ├─ ports/                  ContentRepository
 │  │  ├─ services/               Cross-file content checks
+│  │  ├─ use-cases/              createSoloBattle
 │  │  └─ store/                  Zustand store (language, fighter selection)
 │  ├─ infrastructure/            3. Implementations of ports
 │  │  └─ repositories/           StaticContentRepository (bundled JSON)
@@ -287,7 +305,10 @@ A skill carries a multiplier and a visual key, never a damage number. The six ef
     "enemyHP": 1000,
     "maxQuestions": 0,                      // 0 = unlimited
     "questionTimeout": 15,
+    "attackAnimationDuration": 0.9,         // longest wait for the attack animation
     "delayBetweenQuestions": 1.5,
+    "feedbackDuration": 6,                  // after a mistake, with immediate feedback
+    "introDuration": 1.5,
     "shuffleAnswers": true
   },
   "damage": {
@@ -301,10 +322,6 @@ A skill carries a multiplier and a visual key, never a damage number. The six ef
     "criticalMultiplier": 1.5,
     "comboStep": 0.1,                       // added per consecutive correct answer after the first
     "comboMaxMultiplier": 2.0
-  },
-  "enemy": {
-    "attackInterval": 0,                    // seconds; 0 = enemy only strikes on wrong answers
-    "attackDamage": 0
   },
   "learning": {
     "feedback": "immediate"                 // immediate | afterBattle | none
@@ -341,6 +358,10 @@ damage     = round(speedHit × comboMult × critMult × skill.damageMultiplier �
 - `minDamage` and `maxDamage` bound the speed-based hit. Combo, critical and skill multipliers apply afterwards, so a critical or a combo is always visible in the number. (Clamping after the multipliers would erase them on fast answers.)
 - Incorrect answer or timeout: no attack, combo resets to 0, the player takes `wrongAnswerPenalty` (or `timeoutPenalty`).
 - The random source is injected, so results are reproducible in tests.
+- Rounding happens once, after all multipliers (half rounds up). The result is always a non-negative integer.
+- HP never goes below zero. The battle records both the calculated damage and the HP actually removed.
+- Timed enemy attacks are not part of the configuration; they belong to the Boss mode in the backlog.
+- The `difficulty` field and the `game` sound and quality settings are stored but not yet acted on, except `battleSpeed`, which shortens the waits between questions (not the question time).
 
 Worked example with the default configuration (15-second question, no combo, no critical):
 
@@ -477,9 +498,9 @@ The phases are those of `MASTER_IMPLEMENTATION.md` section 14. One phase at a ti
 | Phase | Scope | Status |
 |---|---|---|
 | **0 — Audit** | Environment, repository state, conflicts between plan and master. Report: `docs/reports/PHASE_0_AUDIT.md`. | ✅ Complete |
-| **1 — Foundation and skeleton** | Tooling, five-layer structure, routing, Vietnamese and English dictionaries, main menu, fighter selection with two procedural fighters, Phaser stage, responsive styling, 24 validated N5 questions. Report: `docs/reports/PHASE_1_REPORT.md`. | ✅ Complete, awaiting approval |
-| **2 — Core quiz and battle domain** | Explicit battle state machine with rejected invalid transitions, answer evaluation, timers, damage formula and configuration, HP and end conditions, combo and critical rules, injected randomness. Pure TypeScript with unit tests. | Next |
-| **3 — Playable battle loop** | Quiz UI wired to use cases, battle events driving Phaser animations (attack, hit, idle, victory, defeat), HP bars, countdown, feedback, pause, results screen. Full Playwright path from menu to result. | Pending |
+| **1 — Foundation and skeleton** | Tooling, five-layer structure, routing, Vietnamese and English dictionaries, main menu, fighter selection with two procedural fighters, Phaser stage, responsive styling, 24 validated N5 questions. Report: `docs/reports/PHASE_1_REPORT.md`. | ✅ Complete |
+| **2 — Core quiz and battle domain** | Explicit battle state machine with rejected invalid transitions, answer evaluation, timers, damage formula and configuration, HP and end conditions, combo and critical rules, injected randomness. Pure TypeScript with unit tests. Report: `docs/reports/PHASE_2_REPORT.md`. | ✅ Complete, awaiting approval |
+| **3 — Playable battle loop** | Quiz UI wired to use cases, battle events driving Phaser animations (attack, hit, idle, victory, defeat), HP bars, countdown, feedback, pause, results screen. Full Playwright path from menu to result. | Next |
 | **4 — Persistence, settings, learning feedback** | Repository interfaces on IndexedDB (Dexie), settings screen with validated JSON import and export, saved progress and statistics, incorrect-question review, practice mode. | Pending |
 | **5 — Question bank import and export** | JSON, CSV, XLSX, DOCX and text-PDF import with preview, validation, correction and confirmation; templates; JSON export. | Pending |
 | **6 — Polish and release** | Accessibility and responsive polish, loading and error states, GitHub Pages base path and Actions workflow, README, clean-clone verification, release notes. | Pending |
@@ -500,4 +521,5 @@ Planned in the first version of this document and not part of the master roadmap
 
 - Sections 4, 8, 9 and 10 describe designs that are still intended but not yet built; the phase in which each lands is given in the roadmap above or in the backlog.
 - The arena page currently shows a read-only question preview. Phase 3 replaces it with the quiz panel.
-- `src/core/schemas/config.ts` exists and is tested, but nothing reads a configuration file yet. Phase 2 adds `public/data/config.default.json` and the configuration manager.
+- The battle rules exist and are tested but no screen uses them yet: the game looks the same as after Phase 1. Phase 3 connects `createSoloBattle` to the arena page.
+- The default configuration is loaded from `public/data/config.default.json` with the rest of the content. Editing, importing and exporting it is Phase 4.

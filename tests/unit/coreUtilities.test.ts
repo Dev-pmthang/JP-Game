@@ -180,7 +180,13 @@ describe('character schema', () => {
 
 describe('content manifest schema', () => {
   it('rejects absolute, parent-relative and remote paths', () => {
-    const manifest = (path: string) => ({ schemaVersion: 1, contentVersion: '1', characters: path, questionPacks: ['a.json'] });
+    const manifest = (path: string) => ({
+      schemaVersion: 1,
+      contentVersion: '1',
+      config: 'data/config.json',
+      characters: path,
+      questionPacks: ['a.json'],
+    });
     expect(validate(ContentManifestSchema, manifest('data/characters.json')).ok).toBe(true);
     expect(validate(ContentManifestSchema, manifest('/etc/passwd')).ok).toBe(false);
     expect(validate(ContentManifestSchema, manifest('../secret.json')).ok).toBe(false);

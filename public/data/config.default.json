@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "difficulty": "normal",
+  "battle": {
+    "duration": 180,
+    "playerHP": 1000,
+    "enemyHP": 1000,
+    "maxQuestions": 0,
+    "questionTimeout": 15,
+    "attackAnimationDuration": 0.9,
+    "delayBetweenQuestions": 1.5,
+    "feedbackDuration": 6,
+    "introDuration": 1.5,
+    "shuffleAnswers": true
+  },
+  "damage": {
+    "baseDamage": 50,
+    "minDamage": 20,
+    "maxDamage": 150,
+    "speedBonus": 100,
+    "wrongAnswerPenalty": 30,
+    "timeoutPenalty": 30,
+    "criticalChance": 0.1,
+    "criticalMultiplier": 1.5,
+    "comboStep": 0.1,
+    "comboMaxMultiplier": 2
+  },
+  "learning": {
+    "feedback": "immediate"
+  },
+  "game": {
+    "soundEffects": true,
+    "music": true,
+    "animationQuality": "high",
+    "effectsIntensity": 1,
+    "battleSpeed": 1
+  }
+}

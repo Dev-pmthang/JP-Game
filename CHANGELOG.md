@@ -2,6 +2,27 @@
 
 Newest first. Phase numbers follow `MASTER_IMPLEMENTATION.md`.
 
+## Phase 2 — Core quiz and battle domain (2026-12-29)
+
+Nothing changes on screen in this phase: the rules are built and tested, and Phase 3 connects them to the arena.
+
+### Added
+- Battle rules in pure TypeScript: an explicit state machine that rejects any move not in its table, with pause, resume and cancel.
+- Answer evaluation, one answer per question, and a question timeout that resolves exactly once.
+- Damage formula with speed bonus, clamping, combo, critical, skill and attacker multipliers; HP never goes below zero.
+- Combo and critical-hit rules, with a seedable random source so a battle can be replayed exactly.
+- End of battle by knockout, time limit or question limit, with a fixed order when several happen at once.
+- Question order without repeats, and answer shuffling that keeps each answer tied to its id.
+- Default battle configuration in `public/data/config.default.json`, validated and loaded with the other content.
+- Results summary: accuracy, average response time, highest combo, damage dealt and taken.
+
+### Changed
+- The configuration no longer has an `enemy` section (timed enemy attacks belong to the later Boss mode) and gains `attackAnimationDuration`.
+
+### Engineering
+- 120 new tests (249 in total), including 300 seeded battles of random commands checked against the battle invariants.
+- Coverage of the core and application layers: 99.7% of statements, 97.5% of branches.
+
 ## Phase 1 — Project foundation and playable skeleton (2026-12-29)
 
 ### Added

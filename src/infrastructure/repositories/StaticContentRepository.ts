@@ -1,6 +1,7 @@
 import type { ContentRepository, GameContent } from '../../application/ports/ContentRepository';
 import { checkContent } from '../../application/services/checkContent';
 import { CharacterListSchema } from '../../core/schemas/character';
+import { GameConfigSchema } from '../../core/schemas/config';
 import { ContentManifestSchema } from '../../core/schemas/manifest';
 import { QuestionSetSchema } from '../../core/schemas/question';
 import { parseOrThrow, ValidationError } from '../../core/schemas/validate';
@@ -29,14 +30,15 @@ export class StaticContentRepository implements ContentRepository {
   async loadContent(): Promise<GameContent> {
     const manifest = parseOrThrow(ContentManifestSchema, await this.read(this.manifestPath), this.manifestPath);
 
-    const [characters, questionPacks] = await Promise.all([
+    const [config, characters, questionPacks] = await Promise.all([
+      this.read(manifest.config).then((data) => parseOrThrow(GameConfigSchema, data, manifest.config)),
       this.read(manifest.characters).then((data) => parseOrThrow(CharacterListSchema, data, manifest.characters)),
       Promise.all(
         manifest.questionPacks.map(async (path) => parseOrThrow(QuestionSetSchema, await this.read(path), path)),
       ),
     ]);
 
-    const content: GameContent = { contentVersion: manifest.contentVersion, characters, questionPacks };
+    const content: GameContent = { contentVersion: manifest.contentVersion, config, characters, questionPacks };
     const problems = checkContent(content);
     if (problems.length > 0) throw new ValidationError('Bundled content', problems);
     return content;

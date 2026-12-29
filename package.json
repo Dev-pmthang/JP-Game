@@ -12,7 +12,8 @@
     "preview": "vite preview --port 4173 --strictPort",
     "lint": "eslint .",
     "test:e2e": "playwright test",
-    "verify": "npm run typecheck && npm run lint && npm run test && npm run build && npm run test:e2e"
+    "verify": "npm run typecheck && npm run lint && npm run test && npm run build && npm run test:e2e",
+    "coverage": "vitest run --coverage --coverage.include=src/core/** --coverage.include=src/application/** --coverage.reporter=text"
   },
   "dependencies": {
     "@fontsource-variable/noto-sans-jp": "^6.0.0",
@@ -33,6 +34,7 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
+    "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.15.1",

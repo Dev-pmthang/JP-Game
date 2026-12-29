@@ -13,6 +13,11 @@ export const BattleSectionSchema = z.object({
   maxQuestions: z.number().int().min(0).default(0),
   /** Seconds per question, unless the question sets its own timeLimit. */
   questionTimeout: z.number().positive().default(15),
+  /**
+   * Longest time, in seconds, the battle waits for the attack animation. The
+   * renderer may end the wait sooner by reporting that the animation finished.
+   */
+  attackAnimationDuration: z.number().min(0).default(0.9),
   /** Seconds between a resolved question and the next one. */
   delayBetweenQuestions: z.number().min(0).default(1.5),
   /** Seconds the explanation stays on screen after a wrong answer (immediate feedback only). */
@@ -41,12 +46,6 @@ export const DamageSectionSchema = z
     message: 'minDamage must not exceed maxDamage',
   });
 
-export const EnemySectionSchema = z.object({
-  /** Seconds between timed enemy attacks. 0 = the enemy only strikes on wrong answers. */
-  attackInterval: z.number().min(0).default(0),
-  attackDamage: z.number().min(0).default(0),
-});
-
 export const LearningSectionSchema = z.object({
   feedback: z.enum(['immediate', 'afterBattle', 'none']).default('immediate'),
 });
@@ -64,7 +63,6 @@ export const GameConfigSchema = z.object({
   difficulty: z.enum(['easy', 'normal', 'hard', 'custom']).default('normal'),
   battle: BattleSectionSchema.prefault({}),
   damage: DamageSectionSchema.prefault({}),
-  enemy: EnemySectionSchema.prefault({}),
   learning: LearningSectionSchema.prefault({}),
   game: GameSectionSchema.prefault({}),
 });

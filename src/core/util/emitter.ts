@@ -12,8 +12,4 @@ export class Emitter<E> {
   emit(event: E): void {
     for (const listener of [...this.listeners]) listener(event);
   }
-
-  clear(): void {
-    this.listeners.clear();
-  }
 }

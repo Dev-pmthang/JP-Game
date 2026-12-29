@@ -12,6 +12,8 @@ export const ContentManifestSchema = z.object({
   schemaVersion: z.literal(1),
   /** Bumped whenever bundled content changes. */
   contentVersion: z.string().min(1),
+  /** The default battle configuration. */
+  config: RelativePath,
   characters: RelativePath,
   questionPacks: z.array(RelativePath).min(1, 'At least one question pack is required'),
 });
