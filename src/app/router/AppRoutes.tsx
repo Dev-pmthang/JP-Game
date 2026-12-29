@@ -6,7 +6,11 @@ import { AboutPage } from '../../pages/AboutPage';
 import { BattlePage } from '../../pages/BattlePage';
 import { FighterSelectPage } from '../../pages/FighterSelectPage';
 import { MainMenuPage } from '../../pages/MainMenuPage';
+import { PracticePage } from '../../pages/PracticePage';
+import { ProgressPage } from '../../pages/ProgressPage';
 import { ResultPage } from '../../pages/ResultPage';
+import { ReviewPage } from '../../pages/ReviewPage';
+import { SettingsPage } from '../../pages/SettingsPage';
 
 function NotFoundPage() {
   const { t } = useT();
@@ -27,6 +31,10 @@ export function AppRoutes() {
       <Route path="/select" element={<FighterSelectPage />} />
       <Route path="/battle" element={<BattlePage />} />
       <Route path="/result" element={<ResultPage />} />
+      <Route path="/practice" element={<PracticePage />} />
+      <Route path="/review" element={<ReviewPage />} />
+      <Route path="/progress" element={<ProgressPage />} />
+      <Route path="/settings" element={<SettingsPage />} />
       <Route path="/about" element={<AboutPage />} />
       <Route path="*" element={<NotFoundPage />} />
     </Routes>

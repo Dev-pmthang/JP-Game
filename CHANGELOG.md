@@ -2,6 +2,25 @@
 
 Newest first. Phase numbers follow `MASTER_IMPLEMENTATION.md`.
 
+## Phase 4 — Persistence, settings and learning feedback (2026-12-29)
+
+### Added
+- Data is kept in the browser (IndexedDB): settings, battle history and per-question progress survive a reload. Every screen that shows stored data says it stays on this device.
+- Settings screen: difficulty presets (easy, normal, hard), battle and damage values, answer shuffling, when explanations are shown, battle speed. Restore defaults at any time.
+- Export the settings as a JSON file and import one. An invalid file is rejected with each problem named, and the current settings are left alone.
+- Progress screen: totals, recent battles, and deleting all progress after a second confirmation.
+- Review of mistakes: every question missed in battle or practice, with the correct answer and explanation. A question leaves the list after two correct answers in a row.
+- Practice mode: untimed questions, from the whole bank or only from the review list.
+- If the browser refuses storage the game still works, and a notice says the data will not be kept.
+
+### Changed
+- The explanation setting now has three working modes: after each question, only on the results screen, or never.
+- A stage that does not start within 8 seconds no longer holds up the battle.
+
+### Engineering
+- New dependencies: `dexie` (storage) and, for tests, `fake-indexeddb`.
+- 89 new tests (364 in total) and two new browser tests covering reloads, file import and export.
+
 ## Phase 3 — Complete playable battle loop (2026-12-29)
 
 ### Added

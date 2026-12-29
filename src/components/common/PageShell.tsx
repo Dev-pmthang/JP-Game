@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useT } from '../../localization/useT';
 import { LanguageSwitch } from './LanguageSwitch';
+import { StorageNotice } from './StorageNotice';
 
 interface PageShellProps {
   title: string;
@@ -34,7 +35,10 @@ export function PageShell({ title, backTo, children, wide = false }: PageShellPr
         </div>
         <LanguageSwitch />
       </header>
-      <main className="flex flex-1 flex-col">{children}</main>
+      <main className="flex flex-1 flex-col">
+        <StorageNotice />
+        {children}
+      </main>
     </div>
   );
 }

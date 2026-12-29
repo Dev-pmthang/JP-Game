@@ -5,6 +5,9 @@ import type { StageHandle } from './StageHandle';
 
 export type StageStatus = 'loading' | 'ready' | 'error';
 
+/** A stage that has not reported ready by now is treated as failed, so the battle can start without it. */
+export const STAGE_START_TIMEOUT_MS = 8000;
+
 export interface PhaserStageProps {
   left: CharacterVisual;
   right: CharacterVisual;
@@ -52,10 +55,19 @@ export function PhaserStage({
     let cancelled = false;
     let stage: StageHandle | null = null;
     const fighters: Record<SideId, CharacterVisual> = { left, right };
+    let settled = false;
     const report = (next: StageStatus): void => {
+      settled = next !== 'loading';
       setStatus(next);
       callbacks.current.onStatusChange?.(next, next === 'ready' ? stage : null);
     };
+
+    // Covers a stage that neither starts nor fails, such as a graphics context that never comes up.
+    const watchdog = window.setTimeout(() => {
+      if (cancelled || settled) return;
+      console.error('The stage did not start in time; continuing without it.');
+      report('error');
+    }, STAGE_START_TIMEOUT_MS);
 
     import('./createStage')
       .then(({ createStage }) => {
@@ -63,18 +75,20 @@ export function PhaserStage({
         stage = createStage(host, {
           fighters,
           onReady: () => {
-            if (!cancelled) report('ready');
+            // After a timeout the page has moved on without the stage; a late start is ignored.
+            if (!cancelled && !settled) report('ready');
           },
           onAttackAnimationComplete: () => callbacks.current.onAttackAnimationComplete?.(),
         });
       })
       .catch((cause: unknown) => {
         console.error('The stage could not be created.', cause);
-        if (!cancelled) report('error');
+        if (!cancelled && !settled) report('error');
       });
 
     return () => {
       cancelled = true;
+      window.clearTimeout(watchdog);
       stage?.destroy();
       report('loading');
     };

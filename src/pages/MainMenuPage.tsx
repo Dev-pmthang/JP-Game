@@ -1,6 +1,7 @@
 import { useContent } from '../app/providers/ContentProvider';
 import { LanguageSwitch } from '../components/common/LanguageSwitch';
 import { NeonLink } from '../components/common/NeonButton';
+import { StorageNotice } from '../components/common/StorageNotice';
 import { useT } from '../localization/useT';
 
 export function MainMenuPage() {
@@ -15,6 +16,7 @@ export function MainMenuPage() {
       </div>
 
       <main className="flex flex-1 flex-col items-center justify-center gap-8 py-8">
+        <StorageNotice />
         <header>
           <p lang="ja" className="neon-title text-[clamp(2.2rem,9vw,4.75rem)] font-black leading-tight text-white">
             日本語クイズバトル
@@ -28,6 +30,18 @@ export function MainMenuPage() {
 
         <nav className="flex w-full max-w-xs flex-col gap-4">
           <NeonLink to="/select">{t.menu.start}</NeonLink>
+          <NeonLink to="/practice" variant="secondary">
+            {t.menu.practice}
+          </NeonLink>
+          <NeonLink to="/review" variant="secondary">
+            {t.menu.review}
+          </NeonLink>
+          <NeonLink to="/progress" variant="secondary">
+            {t.menu.progress}
+          </NeonLink>
+          <NeonLink to="/settings" variant="secondary">
+            {t.menu.settings}
+          </NeonLink>
           <NeonLink to="/about" variant="secondary">
             {t.menu.about}
           </NeonLink>

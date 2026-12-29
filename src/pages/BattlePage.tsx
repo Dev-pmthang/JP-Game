@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useContent } from '../app/providers/ContentProvider';
+import { usePlayerData } from '../app/providers/PlayerDataProvider';
 import { useAppStore } from '../application/store/appStore';
 import { BattleHud } from '../components/battle/BattleHud';
 import { PauseOverlay } from '../components/battle/PauseOverlay';
@@ -48,6 +49,7 @@ interface BattleArenaProps {
 function BattleArena({ player, opponent }: BattleArenaProps) {
   const { t, language } = useT();
   const content = useContent();
+  const { config, recordBattle } = usePlayerData();
   const navigate = useNavigate();
   const showFurigana = useAppStore((state) => state.showFurigana);
   const setShowFurigana = useAppStore((state) => state.setShowFurigana);
@@ -65,11 +67,13 @@ function BattleArena({ player, opponent }: BattleArenaProps) {
     player,
     opponent,
     questionPacks: content.questionPacks,
-    config: content.config,
+    config,
     enabled: stageSettled,
     onEvent: (event: BattleEvent) => stageRef.current?.handleEvent(event),
     onFinished: (result: BattleResult) => {
       setLastBattle({ result, playerId: player.id, opponentId: opponent.id });
+      // Not awaited: the results screen must not wait for, or depend on, storage.
+      void recordBattle(result, player.id, opponent.id);
       void navigate('/result', { replace: true });
     },
   });
@@ -139,7 +143,7 @@ function BattleArena({ player, opponent }: BattleArenaProps) {
           <QuizPanel
             snapshot={snapshot}
             showFurigana={showFurigana}
-            showExplanations={content.config.learning.feedback === 'immediate'}
+            showExplanations={config.learning.feedback === 'immediate'}
             onToggleFurigana={setShowFurigana}
             onAnswer={battle.answer}
             onContinue={battle.skipFeedback}

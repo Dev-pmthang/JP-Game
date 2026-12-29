@@ -112,14 +112,19 @@ test('a full battle: menu → fighters → questions → victory → results →
   await page.getByRole('button', { name: 'Tiếp tục' }).click();
 
   // A correct answer: the opponent loses exactly the damage reported.
+  // The feedback for a correct answer is on screen for about two seconds, so
+  // everything is read in one step instead of in several that could straddle the next question.
   await answerCurrent(page, true);
-  await expect(feedback).toHaveAttribute('data-outcome', 'correct');
-  await page.waitForTimeout(260);
-  await page.locator('[data-stage]').screenshot({ path: testInfo.outputPath(`${testInfo.project.name}-4-attack.png`) });
-  const dealt = Number((await feedback.textContent())?.match(/Gây (\d+) sát thương/)?.[1]);
+  const afterHit = await page.evaluate(() => ({
+    outcome: document.querySelector('[data-testid="feedback"]')?.getAttribute('data-outcome') ?? null,
+    feedback: document.querySelector('[data-testid="feedback"]')?.textContent ?? '',
+    opponentHp: document.querySelector('[data-testid="opponent-hp"]')?.textContent ?? '',
+  }));
+  expect(afterHit.outcome).toBe('correct');
+  const dealt = Number(afterHit.feedback.match(/Gây (\d+) sát thương/)?.[1]);
   expect(dealt).toBeGreaterThanOrEqual(20);
-  await expect(page.getByTestId('opponent-hp')).toHaveText(`${1100 - dealt} / 1100`);
-  await expect(battle).toHaveAttribute('data-battle-state', 'feedback');
+  expect(afterHit.opponentHp).toBe(`${1100 - dealt} / 1100`);
+  await page.locator('[data-stage]').screenshot({ path: testInfo.outputPath(`${testInfo.project.name}-4-attack.png`) });
   await shot('5-correct-answer');
 
   // Keep answering correctly, by keyboard where possible, until the opponent is knocked out.

@@ -4,8 +4,11 @@ import { resolve } from 'node:path';
 import { MemoryRouter } from 'react-router-dom';
 import { BattleEnvironmentProvider } from '../../../src/app/providers/BattleEnvironment';
 import { ContentProvider } from '../../../src/app/providers/ContentProvider';
+import { PlayerDataProvider } from '../../../src/app/providers/PlayerDataProvider';
 import { AppRoutes } from '../../../src/app/router/AppRoutes';
 import type { ContentRepository } from '../../../src/application/ports/ContentRepository';
+import type { AppStorage } from '../../../src/application/ports/Storage';
+import { createMemoryStorage } from '../../../src/infrastructure/storage/memoryStorage';
 import type { Ticker } from '../../../src/application/services/ticker';
 import { useAppStore } from '../../../src/application/store/appStore';
 import { GameConfigSchema } from '../../../src/core/schemas/config';
@@ -62,16 +65,32 @@ export interface RenderOptions {
   repository?: ContentRepository;
   clock?: ManualClock;
   seed?: number;
+  /** The player's storage. Default: empty, and reported as persistent like a normal browser. */
+  storage?: AppStorage;
 }
 
-export function renderApp({ path = '/', repository = bundled, clock = manualClock(), seed = 7 }: RenderOptions = {}) {
+/** Empty storage that behaves like a working browser database. */
+export function workingStorage(): AppStorage {
+  return { ...createMemoryStorage(), persistent: true };
+}
+
+export function renderApp({
+  path = '/',
+  repository = bundled,
+  clock = manualClock(),
+  seed = 7,
+  storage = workingStorage(),
+}: RenderOptions = {}) {
+  const openStorage = () => Promise.resolve(storage);
   return render(
     <ContentProvider repository={repository}>
-      <BattleEnvironmentProvider value={{ ticker: clock.ticker, nextSeed: () => seed }}>
-        <MemoryRouter initialEntries={[path]}>
-          <AppRoutes />
-        </MemoryRouter>
-      </BattleEnvironmentProvider>
+      <PlayerDataProvider openStorage={openStorage}>
+        <BattleEnvironmentProvider value={{ ticker: clock.ticker, nextSeed: () => seed }}>
+          <MemoryRouter initialEntries={[path]}>
+            <AppRoutes />
+          </MemoryRouter>
+        </BattleEnvironmentProvider>
+      </PlayerDataProvider>
     </ContentProvider>,
   );
 }

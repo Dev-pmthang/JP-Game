@@ -1,6 +1,6 @@
 # Japanese Quiz Battle — Development Plan
 
-Status: **Phase 3 complete. Phase 4 next** (all phases pre-approved by the owner on 2026-12-29)
+Status: **Phase 4 complete. Phase 5 next** (all phases pre-approved by the owner on 2026-12-29)
 Contract: `MASTER_IMPLEMENTATION.md`
 Last updated: 2026-12-29
 
@@ -152,18 +152,21 @@ JP_GAME/
 │  │  ├─ damage/                 DamageCalculator and the critical-hit roll
 │  │  ├─ combo/                  Combo rules
 │  │  ├─ stats/                  Results summary
+│  │  ├─ progress/               Per-question progress, review rule, battle records, overall statistics
+│  │  ├─ config/                 Difficulty presets
 │  │  ├─ character/              Question pool for a character
 │  │  └─ util/                   Seedable random source, event emitter, furigana parser
 │  ├─ application/               2. Use cases, ports and UI/application state
-│  │  ├─ ports/                  ContentRepository
-│  │  ├─ services/               Cross-file content checks, frame ticker
-│  │  ├─ use-cases/              createSoloBattle
-│  │  └─ store/                  Zustand store (language, fighter selection)
+│  │  ├─ ports/                  ContentRepository, Storage (settings, progress, question packs)
+│  │  ├─ services/               Cross-file content checks, frame ticker, configuration file reading and writing
+│  │  ├─ use-cases/              createSoloBattle, recordBattle
+│  │  └─ store/                  Zustand store (language, furigana, fighter selection, last result)
 │  ├─ infrastructure/            3. Implementations of ports
-│  │  └─ repositories/           StaticContentRepository (bundled JSON)
-│  ├─ game/                      4. Phaser: stage scene, fighter views, backdrop
-│  ├─ components/                5. Presentation: common/, menu/, quiz/ (QuizPanel), battle/ (HUD, pause overlay)
-│  ├─ pages/                     Main menu, fighter selection, arena (+ battle/useBattle), results, about
+│  │  ├─ repositories/           StaticContentRepository (bundled JSON)
+│  │  └─ storage/                IndexedDB storage (Dexie) and the in-memory fallback
+│  ├─ game/                      4. Phaser: stage scene, fighter views, backdrop, impact effects
+│  ├─ components/                5. Presentation: common/, menu/, quiz/ (QuizPanel, AnswerGrid, AnswerNotes), battle/ (HUD, pause overlay)
+│  ├─ pages/                     Main menu, fighter selection, arena, results, practice, review, progress, settings, about
 │  ├─ localization/              vi.ts (default, defines the dictionary type), en.ts
 │  ├─ app/                       App shell, router, providers
 │  ├─ styles/
@@ -501,8 +504,8 @@ The phases are those of `MASTER_IMPLEMENTATION.md` section 14. One phase at a ti
 | **1 — Foundation and skeleton** | Tooling, five-layer structure, routing, Vietnamese and English dictionaries, main menu, fighter selection with two procedural fighters, Phaser stage, responsive styling, 24 validated N5 questions. Report: `docs/reports/PHASE_1_REPORT.md`. | ✅ Complete |
 | **2 — Core quiz and battle domain** | Explicit battle state machine with rejected invalid transitions, answer evaluation, timers, damage formula and configuration, HP and end conditions, combo and critical rules, injected randomness. Pure TypeScript with unit tests. Report: `docs/reports/PHASE_2_REPORT.md`. | ✅ Complete |
 | **3 — Playable battle loop** | Quiz UI wired to use cases, battle events driving Phaser animations (attack, hit, idle, victory, defeat), HP bars, countdown, feedback, pause, results screen. Full Playwright path from menu to result. Report: `docs/reports/PHASE_3_REPORT.md`. | ✅ Complete |
-| **4 — Persistence, settings, learning feedback** | Repository interfaces on IndexedDB (Dexie), settings screen with validated JSON import and export, saved progress and statistics, incorrect-question review, practice mode. | Pending |
-| **5 — Question bank import and export** | JSON, CSV, XLSX, DOCX and text-PDF import with preview, validation, correction and confirmation; templates; JSON export. | Pending |
+| **4 — Persistence, settings, learning feedback** | Repository interfaces on IndexedDB (Dexie), settings screen with validated JSON import and export, saved progress and statistics, incorrect-question review, practice mode. Report: `docs/reports/PHASE_4_REPORT.md`. | ✅ Complete |
+| **5 — Question bank import and export** | JSON, CSV, XLSX, DOCX and text-PDF import with preview, validation, correction and confirmation; templates; JSON export. | Next |
 | **6 — Polish and release** | Accessibility and responsive polish, loading and error states, GitHub Pages base path and Actions workflow, README, clean-clone verification, release notes. | Pending |
 
 ### Post-MVP backlog
@@ -520,8 +523,16 @@ Planned in the first version of this document and not part of the master roadmap
 ### Phase 1 notes for later phases
 
 - Sections 4, 8, 9 and 10 describe designs that are still intended but not yet built; the phase in which each lands is given in the roadmap above or in the backlog.
-- A Solo battle is playable from the menu to the results screen. The result lives in memory only: it is lost on reload until Phase 4 adds storage.
+- A Solo battle is playable from the menu to the results screen. The results screen itself is kept in memory only (a reload returns to "no result yet"); the battle is in the saved history.
+- **Storage (Phase 4).** IndexedDB database `japanese-quiz-battle`, version 1, through Dexie: `settings` (the player's configuration), `battles` (history), `questionProgress` (per-question counts and streak), `questionPacks` (player-added packs; nothing writes to it until Phase 5). Everything read back is validated; damaged rows are skipped. If the browser refuses IndexedDB the game runs on in-memory storage and says so on every page. Language and the furigana switch stay in LocalStorage.
+- **Effective configuration** = the player's saved configuration if there is one, otherwise the shipped defaults. It is read before any page renders.
+- **Difficulty presets** scale three defaults: time per question, the cost of a mistake, and opponent HP (easy 20 s / 20 / 800; hard 10 s / 45 / 1250). Editing any value makes the configuration `custom`.
+- **Review list.** A question is listed after a wrong answer or a timeout, and leaves after 2 correct answers in a row, in battle or in practice. The weighted priority of section 9 remains in the backlog.
+- **Practice** is untimed, up to 10 questions per session, and counts towards per-question progress but not towards battle history.
+- **Feedback setting.** `immediate`: explanation after each question and on the results screen. `afterBattle`: results screen only. `none`: never (the correct answer is still shown).
+- **Imported configuration files** are checked more strictly than bundled ones: unknown names are errors, so a file of another kind is not silently accepted as "all defaults".
+- A stage that has not reported ready within 8 seconds is treated as failed and the battle starts without it.
 - The stage plays back battle events and never decides anything. If an animation fails or never reports back, the battle continues after `attackAnimationDuration`; an error thrown by any event listener is logged and cannot interrupt the rules.
 - Battle time comes from a replaceable ticker (`BattleEnvironment`), so component tests run a whole battle without waiting.
 - Leaving the arena with the back link abandons the battle without a result. Hiding the browser tab pauses it.
-- The default configuration is loaded from `public/data/config.default.json` with the rest of the content. Editing, importing and exporting it is Phase 4.
+- The default configuration is loaded from `public/data/config.default.json` with the rest of the content. The settings screen edits, imports and exports the player's own copy.

@@ -67,5 +67,19 @@ export const GameConfigSchema = z.object({
   game: GameSectionSchema.prefault({}),
 });
 
+/**
+ * For files a person hands us: the same rules, but unknown names are an error.
+ * Without this, any JSON object at all (a question pack, say) would be accepted
+ * as a configuration made entirely of defaults.
+ */
+export const ImportedGameConfigSchema = z.strictObject({
+  schemaVersion: z.literal(1).default(1),
+  difficulty: GameConfigSchema.shape.difficulty,
+  battle: BattleSectionSchema.strict().prefault({}),
+  damage: DamageSectionSchema.strict().prefault({}),
+  learning: LearningSectionSchema.strict().prefault({}),
+  game: GameSectionSchema.strict().prefault({}),
+});
+
 export type GameConfig = z.infer<typeof GameConfigSchema>;
 export type DamageConfig = GameConfig['damage'];

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useContent } from '../app/providers/ContentProvider';
+import { usePlayerData } from '../app/providers/PlayerDataProvider';
 import { useAppStore } from '../application/store/appStore';
 import { JapaneseText } from '../components/common/JapaneseText';
 import { NeonButton, NeonLink } from '../components/common/NeonButton';
@@ -18,7 +19,13 @@ function Stat({ label, value }: { label: string; value: string | number }) {
   );
 }
 
-function MissedQuestion({ resolution, showFurigana }: { resolution: AnswerResolution; showFurigana: boolean }) {
+interface MissedQuestionProps {
+  resolution: AnswerResolution;
+  showFurigana: boolean;
+  showExplanation: boolean;
+}
+
+function MissedQuestion({ resolution, showFurigana, showExplanation }: MissedQuestionProps) {
   const { t, language } = useT();
   const { question } = resolution;
   const textOf = (id: string | null) => question.answers.find((answer) => answer.id === id);
@@ -50,12 +57,12 @@ function MissedQuestion({ resolution, showFurigana }: { resolution: AnswerResolu
           </strong>
         </p>
       )}
-      {explanation && (
+      {showExplanation && explanation && (
         <p className="mt-2 text-slate-200">
           <span className="font-semibold text-slate-100">{t.battle.explanation}:</span> {explanation}
         </p>
       )}
-      {meaning && (
+      {showExplanation && meaning && (
         <p className="mt-1 text-slate-300">
           <span className="font-semibold text-slate-100">{t.battle.meaning}:</span> {meaning}
         </p>
@@ -76,6 +83,7 @@ function headline(result: BattleResult, t: ReturnType<typeof useT>['t']): { titl
 export function ResultPage() {
   const { t, language } = useT();
   const content = useContent();
+  const { config } = usePlayerData();
   const lastBattle = useAppStore((state) => state.lastBattle);
   const showFurigana = useAppStore((state) => state.showFurigana);
   const [reviewOpen, setReviewOpen] = useState(false);
@@ -155,7 +163,12 @@ export function ResultPage() {
             {reviewOpen && (
               <ol id="missed-questions" className="mt-4 flex flex-col gap-3">
                 {missed.map((resolution) => (
-                  <MissedQuestion key={resolution.round} resolution={resolution} showFurigana={showFurigana} />
+                  <MissedQuestion
+                    key={resolution.round}
+                    resolution={resolution}
+                    showFurigana={showFurigana}
+                    showExplanation={config.learning.feedback !== 'none'}
+                  />
                 ))}
               </ol>
             )}

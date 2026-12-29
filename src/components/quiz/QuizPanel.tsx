@@ -1,10 +1,11 @@
 import { useEffect, useRef } from 'react';
-import type { AnswerResolution, BattleSnapshot } from '../../core/battle/types';
-import { localize } from '../../core/schemas/localized';
+import type { BattleSnapshot } from '../../core/battle/types';
 import type { AnswerId } from '../../core/schemas/question';
 import { useT } from '../../localization/useT';
 import { JapaneseText } from '../common/JapaneseText';
 import { NeonButton } from '../common/NeonButton';
+import { AnswerGrid } from './AnswerGrid';
+import { AnswerNotes } from './AnswerNotes';
 
 interface QuizPanelProps {
   snapshot: BattleSnapshot;
@@ -16,24 +17,13 @@ interface QuizPanelProps {
   onContinue(): void;
 }
 
-function choiceStyle(choiceId: AnswerId, resolution: AnswerResolution | undefined, accepting: boolean): string {
-  if (!resolution) {
-    return accepting
-      ? 'bg-panel-2 ring-neon-cyan/40 hover:bg-neon-cyan/15 hover:ring-neon-cyan active:translate-y-px'
-      : 'bg-panel-2 opacity-60 ring-white/10';
-  }
-  if (choiceId === resolution.correctAnswerId) return 'bg-emerald-500/25 ring-2 ring-emerald-400';
-  if (choiceId === resolution.chosenAnswerId) return 'bg-rose-500/25 ring-2 ring-rose-400';
-  return 'bg-panel-2 opacity-45 ring-white/10';
-}
-
 /**
  * The question, its countdown, the four answers and the feedback after an
  * answer. It displays what the battle snapshot says and reports clicks; it
  * decides nothing about correctness or damage.
  */
 export function QuizPanel({ snapshot, showFurigana, showExplanations, onToggleFurigana, onAnswer, onContinue }: QuizPanelProps) {
-  const { t, language } = useT();
+  const { t } = useT();
   const prepared = snapshot.question;
   const resolution = snapshot.roundResolutions.left;
   const accepting = snapshot.state === 'questionActive' && !resolution;
@@ -87,8 +77,6 @@ export function QuizPanel({ snapshot, showFurigana, showExplanations, onToggleFu
   const ratio = snapshot.questionLimitMs > 0 ? snapshot.questionRemainingMs / snapshot.questionLimitMs : 0;
   const secondsLeft = Math.ceil(snapshot.questionRemainingMs / 1000);
   const correctChoice = choices.find((choice) => choice.id === question.correctAnswer);
-  const explanation = localize(question.explanation, language);
-  const meaning = localize(question.translation, language);
 
   return (
     <section className="panel rounded-xl p-4 sm:p-5" aria-label={t.battle.round(snapshot.round)}>
@@ -132,29 +120,16 @@ export function QuizPanel({ snapshot, showFurigana, showExplanations, onToggleFu
         <JapaneseText text={question.question} furigana={question.furigana} showFurigana={showFurigana} />
       </p>
 
-      <div ref={answersRef} key={snapshot.round} role="group" aria-label={t.battle.answers} className="grid grid-cols-2 gap-2.5 sm:gap-3">
-        {choices.map((choice) => (
-          <button
-            key={choice.id}
-            type="button"
-            disabled={!accepting}
-            onClick={() => onAnswer(choice.id)}
-            data-answer-id={choice.id}
-            className={`flex min-h-14 items-center gap-3 rounded-lg px-3 py-2.5 text-left ring-1 transition disabled:cursor-default ${choiceStyle(
-              choice.id,
-              resolution,
-              accepting,
-            )}`}
-          >
-            <span className="grid h-8 w-8 shrink-0 place-items-center rounded bg-neon-cyan/20 text-sm font-black text-neon-cyan">
-              {choice.label}
-            </span>
-            <span lang="ja" className="text-lg font-semibold text-white sm:text-xl">
-              {choice.text}
-            </span>
-          </button>
-        ))}
-      </div>
+      {/* Keyed by round: each question gets new buttons, so focus never carries over. */}
+      <AnswerGrid
+        key={snapshot.round}
+        ref={answersRef}
+        choices={choices}
+        label={t.battle.answers}
+        accepting={accepting}
+        reveal={resolution && { correctId: resolution.correctAnswerId, chosenId: resolution.chosenAnswerId }}
+        onAnswer={onAnswer}
+      />
 
       {resolution ? (
         <div className="mt-4 rounded-lg bg-ink/60 p-4 ring-1 ring-white/10" data-testid="feedback" data-outcome={resolution.outcome}>
@@ -169,24 +144,11 @@ export function QuizPanel({ snapshot, showFurigana, showExplanations, onToggleFu
             {resolution.hit.combo >= 2 && <span className="font-black text-neon-yellow">{t.battle.combo(resolution.hit.combo)}</span>}
           </p>
 
-          {resolution.outcome !== 'correct' && correctChoice && (
-            <p className="mt-2 text-slate-200">
-              {t.battle.correctAnswer}:{' '}
-              <strong lang="ja" className="text-lg text-emerald-300">
-                {correctChoice.label}. {correctChoice.text}
-              </strong>
-            </p>
-          )}
-          {showExplanations && explanation && (
-            <p className="mt-2 text-slate-200">
-              <span className="font-semibold text-slate-100">{t.battle.explanation}:</span> {explanation}
-            </p>
-          )}
-          {showExplanations && meaning && (
-            <p className="mt-1 text-slate-300">
-              <span className="font-semibold text-slate-100">{t.battle.meaning}:</span> {meaning}
-            </p>
-          )}
+          <AnswerNotes
+            question={question}
+            correctChoice={resolution.outcome === 'correct' ? undefined : correctChoice}
+            showExplanation={showExplanations}
+          />
 
           <NeonButton ref={continueRef} variant="secondary" disabled={!canContinue} onClick={onContinue} className="mt-3">
             {t.battle.continue}
