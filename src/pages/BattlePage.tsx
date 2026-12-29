@@ -1,25 +1,28 @@
-import { useMemo } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useContent } from '../app/providers/ContentProvider';
 import { useAppStore } from '../application/store/appStore';
+import { BattleHud } from '../components/battle/BattleHud';
+import { PauseOverlay } from '../components/battle/PauseOverlay';
 import { NeonLink } from '../components/common/NeonButton';
 import { PageShell } from '../components/common/PageShell';
-import { QuestionPreview } from '../components/quiz/QuestionPreview';
-import { questionPoolFor } from '../core/character/questionPool';
+import { QuizPanel } from '../components/quiz/QuizPanel';
+import { isPausable } from '../core/battle/stateMachine';
+import type { BattleEvent, BattleResult } from '../core/battle/types';
+import type { Character } from '../core/schemas/character';
 import { localize } from '../core/schemas/localized';
-import { PhaserStage } from '../game/PhaserStage';
+import { PhaserStage, type StageStatus } from '../game/PhaserStage';
+import type { StageHandle } from '../game/StageHandle';
 import { useT } from '../localization/useT';
+import { useBattle } from './battle/useBattle';
 
 export function BattlePage() {
-  const { t, language } = useT();
+  const { t } = useT();
   const content = useContent();
   const selection = useAppStore((state) => state.selection);
 
   const player = content.characters.find((character) => character.id === selection.playerId);
   const opponent = content.characters.find((character) => character.id === selection.opponentId);
-  const questions = useMemo(
-    () => (player ? questionPoolFor(player, content.questionPacks) : []),
-    [player, content.questionPacks],
-  );
 
   if (!player || !opponent) {
     return (
@@ -33,35 +36,116 @@ export function BattlePage() {
     );
   }
 
+  return <BattleArena player={player} opponent={opponent} />;
+}
+
+interface BattleArenaProps {
+  player: Character;
+  opponent: Character;
+}
+
+/** One battle from start to finish. Mounting it again starts a new battle. */
+function BattleArena({ player, opponent }: BattleArenaProps) {
+  const { t, language } = useT();
+  const content = useContent();
+  const navigate = useNavigate();
+  const showFurigana = useAppStore((state) => state.showFurigana);
+  const setShowFurigana = useAppStore((state) => state.setShowFurigana);
+  const setLastBattle = useAppStore((state) => state.setLastBattle);
+
+  const stageRef = useRef<StageHandle | null>(null);
+  // The battle waits for the stage, but a stage that fails must not block play.
+  const [stageSettled, setStageSettled] = useState(false);
+  const onStageStatus = useCallback((status: StageStatus, stage: StageHandle | null) => {
+    stageRef.current = stage;
+    if (status !== 'loading') setStageSettled(true);
+  }, []);
+
+  const battle = useBattle({
+    player,
+    opponent,
+    questionPacks: content.questionPacks,
+    config: content.config,
+    enabled: stageSettled,
+    onEvent: (event: BattleEvent) => stageRef.current?.handleEvent(event),
+    onFinished: (result: BattleResult) => {
+      setLastBattle({ result, playerId: player.id, opponentId: opponent.id });
+      void navigate('/result', { replace: true });
+    },
+  });
+  const { snapshot, pause, resume } = battle;
+  const paused = snapshot.state === 'paused';
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent): void => {
+      if (event.key !== 'Escape' || event.repeat) return;
+      if (paused) resume();
+      else if (isPausable(snapshot.state)) pause();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [paused, snapshot.state, pause, resume]);
+
+  const quit = (): void => {
+    battle.cancel();
+    void navigate('/select');
+  };
+
   const playerName = localize(player.name, language);
   const opponentName = localize(opponent.name, language);
+  const ending =
+    snapshot.result && snapshot.result.reason !== 'cancelled'
+      ? snapshot.result.winner === 'left'
+        ? t.result.victory
+        : snapshot.result.winner === 'right'
+          ? t.result.defeat
+          : t.result.draw
+      : null;
 
   return (
     <PageShell title={t.battle.title} backTo="/select" wide>
-      <div className="mb-3 flex items-center justify-between gap-3 text-lg font-extrabold sm:text-2xl">
-        <span className="truncate text-neon-pink" data-testid="player-name">
-          {playerName}
-        </span>
-        <span className="shrink-0 text-sm font-black tracking-widest text-neon-yellow">VS</span>
-        <span className="truncate text-right text-neon-cyan" data-testid="opponent-name">
-          {opponentName}
-        </span>
+      <div data-testid="battle" data-battle-state={snapshot.state}>
+        <p className="sr-only" aria-live="polite">
+          {t.battle.state[snapshot.state]}
+        </p>
+
+        <BattleHud snapshot={snapshot} playerName={playerName} opponentName={opponentName} onPause={pause} />
+
+        <div className="relative mb-3">
+          <PhaserStage
+            left={player.visual}
+            right={opponent.visual}
+            label={t.battle.stageLabel(playerName, opponentName)}
+            loadingText={t.battle.stageLoading}
+            errorText={t.battle.stageError}
+            className="h-[26vh] min-h-44 w-full rounded-xl ring-1 ring-neon-pink/40 sm:h-[36vh]"
+            onStatusChange={onStageStatus}
+            onAttackAnimationComplete={battle.completeAnimation}
+          />
+          {ending && (
+            <p
+              data-testid="ending"
+              className="pointer-events-none absolute inset-x-0 top-3 text-center text-4xl font-black tracking-wider text-neon-yellow drop-shadow-[0_0_18px_rgb(250_204_21/0.8)] sm:text-6xl"
+            >
+              {ending}
+            </p>
+          )}
+        </div>
+
+        {/* While paused the question is removed from the page, so a pause gives no extra reading time. */}
+        {paused ? (
+          <PauseOverlay onResume={resume} onQuit={quit} />
+        ) : (
+          <QuizPanel
+            snapshot={snapshot}
+            showFurigana={showFurigana}
+            showExplanations={content.config.learning.feedback === 'immediate'}
+            onToggleFurigana={setShowFurigana}
+            onAnswer={battle.answer}
+            onContinue={battle.skipFeedback}
+          />
+        )}
       </div>
-
-      <PhaserStage
-        left={player.visual}
-        right={opponent.visual}
-        label={t.battle.stageLabel(playerName, opponentName)}
-        loadingText={t.battle.stageLoading}
-        errorText={t.battle.stageError}
-        className="h-[34vh] min-h-52 w-full rounded-xl ring-1 ring-neon-pink/40 sm:h-[44vh]"
-      />
-
-      <p className="my-4 rounded-lg bg-neon-violet/15 px-4 py-3 text-sm text-violet-100 ring-1 ring-neon-violet/40">
-        {t.battle.previewNote}
-      </p>
-
-      <QuestionPreview questions={questions} />
     </PageShell>
   );
 }

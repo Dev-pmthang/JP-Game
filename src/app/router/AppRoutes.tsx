@@ -6,6 +6,7 @@ import { AboutPage } from '../../pages/AboutPage';
 import { BattlePage } from '../../pages/BattlePage';
 import { FighterSelectPage } from '../../pages/FighterSelectPage';
 import { MainMenuPage } from '../../pages/MainMenuPage';
+import { ResultPage } from '../../pages/ResultPage';
 
 function NotFoundPage() {
   const { t } = useT();
@@ -25,6 +26,7 @@ export function AppRoutes() {
       <Route path="/" element={<MainMenuPage />} />
       <Route path="/select" element={<FighterSelectPage />} />
       <Route path="/battle" element={<BattlePage />} />
+      <Route path="/result" element={<ResultPage />} />
       <Route path="/about" element={<AboutPage />} />
       <Route path="*" element={<NotFoundPage />} />
     </Routes>

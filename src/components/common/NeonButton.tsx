@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import type { ButtonHTMLAttributes, ReactNode, Ref } from 'react';
 import { Link } from 'react-router-dom';
 
 type Variant = 'primary' | 'secondary';
@@ -17,11 +17,13 @@ const DISABLED = 'cursor-not-allowed bg-slate-700 text-slate-400 shadow-none';
 interface NeonButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: Variant;
   children: ReactNode;
+  ref?: Ref<HTMLButtonElement>;
 }
 
-export function NeonButton({ variant = 'primary', className = '', disabled, children, ...rest }: NeonButtonProps) {
+export function NeonButton({ variant = 'primary', className = '', disabled, children, ref, ...rest }: NeonButtonProps) {
   return (
     <button
+      ref={ref}
       type="button"
       disabled={disabled}
       className={`${BASE} ${disabled ? DISABLED : VARIANTS[variant]} ${className}`}

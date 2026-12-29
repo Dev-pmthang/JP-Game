@@ -1,42 +1,19 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
-import { MemoryRouter } from 'react-router-dom';
+import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ContentProvider } from '../../src/app/providers/ContentProvider';
-import { AppRoutes } from '../../src/app/router/AppRoutes';
 import type { ContentRepository } from '../../src/application/ports/ContentRepository';
-import { useAppStore } from '../../src/application/store/appStore';
-import { StaticContentRepository } from '../../src/infrastructure/repositories/StaticContentRepository';
+import { bundled, renderApp as renderWith, resetApp } from './helpers/app';
 
 // Phaser needs a real canvas, which jsdom does not provide. The stage itself is
 // covered by the Playwright tests; here it is replaced by a marker element.
+// The battle itself is covered in battleFlow.test.tsx.
 vi.mock('../../src/game/PhaserStage', () => ({
   PhaserStage: ({ label }: { label: string }) => <div role="img" aria-label={label} />,
 }));
 
-const publicDir = resolve(import.meta.dirname, '../../public');
-const bundled: ContentRepository = new StaticContentRepository('./', async (url) => ({
-  ok: true,
-  status: 200,
-  json: async () => JSON.parse(readFileSync(resolve(publicDir, url.replace(/^\.\//, '')), 'utf8')) as unknown,
-}));
+const renderApp = (path = '/', repository: ContentRepository = bundled) => renderWith({ path, repository });
 
-function renderApp(path = '/', repository: ContentRepository = bundled) {
-  return render(
-    <ContentProvider repository={repository}>
-      <MemoryRouter initialEntries={[path]}>
-        <AppRoutes />
-      </MemoryRouter>
-    </ContentProvider>,
-  );
-}
-
-beforeEach(() => {
-  localStorage.clear();
-  useAppStore.setState({ language: 'vi', selection: { playerId: null, opponentId: null } });
-});
+beforeEach(resetApp);
 afterEach(cleanup);
 
 describe('main menu', () => {
@@ -109,35 +86,6 @@ describe('arena', () => {
     expect(screen.getByRole('link', { name: 'Đến màn chọn đấu sĩ' }).getAttribute('href')).toBe('/select');
   });
 
-  it('previews questions with furigana, four choices and a translation, without revealing the answer', async () => {
-    useAppStore.setState({ selection: { playerId: 'akari', opponentId: 'ren' } });
-    renderApp('/battle');
-
-    const question = await screen.findByTestId('question-text');
-    expect(question.querySelector('[lang="ja"]')).toBeTruthy();
-    expect([...question.querySelectorAll('rt')].map((rt) => rt.textContent)).toEqual(['わたし', 'まいにち', 'がっこう', 'い']);
-    expect(screen.getAllByRole('listitem').map((item) => item.textContent)).toEqual(['Aに', 'Bを', 'Cで', 'Dが']);
-    expect(screen.getByText('Tôi đi học mỗi ngày.')).toBeTruthy();
-    expect(screen.queryByText(/に chỉ điểm đến/)).toBeNull();
-
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Hiện furigana' }));
-    expect(question.querySelectorAll('rt')).toHaveLength(0);
-    expect(question.textContent).toBe('私は毎日学校行きます。');
-
-    fireEvent.click(screen.getByRole('button', { name: 'Câu khác' }));
-    expect(screen.getByText('Câu 2 / 24')).toBeTruthy();
-    expect(screen.getByTestId('question-text').textContent).toContain('図書館');
-  });
-
-  it('keeps Japanese text unchanged when the interface language changes', async () => {
-    useAppStore.setState({ selection: { playerId: 'akari', opponentId: 'ren' } });
-    renderApp('/battle');
-    const before = (await screen.findByTestId('question-text')).textContent;
-    fireEvent.click(screen.getByRole('button', { name: 'English' }));
-    expect(screen.getByText('Question preview')).toBeTruthy();
-    expect(screen.getByText('I go to school every day.')).toBeTruthy();
-    expect(screen.getByTestId('question-text').textContent).toBe(before);
-  });
 });
 
 describe('content loading', () => {

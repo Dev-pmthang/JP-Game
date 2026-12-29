@@ -2,6 +2,27 @@
 
 Newest first. Phase numbers follow `MASTER_IMPLEMENTATION.md`.
 
+## Phase 3 — Complete playable battle loop (2026-12-29)
+
+### Added
+- A full Solo battle: questions with four answers and a countdown, HP bars, battle clock, combo counter.
+- Feedback after every answer: correct or wrong, damage, the correct answer, explanation and meaning, with a Continue button.
+- Stage animations driven by battle events: melee lunge, ranged projectile, hit reaction, knockout, victory pose, impact sparks, damage numbers and camera shake.
+- Pause and resume (button or Esc), automatic pause when the tab is hidden, and quitting a battle.
+- Keyboard play: 1–4 or A–D to answer, Enter to continue.
+- Results screen with outcome, figures and a review of missed questions; rematch, change fighters, back to menu.
+- The furigana switch is now remembered.
+
+### Changed
+- The arena's read-only question preview from Phase 1 is replaced by the real quiz panel.
+
+### Fixed
+- An error thrown by an event listener (for example an animation) could leave a battle half-updated. Listener errors are now logged and isolated.
+- Keyboard focus no longer stays on a locked answer, where a late Enter could answer the next question.
+
+### Engineering
+- 26 new tests (275 in total), including whole battles played through the interface, and a browser test of the full path at desktop and mobile sizes.
+
 ## Phase 2 — Core quiz and battle domain (2026-12-29)
 
 Nothing changes on screen in this phase: the rules are built and tested, and Phase 3 connects them to the arena.

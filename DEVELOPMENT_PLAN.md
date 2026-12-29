@@ -1,6 +1,6 @@
 # Japanese Quiz Battle — Development Plan
 
-Status: **Phase 2 complete, awaiting approval to start Phase 3**
+Status: **Phase 3 complete. Phase 4 next** (all phases pre-approved by the owner on 2026-12-29)
 Contract: `MASTER_IMPLEMENTATION.md`
 Last updated: 2026-12-29
 
@@ -156,14 +156,14 @@ JP_GAME/
 │  │  └─ util/                   Seedable random source, event emitter, furigana parser
 │  ├─ application/               2. Use cases, ports and UI/application state
 │  │  ├─ ports/                  ContentRepository
-│  │  ├─ services/               Cross-file content checks
+│  │  ├─ services/               Cross-file content checks, frame ticker
 │  │  ├─ use-cases/              createSoloBattle
 │  │  └─ store/                  Zustand store (language, fighter selection)
 │  ├─ infrastructure/            3. Implementations of ports
 │  │  └─ repositories/           StaticContentRepository (bundled JSON)
 │  ├─ game/                      4. Phaser: stage scene, fighter views, backdrop
-│  ├─ components/                5. Presentation: common/, menu/, quiz/
-│  ├─ pages/                     Main menu, fighter selection, arena, about
+│  ├─ components/                5. Presentation: common/, menu/, quiz/ (QuizPanel), battle/ (HUD, pause overlay)
+│  ├─ pages/                     Main menu, fighter selection, arena (+ battle/useBattle), results, about
 │  ├─ localization/              vi.ts (default, defines the dictionary type), en.ts
 │  ├─ app/                       App shell, router, providers
 │  ├─ styles/
@@ -499,8 +499,8 @@ The phases are those of `MASTER_IMPLEMENTATION.md` section 14. One phase at a ti
 |---|---|---|
 | **0 — Audit** | Environment, repository state, conflicts between plan and master. Report: `docs/reports/PHASE_0_AUDIT.md`. | ✅ Complete |
 | **1 — Foundation and skeleton** | Tooling, five-layer structure, routing, Vietnamese and English dictionaries, main menu, fighter selection with two procedural fighters, Phaser stage, responsive styling, 24 validated N5 questions. Report: `docs/reports/PHASE_1_REPORT.md`. | ✅ Complete |
-| **2 — Core quiz and battle domain** | Explicit battle state machine with rejected invalid transitions, answer evaluation, timers, damage formula and configuration, HP and end conditions, combo and critical rules, injected randomness. Pure TypeScript with unit tests. Report: `docs/reports/PHASE_2_REPORT.md`. | ✅ Complete, awaiting approval |
-| **3 — Playable battle loop** | Quiz UI wired to use cases, battle events driving Phaser animations (attack, hit, idle, victory, defeat), HP bars, countdown, feedback, pause, results screen. Full Playwright path from menu to result. | Next |
+| **2 — Core quiz and battle domain** | Explicit battle state machine with rejected invalid transitions, answer evaluation, timers, damage formula and configuration, HP and end conditions, combo and critical rules, injected randomness. Pure TypeScript with unit tests. Report: `docs/reports/PHASE_2_REPORT.md`. | ✅ Complete |
+| **3 — Playable battle loop** | Quiz UI wired to use cases, battle events driving Phaser animations (attack, hit, idle, victory, defeat), HP bars, countdown, feedback, pause, results screen. Full Playwright path from menu to result. Report: `docs/reports/PHASE_3_REPORT.md`. | ✅ Complete |
 | **4 — Persistence, settings, learning feedback** | Repository interfaces on IndexedDB (Dexie), settings screen with validated JSON import and export, saved progress and statistics, incorrect-question review, practice mode. | Pending |
 | **5 — Question bank import and export** | JSON, CSV, XLSX, DOCX and text-PDF import with preview, validation, correction and confirmation; templates; JSON export. | Pending |
 | **6 — Polish and release** | Accessibility and responsive polish, loading and error states, GitHub Pages base path and Actions workflow, README, clean-clone verification, release notes. | Pending |
@@ -520,6 +520,8 @@ Planned in the first version of this document and not part of the master roadmap
 ### Phase 1 notes for later phases
 
 - Sections 4, 8, 9 and 10 describe designs that are still intended but not yet built; the phase in which each lands is given in the roadmap above or in the backlog.
-- The arena page currently shows a read-only question preview. Phase 3 replaces it with the quiz panel.
-- The battle rules exist and are tested but no screen uses them yet: the game looks the same as after Phase 1. Phase 3 connects `createSoloBattle` to the arena page.
+- A Solo battle is playable from the menu to the results screen. The result lives in memory only: it is lost on reload until Phase 4 adds storage.
+- The stage plays back battle events and never decides anything. If an animation fails or never reports back, the battle continues after `attackAnimationDuration`; an error thrown by any event listener is logged and cannot interrupt the rules.
+- Battle time comes from a replaceable ticker (`BattleEnvironment`), so component tests run a whole battle without waiting.
+- Leaving the arena with the back link abandons the battle without a result. Hiding the browser tab pauses it.
 - The default configuration is loaded from `public/data/config.default.json` with the rest of the content. Editing, importing and exporting it is Phase 4.

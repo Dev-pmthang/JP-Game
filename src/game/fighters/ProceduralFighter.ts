@@ -1,10 +1,12 @@
 import Phaser from 'phaser';
 import type { SideId } from '../../core/battle/side';
-import type { AnimationState, CharacterVisual } from '../../core/schemas/character';
-import type { FighterView } from './FighterView';
+import type { CharacterVisual } from '../../core/schemas/character';
+import type { AttackOptions, FighterView } from './FighterView';
 
 const DEFAULT_SKIN = '#fde4cf';
 const OUTLINE = 0x05060f;
+/** Resting angle of the weapon arm: hand forward, toward the opponent. */
+const ARM_REST = -0.55;
 
 function hex(colour: string): number {
   return Phaser.Display.Color.HexStringToColor(colour).color;
@@ -26,7 +28,11 @@ export class ProceduralFighter implements FighterView {
   private readonly frontArm: Phaser.GameObjects.Container;
   private readonly aura: Phaser.GameObjects.Graphics;
   private readonly facing: 1 | -1;
-  private tweens: Phaser.Tweens.Tween[] = [];
+  private tweens: Phaser.Tweens.BaseTween[] = [];
+  private home = { x: 0, y: 0, scale: 1 };
+  /** Once a fighter is down or celebrating, later animation requests are ignored. */
+  private ended = false;
+  readonly ranged: boolean;
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -34,6 +40,7 @@ export class ProceduralFighter implements FighterView {
     side: SideId,
   ) {
     this.facing = side === 'left' ? 1 : -1;
+    this.ranged = visual.style.weapon === 'staff';
     const primary = hex(visual.palette.primary);
     const secondary = hex(visual.palette.secondary);
     const glow = hex(visual.palette.glow);
@@ -58,7 +65,7 @@ export class ProceduralFighter implements FighterView {
       this.drawWeapon(visual.style.weapon, secondary, glow),
       this.drawArm(primary, skin),
     ]);
-    this.frontArm.setRotation(-0.55);
+    this.frontArm.setRotation(ARM_REST);
 
     this.body.add([
       backArm,
@@ -68,19 +75,100 @@ export class ProceduralFighter implements FighterView {
       this.frontArm,
     ]);
     this.root.add([shadow, this.aura, this.body]);
-    this.play('idle');
+    this.playIdle();
   }
 
   setHome(x: number, y: number, scale: number): void {
+    this.home = { x, y, scale };
     this.root.setPosition(x, y);
     this.root.setScale(scale * this.facing, scale);
   }
 
-  play(state: AnimationState): void {
-    // Phase 1 implements the idle loop. Attack, hit, victory and defeat are
-    // added with the battle loop; until then every state shows idle.
-    if (state !== 'idle') console.warn(`Fighter animation "${state}" is not implemented yet; showing idle.`);
-    this.stopTweens();
+  getHome(): { x: number; y: number; scale: number } {
+    return { ...this.home };
+  }
+
+  playAttack({ lunge, onImpact, onComplete }: AttackOptions): void {
+    if (this.ended) {
+      onImpact();
+      onComplete();
+      return;
+    }
+    this.resetPose();
+    const home = this.home.x;
+    const forward = home + lunge * this.facing;
+    const windUp = ARM_REST - 1.5;
+    const swung = ARM_REST + 1.1;
+    // Every step states where it starts: Phaser fixes a chained step's starting
+    // value when the chain is created, not when the step begins.
+    this.tweens = [
+      // Wind up, then swing through as the body arrives.
+      this.scene.tweens.chain({
+        targets: this.frontArm,
+        tweens: [
+          { rotation: { from: ARM_REST, to: windUp }, duration: 110, ease: 'Quad.easeOut' },
+          { rotation: { from: windUp, to: swung }, duration: 110, ease: 'Quad.easeIn' },
+          { rotation: { from: swung, to: ARM_REST }, duration: 240, ease: 'Sine.easeOut', delay: 120 },
+        ],
+      }),
+      this.scene.tweens.chain({
+        targets: this.root,
+        tweens: [
+          { x: { from: home, to: forward }, duration: 210, ease: 'Cubic.easeIn', onComplete: onImpact },
+          { x: { from: forward, to: home }, duration: 260, ease: 'Cubic.easeOut', delay: 110 },
+        ],
+        onComplete: () => {
+          this.playIdle();
+          onComplete();
+        },
+      }),
+    ];
+  }
+
+  playHit(): void {
+    if (this.ended) return;
+    this.resetPose();
+    this.tweens = [
+      this.scene.tweens.add({
+        targets: this.root,
+        x: this.home.x - 16 * this.home.scale * this.facing,
+        duration: 70,
+        ease: 'Quad.easeOut',
+        yoyo: true,
+        repeat: 1,
+        onComplete: () => this.playIdle(),
+      }),
+      this.scene.tweens.add({ targets: this.body, alpha: 0.35, duration: 60, yoyo: true, repeat: 2 }),
+      this.scene.tweens.add({ targets: this.body, rotation: -0.12, duration: 90, yoyo: true }),
+    ];
+  }
+
+  playDefeat(): void {
+    if (this.ended) return;
+    this.resetPose();
+    this.ended = true;
+    this.tweens = [
+      // Falls backward, away from the opponent.
+      this.scene.tweens.add({ targets: this.body, rotation: -1.5, y: -8, duration: 520, ease: 'Bounce.easeOut' }),
+      this.scene.tweens.add({ targets: this.body, alpha: 0.7, duration: 520 }),
+      this.scene.tweens.add({ targets: this.aura, alpha: 0, duration: 400 }),
+    ];
+  }
+
+  playVictory(): void {
+    if (this.ended) return;
+    this.resetPose();
+    this.ended = true;
+    this.tweens = [
+      this.scene.tweens.add({ targets: this.frontArm, rotation: ARM_REST - 2.2, duration: 260, ease: 'Back.easeOut' }),
+      this.scene.tweens.add({ targets: this.body, y: -26, duration: 280, ease: 'Quad.easeOut', yoyo: true, repeat: -1 }),
+      this.scene.tweens.add({ targets: this.aura, alpha: 1, duration: 300, yoyo: true, repeat: -1 }),
+    ];
+  }
+
+  playIdle(): void {
+    if (this.ended) return;
+    this.resetPose();
     this.tweens = [
       this.scene.tweens.add({
         targets: this.body,
@@ -92,7 +180,7 @@ export class ProceduralFighter implements FighterView {
       }),
       this.scene.tweens.add({
         targets: this.frontArm,
-        rotation: this.frontArm.rotation + 0.09,
+        rotation: ARM_REST + 0.09,
         duration: 1100,
         ease: 'Sine.easeInOut',
         yoyo: true,
@@ -114,8 +202,19 @@ export class ProceduralFighter implements FighterView {
     this.root.destroy();
   }
 
+  /** Stops whatever is playing and returns every moving part to its resting place. */
+  private resetPose(): void {
+    this.stopTweens();
+    this.root.setX(this.home.x);
+    this.body.setPosition(0, 0).setRotation(0).setAlpha(1);
+    this.frontArm.setRotation(ARM_REST);
+    this.aura.setAlpha(1);
+  }
+
   private stopTweens(): void {
-    for (const tween of this.tweens) tween.remove();
+    // stop() works for single tweens and chains alike and is safe on finished ones.
+    // (remove() on a chain means "remove a child tween" and throws without an argument.)
+    for (const tween of this.tweens) tween.stop();
     this.tweens = [];
   }
 

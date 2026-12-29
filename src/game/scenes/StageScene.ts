@@ -1,7 +1,9 @@
 import Phaser from 'phaser';
-import { SIDES, type SideId } from '../../core/battle/side';
+import { opponentOf, SIDES, type SideId } from '../../core/battle/side';
+import type { BattleResult, HitInfo } from '../../core/battle/types';
 import type { CharacterVisual } from '../../core/schemas/character';
 import { drawBackdrop } from '../effects/drawBackdrop';
+import { ELEMENT_COLOURS, ensureSparkTexture, playImpact, playProjectile } from '../effects/impact';
 import { createFighterView } from '../fighters/createFighterView';
 import type { FighterView } from '../fighters/FighterView';
 
@@ -15,8 +17,13 @@ const GROUND_LINE = 0.9;
 const FIGHTER_X: Record<SideId, number> = { left: 0.26, right: 0.74 };
 /** Height of a procedural fighter at scale 1, including weapon reach. */
 const FIGHTER_HEIGHT = 240;
+/** Height of a fighter's chest above its feet at scale 1: where blows land. */
+const CHEST_HEIGHT = 100;
 
-/** The arena with both fighters. It only draws; it holds no battle rules. */
+/**
+ * The arena with both fighters. It plays back what the battle has already
+ * decided: every number it shows is handed to it, and it holds no rules.
+ */
 export class StageScene extends Phaser.Scene {
   private backdrop!: Phaser.GameObjects.Graphics;
   private fighters: Partial<Record<SideId, FighterView>> = {};
@@ -26,6 +33,7 @@ export class StageScene extends Phaser.Scene {
   }
 
   create(): void {
+    ensureSparkTexture(this);
     this.backdrop = this.add.graphics();
     for (const side of SIDES) {
       this.fighters[side] = createFighterView(this, this.setup.fighters[side], side);
@@ -38,6 +46,54 @@ export class StageScene extends Phaser.Scene {
       this.fighters = {};
     });
     this.setup.onReady();
+  }
+
+  /** Plays one blow: the attacker strikes, the target reacts, then `onComplete` is called. */
+  playHit(hit: HitInfo, onComplete: () => void): void {
+    const attacker = this.fighters[hit.attacker];
+    const target = this.fighters[hit.target];
+    if (!attacker || !target) {
+      onComplete();
+      return;
+    }
+
+    const from = attacker.getHome();
+    const to = target.getHome();
+    const direction = hit.attacker === 'left' ? 1 : -1;
+    const gap = Math.abs(to.x - from.x);
+    const chest = { x: to.x, y: to.y - CHEST_HEIGHT * to.scale };
+    const colour = ELEMENT_COLOURS[hit.skill?.element ?? 'slash'];
+
+    const land = (): void => {
+      playImpact(this, {
+        ...chest,
+        scale: to.scale,
+        colour,
+        damage: hit.hpLost > 0 ? hit.damage : 0,
+        critical: hit.critical,
+        heavy: hit.kind === 'attack',
+      });
+      if (hit.ko) target.playDefeat();
+      else target.playHit();
+    };
+
+    attacker.playAttack({
+      // Melee fighters close the distance; ranged fighters step forward and fire.
+      lunge: attacker.ranged ? 36 * from.scale : Math.max(0, gap - 120 * from.scale),
+      onImpact: () => {
+        if (!attacker.ranged) return land();
+        const muzzle = { x: from.x + direction * 70 * from.scale, y: from.y - CHEST_HEIGHT * from.scale };
+        playProjectile(this, muzzle, chest, from.scale, colour, land);
+      },
+      onComplete,
+    });
+  }
+
+  /** Shows how the battle ended. A knocked-out fighter is already down. */
+  playEnding(result: Pick<BattleResult, 'winner' | 'reason'>): void {
+    if (result.winner === null) return;
+    this.fighters[result.winner]?.playVictory();
+    if (result.reason !== 'ko') this.fighters[opponentOf(result.winner)]?.playDefeat();
   }
 
   private layout(): void {
