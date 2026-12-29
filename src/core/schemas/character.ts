@@ -35,6 +35,28 @@ const AnimationClipSchema = z.object({
 export const ANIMATION_STATES = ['idle', 'attack', 'skill', 'hit', 'victory', 'defeat'] as const;
 export type AnimationState = (typeof ANIMATION_STATES)[number];
 
+/** The rig key of a painting in one piece. */
+export const CUTOUT_RIG = 'cutout';
+export const CUTOUT_SHAPES = ['cyclone', 'fan', 'rain', 'rise', 'rings'] as const;
+export const CUTOUT_BITS = ['petal', 'leaf', 'feather', 'drop', 'ember', 'shard', 'bolt', 'glow', 'spark', 'star', 'ink', 'flame'] as const;
+
+/** A fighter painted in one piece: where it stands in its picture and what its moves look like. */
+export const CutoutSchema = z.object({
+  /** `slash` runs up to the target and strikes; `shot` stays back and throws. */
+  way: z.enum(['slash', 'shot']),
+  /** Where the feet are, in pixels from the left edge of the painting. */
+  foot: z.number().nonnegative(),
+  /** Which way the painted figure looks. It is mirrored when it has to face the other way. */
+  facing: z.enum(['left', 'right']),
+  /** The shape of the skill; the ultimate and the finisher build on it. */
+  shape: z.enum(CUTOUT_SHAPES),
+  /** What the air fills with. */
+  bit: z.enum(CUTOUT_BITS),
+  /** The two colours of the fighter's effects. */
+  colours: z.tuple([HexColor, HexColor]),
+});
+export type Cutout = z.infer<typeof CutoutSchema>;
+
 export const CharacterVisualSchema = z.object({
   /** `procedural` is drawn by code. `spritesheet` / `atlas` load custom art. */
   type: z.enum(['procedural', 'spritesheet', 'atlas']).default('procedural'),
@@ -77,12 +99,30 @@ export const CharacterVisualSchema = z.object({
    */
   rig: z
     .object({
-      /** Which registered set of joints and movements fits this painting. */
+      /**
+       * Which registered set of joints and movements fits this painting.
+       * `cutout` is a painting in one piece, described by `cutout` below.
+       */
       key: z.string().min(1),
-      /** The painting, cut into body, forearms and weapon. */
+      /** The painting: cut into body, forearms and weapon, or in one piece for a cut-out. */
       layers: z.string().min(1),
       /** The relief of the same painting, which light rolls over. */
       relief: z.string().min(1),
+      /** How a painting in one piece stands, moves and fights. Needed by the `cutout` rig, ignored by the others. */
+      cutout: CutoutSchema.optional(),
+    })
+    .refine((rig) => rig.key !== CUTOUT_RIG || rig.cutout !== undefined, { message: 'A cut-out rig needs its "cutout" description', path: ['cutout'] })
+    .optional(),
+  /**
+   * Paintings shown over the arena when a move is announced: one beside the
+   * name of the skill, one filling the arena before the ultimate and the finisher.
+   */
+  cutIns: z
+    .object({
+      skill: z.string().min(1).optional(),
+      ultimate: z.string().min(1).optional(),
+      /** Where the ultimate's painting is centred, 0 (left edge) to 100 (right edge), so narrow screens show the fighter. */
+      ultimateFocus: z.number().min(0).max(100).default(50),
     })
     .optional(),
   sheet: z.string().optional(),
@@ -98,6 +138,8 @@ export const CharacterSchema = z.object({
   name: LocalizedTextSchema,
   title: LocalizedTextSchema.optional(),
   level: z.string().min(1),
+  /** Where the fighter comes from. Fighters of the same group are listed together. */
+  group: LocalizedTextSchema.optional(),
   description: LocalizedTextSchema.optional(),
   questionSetIds: z.array(z.string()).min(1, 'A character needs at least one question set'),
   questionFilter: z

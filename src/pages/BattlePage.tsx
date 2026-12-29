@@ -148,7 +148,7 @@ function BattleArena({ player, opponent }: BattleArenaProps) {
             onStatusChange={onStageStatus}
             onAttackAnimationComplete={battle.completeAnimation}
           />
-          <SkillCallout callout={callout} />
+          <SkillCallout callout={callout} fighters={{ left: player.visual, right: opponent.visual }} />
           {ending && (
             <p
               data-testid="ending"

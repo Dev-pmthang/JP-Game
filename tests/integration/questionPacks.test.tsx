@@ -483,6 +483,6 @@ describe('playing with imported packs', () => {
   it('counts imported questions on the menu', async () => {
     await storage.questionPacks.save(ownPack());
     open('/');
-    expect(await screen.findByText('26 câu hỏi · 2 đấu sĩ')).toBeTruthy();
+    expect(await screen.findByText('26 câu hỏi · 22 đấu sĩ')).toBeTruthy();
   });
 });

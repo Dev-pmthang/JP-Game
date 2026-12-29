@@ -52,6 +52,11 @@ test('a full battle: menu → fighters → questions → victory → results →
   await groups.nth(0).getByRole('radio', { name: /Momo/ }).click();
   await groups.nth(1).getByRole('radio', { name: /Yuki/ }).click();
   await expect(start).toBeEnabled();
+  // The chosen fighters stand on a preview of the arena.
+  const preview = page.getByRole('img', { name: 'Xem trước: Momo đấu với Yuki' });
+  await expect(page.locator('.select-preview [data-stage="ready"]')).toBeVisible({ timeout: 20_000 });
+  await expect(preview).toHaveAttribute('data-renderer', 'arena');
+  await expect(page.getByTestId('preview-left')).toHaveAttribute('data-chosen', 'true');
   await start.click();
 
   // Arena: the stage reports ready and has drawn a canvas of real size.

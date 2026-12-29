@@ -2,6 +2,26 @@
 
 Newest first. Phase numbers follow `MASTER_IMPLEMENTATION.md`.
 
+## 1.5.0 — Twenty stage fighters (2026-12-29)
+
+### Added
+- Twenty fighters from the owner's Momo-Kana project (branch `feature/kho-nhan-vat`, commit `6c43159`), four to each of five places: Vườn Anh Đào (Hana, Ren, Tsuru, Kagura), Bến Trăng (Nami, Kai, Shizuku, Ryujin), Rừng Linh Thú (Kuri, Take, Hotaru, Kodama), Thành Lôi Hỏa (Akane, Hibiki, Raika, Enma) and Điện Tinh Tú (Sora, Fumi, Kasumi, Amaya). Each can be played and fought, on either side, against any other fighter. That makes 22 fighters.
+- Each has four moves of its own (ordinary, skill, ultimate, finisher), 80 in all, with Japanese names and readings. On the jointed arena they are drawn by Momo-Kana's `power.js` from the fighter's two colours, the shape of its skill and what its air fills with. A fighter that closes in borrows the movements of the blade rig; one that throws, those of the staff rig.
+- A fighter painted in one piece is described wholly in data: `visual.rig.key: "cutout"` with `visual.rig.cutout` (`way`, `foot`, `facing`, `shape`, `bit`, `colours`). No code names any of the twenty.
+- Paintings of moves (`visual.cutIns`): a small one beside the name of a skill, and one that fills the arena while an ultimate or a finisher is announced. They are decoration and hidden from screen readers.
+- `group` on a character: where the fighter comes from. The selection page and the fighters page list fighters under their group.
+- The preview on the fighter selection page: the two fighters stand on the arena before the battle; a side not chosen yet says so.
+
+### Changed
+- The third and fourth fighters of each place are tougher: the elite has HP ×1.1 and attack ×1.05, the boss HP ×1.2 and attack ×1.1. The boss also carries the role `boss`. Everyone can still be chosen by the player.
+- Momo and Yuki belong to the group Đền Hoàng Hôn.
+
+### Fixed
+- Leaving a stage while it was still compiling its effects (for example choosing another fighter at once on the fighters page) raised an error in the browser's console. The arena now lets go of its materials only after the compilation has finished.
+
+### Not included
+- Momo-Kana's quest mode and collection. Its questions for Hiragana, Katakana and the other stages are not brought over either: every fighter uses the bundled N5 pack.
+
 ## 1.4.0 — Jointed fighters on a 2.5D arena, finishers (2026-12-29)
 
 ### Added

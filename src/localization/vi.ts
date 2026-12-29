@@ -361,6 +361,8 @@ export const vi = {
     ultimate: 'Ulti',
     finisher: 'Kết liễu',
     questionPack: 'Bộ câu hỏi',
+    previewLabel: (player: string, opponent: string) => `Xem trước: ${player} đấu với ${opponent}`,
+    notChosen: 'Chưa chọn',
     questionCount: (count: number) => `${count} câu hỏi`,
     start: 'Vào sân đấu',
     needBoth: 'Hãy chọn đấu sĩ của bạn và đối thủ.',

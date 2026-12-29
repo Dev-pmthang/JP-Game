@@ -6,7 +6,9 @@ import { checkContent } from '../../src/application/services/checkContent';
 import { isSkillEffectName } from '../../src/core/character/skillEffects';
 import { planSpriteSheet } from '../../src/core/character/spriteClips';
 import { questionPoolFor } from '../../src/core/character/questionPool';
-import { CharacterListSchema } from '../../src/core/schemas/character';
+import { groupFighters } from '../../src/core/character/groups';
+import { CharacterListSchema, CUTOUT_RIG } from '../../src/core/schemas/character';
+import { localize } from '../../src/core/schemas/localized';
 import { GameConfigSchema } from '../../src/core/schemas/config';
 import { ContentManifestSchema } from '../../src/core/schemas/manifest';
 import { isPlayable, QuestionSetSchema } from '../../src/core/schemas/question';
@@ -46,7 +48,7 @@ describe('bundled content', () => {
     if (!momo || !yuki) throw new Error('Two fighters are bundled');
     for (const character of content.characters) {
       const { rig, arenaLayers } = character.visual;
-      expect(rig && RIGS.has(rig.key), character.id).toBe(true);
+      expect(rig && (RIGS.has(rig.key) || rig.key === CUTOUT_RIG), character.id).toBe(true);
       for (const file of [rig?.layers, rig?.relief, ...['far', 'gate', 'trees', 'lamps'].map((layer) => `${arenaLayers}/${layer}.webp`)]) {
         expect(existsSync(resolve(publicDir, file ?? '')), character.id + ' ' + file).toBe(true);
       }
@@ -59,8 +61,54 @@ describe('bundled content', () => {
     }
   });
 
-  it('gives every fighter pictures, a sheet of poses that plays, an arena, and a move of each tier', () => {
-    for (const character of content.characters) {
+  it('ships the two jointed fighters and the twenty stage fighters, four to a stage', () => {
+    expect(content.characters).toHaveLength(22);
+    const groups = groupFighters(content.characters);
+    expect(groups.map((group) => [group.name ? localize(group.name, 'vi') : '', group.fighters.length])).toEqual([
+      ['Đền Hoàng Hôn', 2],
+      ['Vườn Anh Đào', 4],
+      ['Bến Trăng', 4],
+      ['Rừng Linh Thú', 4],
+      ['Thành Lôi Hỏa', 4],
+      ['Điện Tinh Tú', 4],
+    ]);
+    // The last fighter of each stage is its boss.
+    for (const group of groups.slice(1)) {
+      expect(group.fighters.map((fighter) => fighter.roles.includes('boss'))).toEqual([false, false, false, true]);
+    }
+  });
+
+  it('gives every stage fighter a painting in one piece, pictures of its moves, and a move of each tier', () => {
+    const stageFighters = content.characters.filter((character) => character.visual.rig?.key === CUTOUT_RIG);
+    expect(stageFighters).toHaveLength(20);
+    for (const character of stageFighters) {
+      const { portrait, fullBody, arena, rig, cutIns } = character.visual;
+      for (const file of [portrait, fullBody, arena, rig?.layers, rig?.relief, cutIns?.skill, cutIns?.ultimate]) {
+        expect(file, character.id).toBeTruthy();
+        expect(existsSync(resolve(publicDir, file ?? '')), character.id + ' ' + file).toBe(true);
+      }
+      expect(rig?.cutout, character.id).toBeDefined();
+      expect(character.skills.map((skill) => skill.trigger), character.id).toEqual(['normal', 'critical', 'ultimate', 'finisher']);
+      expect(new Set(character.skills.map((skill) => skill.id)).size).toBe(4);
+      // Without WebGL the fighter is drawn by code, which needs no sheet.
+      expect(character.visual.type).toBe('procedural');
+      // Any stage fighter can meet either original, itself or another stage fighter, on either side.
+      const momo = content.characters[0];
+      const other = stageFighters[(stageFighters.indexOf(character) + 7) % stageFighters.length];
+      if (!momo || !other) throw new Error('Missing fighters');
+      for (const [left, right] of [[character, momo], [momo, character], [character, character], [character, other]] as const) {
+        const plan = planArena({ left: left.visual, right: right.visual });
+        expect(plan, left.id + ' v ' + right.id).not.toBeNull();
+      }
+      const plan = planArena({ left: character.visual, right: character.visual });
+      expect(plan?.fighters.left.rig).toBe(rig?.cutout?.way === 'slash' ? 0 : 1);
+      expect(plan?.fighters.left.cutout).toEqual(rig?.cutout);
+    }
+    expect(new Set(content.characters.flatMap((character) => character.skills.map((skill) => skill.id))).size).toBe(88);
+  });
+
+  it('gives the two jointed fighters pictures, a sheet of poses that plays, an arena, and a move of each tier', () => {
+    for (const character of content.characters.slice(0, 2)) {
       const { portrait, fullBody, sheet, arena } = character.visual;
       for (const file of [portrait, fullBody, sheet, arena]) {
         expect(file, character.id).toBeTruthy();
@@ -75,7 +123,7 @@ describe('bundled content', () => {
     }
     // The two fighters share one sheet, three frames each, and never the same frame.
     // The sheet is what the sprite stage falls back to; the jointed arena uses the paintings below.
-    const frames = content.characters.map((character) => planSpriteSheet(character.visual)?.clips.idle.start);
+    const frames = content.characters.slice(0, 2).map((character) => planSpriteSheet(character.visual)?.clips.idle.start);
     expect(frames).toEqual([0, 3]);
   });
 

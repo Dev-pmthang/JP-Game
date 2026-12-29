@@ -389,7 +389,7 @@ function VersusArena({ match, onLeave }: { match: Match; onLeave(): void }) {
             onStatusChange={onStageStatus}
             onAttackAnimationComplete={() => session.animationComplete()}
           />
-          <SkillCallout callout={callout} />
+          <SkillCallout callout={callout} fighters={{ left: me.visual, right: opponent.visual }} />
           {ending && (
             <p
               data-testid="ending"

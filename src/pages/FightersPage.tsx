@@ -7,6 +7,7 @@ import { NeonButton } from '../components/common/NeonButton';
 import { PageShell } from '../components/common/PageShell';
 import { FighterPortrait } from '../components/menu/FighterPortrait';
 import type { HitInfo } from '../core/battle/types';
+import { groupFighters } from '../core/character/groups';
 import { tierOf, type MoveTier } from '../core/character/moveTier';
 import type { Character, Skill } from '../core/schemas/character';
 import { localize, type LocalizedText } from '../core/schemas/localized';
@@ -58,8 +59,13 @@ export function FightersPage() {
     <PageShell title={t.fighters.title} backTo="/" wide>
       <p className="mb-4 text-slate-300">{t.fighters.intro}</p>
 
-      <div role="radiogroup" aria-label={t.fighters.choose} className="mb-5 flex flex-wrap gap-3">
-        {characters.map((character) => {
+      <div role="radiogroup" aria-label={t.fighters.choose} className="mb-5 flex flex-col gap-3">
+        {groupFighters(characters).map((group, index) => (
+          <div key={index} className="flex flex-wrap items-center gap-2">
+            {group.name && (
+              <p className="w-full text-sm font-bold uppercase tracking-widest text-neon-violet sm:w-44 sm:shrink-0">{localize(group.name, language)}</p>
+            )}
+            {group.fighters.map((character) => {
           const selected = character.id === chosen.id;
           return (
             <button
@@ -80,6 +86,8 @@ export function FightersPage() {
             </button>
           );
         })}
+          </div>
+        ))}
       </div>
 
       {/* A new fighter gets a new stage and a clean slate. */}
@@ -192,7 +200,7 @@ function MoveTrial({ fighter, partner, specialEvery, ultimateEvery }: MoveTrialP
             onStatusChange={onStageStatus}
             onAttackAnimationComplete={onMoveDone}
           />
-          <SkillCallout callout={callout} />
+          <SkillCallout callout={callout} fighters={{ left: fighter.visual, right: partner.visual }} />
         </div>
         {fighter.description && <p className="mt-3 text-slate-300">{localize(fighter.description, language)}</p>}
       </div>

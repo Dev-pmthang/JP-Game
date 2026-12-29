@@ -102,7 +102,10 @@ describe('the two-player lobby', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Đấu hai người' })).toBeTruthy();
     expect(screen.getByText(/dịch vụ ghép nối công cộng PeerJS \(chỉ mã phòng được gửi tới đó\)/)).toBeTruthy();
     expect(screen.getByText('Trận đấu dùng bộ câu hỏi và cài đặt trên máy của người tạo phòng.')).toBeTruthy();
-    expect(screen.getAllByRole('radio').map((radio) => radio.getAttribute('aria-checked'))).toEqual(['true', 'false']);
+    const radios = screen.getAllByRole('radio').map((radio) => radio.getAttribute('aria-checked'));
+    expect(radios).toHaveLength(22);
+    expect(radios.indexOf('true')).toBe(0);
+    expect(radios.filter((checked) => checked === 'true')).toHaveLength(1);
   });
 
   it('creates a room, shows its code, and closes the room again on request', async () => {

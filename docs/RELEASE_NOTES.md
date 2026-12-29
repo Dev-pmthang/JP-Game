@@ -1,5 +1,24 @@
 # Release notes
 
+## 1.5.0 — 2026-12-29
+
+Twenty new fighters, 22 in all.
+
+- Five places with four fighters each: Vườn Anh Đào, Bến Trăng, Rừng Linh Thú, Thành Lôi Hỏa and Điện Tinh Tú. The last of each place is its boss, the one before it an elite; both are a little stronger.
+- Every fighter has four moves of its own with its own colours and effects, and paintings that appear with the skill and before the ultimate and the finisher.
+- Any fighter can be yours or your opponent's. The selection page shows the pair standing on the arena before you start.
+- Try every move of every fighter under "Đấu sĩ & chiêu thức".
+
+### Not verified
+
+- Seen by eye: seven of the twenty new fighters on the arena, always attacking from the left. The other thirteen are covered by the automated checks of their data and files only, and a new fighter attacking from the right was not looked at.
+- Phones themselves, and two machines playing with the new fighters.
+- The Japanese readings of the 80 new move names were written by the assistant, not checked by a Japanese speaker.
+
+### Good to know
+
+- The download grew by about 7.5 MB of paintings. A fighter's paintings are fetched only when that fighter is shown.
+
 ## 1.4.0 — 2026-12-29
 
 Momo and Yuki now move. The three still poses are replaced by full-length paintings moved by joints, on a shrine with real depth.

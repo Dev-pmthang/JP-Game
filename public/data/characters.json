@@ -135,6 +135,10 @@
           ]
         }
       }
+    },
+    "group": {
+      "vi": "Đền Hoàng Hôn",
+      "en": "Sunset Shrine"
     }
   },
   {
@@ -273,6 +277,2455 @@
           ]
         }
       }
+    },
+    "group": {
+      "vi": "Đền Hoàng Hôn",
+      "en": "Sunset Shrine"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "hana",
+    "name": {
+      "vi": "Hana",
+      "en": "Hana",
+      "ja": "ハナ"
+    },
+    "title": {
+      "vi": "Vu nữ quạt hoa",
+      "en": "Shrine Maiden of the Flower Fans"
+    },
+    "level": "N5",
+    "group": {
+      "vi": "Vườn Anh Đào",
+      "en": "Cherry Garden"
+    },
+    "description": {
+      "vi": "Vu nữ tóc hồng, áo trắng váy đỏ, hai tay hai chiếc quạt hoa. Lướt tới quạt một đường gió, cánh hoa cuốn theo.",
+      "en": "A pink-haired shrine maiden in white and red with a flower fan in each hand. She glides in and cuts with the wind of her fans, petals trailing behind."
+    },
+    "questionSetIds": [
+      "pack_n5_starter"
+    ],
+    "stats": {
+      "hpMultiplier": 1,
+      "attackMultiplier": 1
+    },
+    "roles": [
+      "player",
+      "enemy"
+    ],
+    "skills": [
+      {
+        "id": "hana_normal",
+        "name": {
+          "ja": "扇風[せんぷう]",
+          "vi": "Phiến Gió",
+          "en": "Fan Gust"
+        },
+        "element": "slash",
+        "effect": "fire_slash",
+        "damageMultiplier": 1,
+        "trigger": "normal"
+      },
+      {
+        "id": "hana_critical",
+        "name": {
+          "ja": "花扇輪[かせんりん]",
+          "vi": "Song Phiến",
+          "en": "Twin Fans"
+        },
+        "element": "slash",
+        "effect": "cross_slash",
+        "damageMultiplier": 1.15,
+        "trigger": "critical"
+      },
+      {
+        "id": "hana_ultimate",
+        "name": {
+          "ja": "舞花[まいばな]",
+          "vi": "Vũ Hoa",
+          "en": "Dancing Flowers"
+        },
+        "element": "slash",
+        "effect": "cross_slash",
+        "damageMultiplier": 1.4,
+        "trigger": "ultimate"
+      },
+      {
+        "id": "hana_finisher",
+        "name": {
+          "ja": "千本桜[せんぼんざくら]",
+          "vi": "Thiên Bản Anh",
+          "en": "Thousand Cherry Trees"
+        },
+        "element": "slash",
+        "effect": "cross_slash",
+        "damageMultiplier": 1,
+        "trigger": "finisher"
+      }
+    ],
+    "visual": {
+      "type": "procedural",
+      "arena": "backgrounds/shrine.webp",
+      "arenaLayers": "backgrounds/shrine",
+      "rig": {
+        "key": "cutout",
+        "layers": "characters/hana/full.webp",
+        "relief": "characters/hana/relief.webp",
+        "cutout": {
+          "way": "slash",
+          "foot": 392,
+          "facing": "right",
+          "shape": "cyclone",
+          "bit": "petal",
+          "colours": [
+            "#ff3f86",
+            "#ffc4da"
+          ]
+        }
+      },
+      "cutIns": {
+        "skill": "characters/hana/skill.webp",
+        "ultimate": "characters/hana/ultimate.webp",
+        "ultimateFocus": 20
+      },
+      "palette": {
+        "primary": "#ff3f86",
+        "secondary": "#59162f",
+        "glow": "#ffc4da",
+        "hair": "#f4a0b0",
+        "skin": "#ffe3d3"
+      },
+      "style": {
+        "hair": "long",
+        "weapon": "katana"
+      },
+      "portrait": "characters/hana/portrait.webp",
+      "fullBody": "characters/hana/full.webp"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "ren",
+    "name": {
+      "vi": "Ren",
+      "en": "Ren",
+      "ja": "レン"
+    },
+    "title": {
+      "vi": "Nhẫn giả rừng xanh",
+      "en": "Ninja of the Green Wood"
+    },
+    "level": "N5",
+    "group": {
+      "vi": "Vườn Anh Đào",
+      "en": "Cherry Garden"
+    },
+    "description": {
+      "vi": "Nhẫn giả tóc đen, khăn choàng xanh rêu. Đứng xa phóng lá sắc như dao, gọi cả cánh rừng thức dậy.",
+      "en": "A black-haired ninja in a moss-green scarf. He stays back and throws leaves as sharp as knives, and can wake a whole forest."
+    },
+    "questionSetIds": [
+      "pack_n5_starter"
+    ],
+    "stats": {
+      "hpMultiplier": 1,
+      "attackMultiplier": 1
+    },
+    "roles": [
+      "player",
+      "enemy"
+    ],
+    "skills": [
+      {
+        "id": "ren_normal",
+        "name": {
+          "ja": "飛葉[ひよう]",
+          "vi": "Phi Diệp",
+          "en": "Flying Leaf"
+        },
+        "element": "slash",
+        "effect": "lightning_bolt",
+        "damageMultiplier": 1,
+        "trigger": "normal"
+      },
+      {
+        "id": "ren_critical",
+        "name": {
+          "ja": "木影[こかげ]",
+          "vi": "Mộc Ảnh",
+          "en": "Tree Shadow"
+        },
+        "element": "slash",
+        "effect": "star_burst",
+        "damageMultiplier": 1.15,
+        "trigger": "critical"
+      },
+      {
+        "id": "ren_ultimate",
+        "name": {
+          "ja": "森覚醒[もりかくせい]",
+          "vi": "Rừng Thức Giấc",
+          "en": "The Forest Wakes"
+        },
+        "element": "slash",
+        "effect": "star_burst",
+        "damageMultiplier": 1.4,
+        "trigger": "ultimate"
+      },
+      {
+        "id": "ren_finisher",
+        "name": {
+          "ja": "葉隠[はがくれ]",
+          "vi": "Diệp Ẩn",
+          "en": "Hidden in Leaves"
+        },
+        "element": "slash",
+        "effect": "star_burst",
+        "damageMultiplier": 1,
+        "trigger": "finisher"
+      }
+    ],
+    "visual": {
+      "type": "procedural",
+      "arena": "backgrounds/shrine.webp",
+      "arenaLayers": "backgrounds/shrine",
+      "rig": {
+        "key": "cutout",
+        "layers": "characters/ren/full.webp",
+        "relief": "characters/ren/relief.webp",
+        "cutout": {
+          "way": "shot",
+          "foot": 245,
+          "facing": "right",
+          "shape": "fan",
+          "bit": "leaf",
+          "colours": [
+            "#5f9a1e",
+            "#d6f77a"
+          ]
+        }
+      },
+      "cutIns": {
+        "skill": "characters/ren/skill.webp",
+        "ultimate": "characters/ren/ultimate.webp",
+        "ultimateFocus": 50
+      },
+      "palette": {
+        "primary": "#5f9a1e",
+        "secondary": "#21360b",
+        "glow": "#d6f77a",
+        "hair": "#1f2428",
+        "skin": "#f3cfae"
+      },
+      "style": {
+        "hair": "long",
+        "weapon": "staff"
+      },
+      "portrait": "characters/ren/portrait.webp",
+      "fullBody": "characters/ren/full.webp"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "tsuru",
+    "name": {
+      "vi": "Tsuru",
+      "en": "Tsuru",
+      "ja": "ツル"
+    },
+    "title": {
+      "vi": "Xạ thủ bạch hạc",
+      "en": "Archer of the White Crane"
+    },
+    "level": "N5",
+    "group": {
+      "vi": "Vườn Anh Đào",
+      "en": "Cherry Garden"
+    },
+    "description": {
+      "vi": "Xạ thủ tóc bạc dài, áo lông hạc, cây cung vàng. Mũi tên ánh sáng bay cùng lông vũ.",
+      "en": "A long-haired silver archer in crane feathers with a golden bow. Her arrows of light fly with a storm of feathers."
+    },
+    "questionSetIds": [
+      "pack_n5_starter"
+    ],
+    "stats": {
+      "hpMultiplier": 1.1,
+      "attackMultiplier": 1.05
+    },
+    "roles": [
+      "player",
+      "enemy"
+    ],
+    "skills": [
+      {
+        "id": "tsuru_normal",
+        "name": {
+          "ja": "白箭[はくせん]",
+          "vi": "Bạch Tiễn",
+          "en": "White Arrow"
+        },
+        "element": "beam",
+        "effect": "lightning_bolt",
+        "damageMultiplier": 1,
+        "trigger": "normal"
+      },
+      {
+        "id": "tsuru_critical",
+        "name": {
+          "ja": "羽雨[はねあめ]",
+          "vi": "Mưa Lông Vũ",
+          "en": "Rain of Feathers"
+        },
+        "element": "beam",
+        "effect": "star_burst",
+        "damageMultiplier": 1.15,
+        "trigger": "critical"
+      },
+      {
+        "id": "tsuru_ultimate",
+        "name": {
+          "ja": "天鶴[てんかく]",
+          "vi": "Thiên Hạc",
+          "en": "Heavenly Crane"
+        },
+        "element": "beam",
+        "effect": "star_burst",
+        "damageMultiplier": 1.4,
+        "trigger": "ultimate"
+      },
+      {
+        "id": "tsuru_finisher",
+        "name": {
+          "ja": "鶴鳴[かくめい]",
+          "vi": "Hạc Minh",
+          "en": "Cry of the Crane"
+        },
+        "element": "beam",
+        "effect": "star_burst",
+        "damageMultiplier": 1,
+        "trigger": "finisher"
+      }
+    ],
+    "visual": {
+      "type": "procedural",
+      "arena": "backgrounds/shrine.webp",
+      "arenaLayers": "backgrounds/shrine",
+      "rig": {
+        "key": "cutout",
+        "layers": "characters/tsuru/full.webp",
+        "relief": "characters/tsuru/relief.webp",
+        "cutout": {
+          "way": "shot",
+          "foot": 461,
+          "facing": "right",
+          "shape": "rain",
+          "bit": "feather",
+          "colours": [
+            "#2f74ff",
+            "#bfe4ff"
+          ]
+        }
+      },
+      "cutIns": {
+        "skill": "characters/tsuru/skill.webp",
+        "ultimate": "characters/tsuru/ultimate.webp",
+        "ultimateFocus": 34
+      },
+      "palette": {
+        "primary": "#2f74ff",
+        "secondary": "#102959",
+        "glow": "#bfe4ff",
+        "hair": "#e8ecf7",
+        "skin": "#ffe6d8"
+      },
+      "style": {
+        "hair": "long",
+        "weapon": "staff"
+      },
+      "portrait": "characters/tsuru/portrait.webp",
+      "fullBody": "characters/tsuru/full.webp"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "kagura",
+    "name": {
+      "vi": "Kagura",
+      "en": "Kagura",
+      "ja": "カグラ"
+    },
+    "title": {
+      "vi": "Quỷ nữ chùy gai",
+      "en": "Oni of the Spiked Club"
+    },
+    "level": "N5",
+    "group": {
+      "vi": "Vườn Anh Đào",
+      "en": "Cherry Garden"
+    },
+    "description": {
+      "vi": "Quỷ nữ tóc đỏ, sừng vàng, vác cây chùy gai to bằng người. Mỗi cú nện làm đất bật lửa.",
+      "en": "A red-haired oni with golden horns and a spiked club as tall as she is. Every blow makes the ground spit fire."
+    },
+    "questionSetIds": [
+      "pack_n5_starter"
+    ],
+    "stats": {
+      "hpMultiplier": 1.2,
+      "attackMultiplier": 1.1
+    },
+    "roles": [
+      "player",
+      "enemy",
+      "boss"
+    ],
+    "skills": [
+      {
+        "id": "kagura_normal",
+        "name": {
+          "ja": "破甲[はこう]",
+          "vi": "Phá Giáp",
+          "en": "Armour Breaker"
+        },
+        "element": "fire",
+        "effect": "fire_slash",
+        "damageMultiplier": 1,
+        "trigger": "normal"
+      },
+      {
+        "id": "kagura_critical",
+        "name": {
+          "ja": "鬼火[おにび]",
+          "vi": "Quỷ Hỏa",
+          "en": "Demon Fire"
+        },
+        "element": "fire",
+        "effect": "cross_slash",
+        "damageMultiplier": 1.15,
+        "trigger": "critical"
+      },
+      {
+        "id": "kagura_ultimate",
+        "name": {
+          "ja": "鬼門[きもん]",
+          "vi": "Quỷ Môn",
+          "en": "Demon Gate"
+        },
+        "element": "fire",
+        "effect": "cross_slash",
+        "damageMultiplier": 1.4,
+        "trigger": "ultimate"
+      },
+      {
+        "id": "kagura_finisher",
+        "name": {
+          "ja": "鬼哭[きこく]",
+          "vi": "Quỷ Khốc",
+          "en": "Wail of the Oni"
+        },
+        "element": "fire",
+        "effect": "cross_slash",
+        "damageMultiplier": 1,
+        "trigger": "finisher"
+      }
+    ],
+    "visual": {
+      "type": "procedural",
+      "arena": "backgrounds/shrine.webp",
+      "arenaLayers": "backgrounds/shrine",
+      "rig": {
+        "key": "cutout",
+        "layers": "characters/kagura/full.webp",
+        "relief": "characters/kagura/relief.webp",
+        "cutout": {
+          "way": "slash",
+          "foot": 257,
+          "facing": "left",
+          "shape": "rise",
+          "bit": "ember",
+          "colours": [
+            "#e0142c",
+            "#ffa066"
+          ]
+        }
+      },
+      "cutIns": {
+        "skill": "characters/kagura/skill.webp",
+        "ultimate": "characters/kagura/ultimate.webp",
+        "ultimateFocus": 54
+      },
+      "palette": {
+        "primary": "#e0142c",
+        "secondary": "#4e070f",
+        "glow": "#ffa066",
+        "hair": "#c8102e",
+        "skin": "#ffd9c7"
+      },
+      "style": {
+        "hair": "long",
+        "weapon": "katana"
+      },
+      "portrait": "characters/kagura/portrait.webp",
+      "fullBody": "characters/kagura/full.webp"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "nami",
+    "name": {
+      "vi": "Nami",
+      "en": "Nami",
+      "ja": "ナミ"
+    },
+    "title": {
+      "vi": "Ngư nữ đinh ba",
+      "en": "Fisher Girl of the Trident"
+    },
+    "level": "N5",
+    "group": {
+      "vi": "Bến Trăng",
+      "en": "Moon Harbour"
+    },
+    "description": {
+      "vi": "Cô gái làng chài tóc xanh ngọc, tay đinh ba, tay lưới. Đâm tới cùng một con sóng.",
+      "en": "A teal-haired girl from the fishing village with a trident and a net. She thrusts in on the crest of a wave."
+    },
+    "questionSetIds": [
+      "pack_n5_starter"
+    ],
+    "stats": {
+      "hpMultiplier": 1,
+      "attackMultiplier": 1
+    },
+    "roles": [
+      "player",
+      "enemy"
+    ],
+    "skills": [
+      {
+        "id": "nami_normal",
+        "name": {
+          "ja": "水撃[すいげき]",
+          "vi": "Thủy Kích",
+          "en": "Water Strike"
+        },
+        "element": "ice",
+        "effect": "fire_slash",
+        "damageMultiplier": 1,
+        "trigger": "normal"
+      },
+      {
+        "id": "nami_critical",
+        "name": {
+          "ja": "渦潮[うずしお]",
+          "vi": "Xoáy Triều",
+          "en": "Whirling Tide"
+        },
+        "element": "ice",
+        "effect": "cross_slash",
+        "damageMultiplier": 1.15,
+        "trigger": "critical"
+      },
+      {
+        "id": "nami_ultimate",
+        "name": {
+          "ja": "満潮[まんちょう]",
+          "vi": "Sóng Trào",
+          "en": "High Tide"
+        },
+        "element": "ice",
+        "effect": "cross_slash",
+        "damageMultiplier": 1.4,
+        "trigger": "ultimate"
+      },
+      {
+        "id": "nami_finisher",
+        "name": {
+          "ja": "海割[うみわり]",
+          "vi": "Rẽ Biển",
+          "en": "Parting the Sea"
+        },
+        "element": "ice",
+        "effect": "cross_slash",
+        "damageMultiplier": 1,
+        "trigger": "finisher"
+      }
+    ],
+    "visual": {
+      "type": "procedural",
+      "arena": "backgrounds/shrine.webp",
+      "arenaLayers": "backgrounds/shrine",
+      "rig": {
+        "key": "cutout",
+        "layers": "characters/nami/full.webp",
+        "relief": "characters/nami/relief.webp",
+        "cutout": {
+          "way": "slash",
+          "foot": 323,
+          "facing": "right",
+          "shape": "cyclone",
+          "bit": "drop",
+          "colours": [
+            "#0a93a8",
+            "#8df5ee"
+          ]
+        }
+      },
+      "cutIns": {
+        "skill": "characters/nami/skill.webp",
+        "ultimate": "characters/nami/ultimate.webp",
+        "ultimateFocus": 44
+      },
+      "palette": {
+        "primary": "#0a93a8",
+        "secondary": "#04333b",
+        "glow": "#8df5ee",
+        "hair": "#1aa7a4",
+        "skin": "#ffe0cf"
+      },
+      "style": {
+        "hair": "long",
+        "weapon": "katana"
+      },
+      "portrait": "characters/nami/portrait.webp",
+      "fullBody": "characters/nami/full.webp"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "kai",
+    "name": {
+      "vi": "Kai",
+      "en": "Kai",
+      "ja": "カイ"
+    },
+    "title": {
+      "vi": "Thủy thủ mỏ neo",
+      "en": "Sailor of the Anchor"
+    },
+    "level": "N5",
+    "group": {
+      "vi": "Bến Trăng",
+      "en": "Moon Harbour"
+    },
+    "description": {
+      "vi": "Thủy thủ tóc bím, áo khoác hở ngực, kéo theo mỏ neo sắt. Quăng xích, giật neo, cuốn đối thủ vào xoáy nước.",
+      "en": "A sailor with a long braid and an open coat, dragging an iron anchor. He throws the chain, pulls the anchor and drags his opponent into a whirlpool."
+    },
+    "questionSetIds": [
+      "pack_n5_starter"
+    ],
+    "stats": {
+      "hpMultiplier": 1,
+      "attackMultiplier": 1
+    },
+    "roles": [
+      "player",
+      "enemy"
+    ],
+    "skills": [
+      {
+        "id": "kai_normal",
+        "name": {
+          "ja": "錨鉤[びょうこう]",
+          "vi": "Móc Neo",
+          "en": "Anchor Hook"
+        },
+        "element": "ice",
+        "effect": "fire_slash",
+        "damageMultiplier": 1,
+        "trigger": "normal"
+      },
+      {
+        "id": "kai_critical",
+        "name": {
+          "ja": "鎖陣[さじん]",
+          "vi": "Xích Trận",
+          "en": "Ring of Chains"
+        },
+        "element": "ice",
+        "effect": "cross_slash",
+        "damageMultiplier": 1.15,
+        "trigger": "critical"
+      },
+      {
+        "id": "kai_ultimate",
+        "name": {
+          "ja": "深渦[しんか]",
+          "vi": "Xoáy Sâu",
+          "en": "Deep Whirlpool"
+        },
+        "element": "ice",
+        "effect": "cross_slash",
+        "damageMultiplier": 1.4,
+        "trigger": "ultimate"
+      },
+      {
+        "id": "kai_finisher",
+        "name": {
+          "ja": "沈錨[ちんびょう]",
+          "vi": "Trầm Neo",
+          "en": "Sunken Anchor"
+        },
+        "element": "ice",
+        "effect": "cross_slash",
+        "damageMultiplier": 1,
+        "trigger": "finisher"
+      }
+    ],
+    "visual": {
+      "type": "procedural",
+      "arena": "backgrounds/shrine.webp",
+      "arenaLayers": "backgrounds/shrine",
+      "rig": {
+        "key": "cutout",
+        "layers": "characters/kai/full.webp",
+        "relief": "characters/kai/relief.webp",
+        "cutout": {
+          "way": "slash",
+          "foot": 305,
+          "facing": "left",
+          "shape": "rings",
+          "bit": "drop",
+          "colours": [
+            "#1f55c8",
+            "#9ccbff"
+          ]
+        }
+      },
+      "cutIns": {
+        "skill": "characters/kai/skill.webp",
+        "ultimate": "characters/kai/ultimate.webp",
+        "ultimateFocus": 0
+      },
+      "palette": {
+        "primary": "#1f55c8",
+        "secondary": "#0b1e46",
+        "glow": "#9ccbff",
+        "hair": "#1c2a5e",
+        "skin": "#e9b890"
+      },
+      "style": {
+        "hair": "long",
+        "weapon": "katana"
+      },
+      "portrait": "characters/kai/portrait.webp",
+      "fullBody": "characters/kai/full.webp"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "shizuku",
+    "name": {
+      "vi": "Shizuku",
+      "en": "Shizuku",
+      "ja": "シズク"
+    },
+    "title": {
+      "vi": "Băng nữ ô pha lê",
+      "en": "Ice Maiden of the Crystal Parasol"
+    },
+    "level": "N5",
+    "group": {
+      "vi": "Bến Trăng",
+      "en": "Moon Harbour"
+    },
+    "description": {
+      "vi": "Thiếu nữ tóc xanh nhạt dưới chiếc ô pha lê. Xoay ô là mưa kim băng, giậm chân là sen băng nở.",
+      "en": "A pale blue-haired maiden under a crystal parasol. A turn of the parasol rains needles of ice; a step makes a lotus of ice bloom."
+    },
+    "questionSetIds": [
+      "pack_n5_starter"
+    ],
+    "stats": {
+      "hpMultiplier": 1.1,
+      "attackMultiplier": 1.05
+    },
+    "roles": [
+      "player",
+      "enemy"
+    ],
+    "skills": [
+      {
+        "id": "shizuku_normal",
+        "name": {
+          "ja": "針雨[はりさめ]",
+          "vi": "Mưa Kim",
+          "en": "Rain of Needles"
+        },
+        "element": "ice",
+        "effect": "lightning_bolt",
+        "damageMultiplier": 1,
+        "trigger": "normal"
+      },
+      {
+        "id": "shizuku_critical",
+        "name": {
+          "ja": "氷傘[ひょうさん]",
+          "vi": "Băng Tán",
+          "en": "Ice Parasol"
+        },
+        "element": "ice",
+        "effect": "star_burst",
+        "damageMultiplier": 1.15,
+        "trigger": "critical"
+      },
+      {
+        "id": "shizuku_ultimate",
+        "name": {
+          "ja": "氷蓮[ひょうれん]",
+          "vi": "Băng Liên",
+          "en": "Ice Lotus"
+        },
+        "element": "ice",
+        "effect": "star_burst",
+        "damageMultiplier": 1.4,
+        "trigger": "ultimate"
+      },
+      {
+        "id": "shizuku_finisher",
+        "name": {
+          "ja": "零度[れいど]",
+          "vi": "Linh Độ",
+          "en": "Zero Degrees"
+        },
+        "element": "ice",
+        "effect": "star_burst",
+        "damageMultiplier": 1,
+        "trigger": "finisher"
+      }
+    ],
+    "visual": {
+      "type": "procedural",
+      "arena": "backgrounds/shrine.webp",
+      "arenaLayers": "backgrounds/shrine",
+      "rig": {
+        "key": "cutout",
+        "layers": "characters/shizuku/full.webp",
+        "relief": "characters/shizuku/relief.webp",
+        "cutout": {
+          "way": "shot",
+          "foot": 366,
+          "facing": "right",
+          "shape": "rise",
+          "bit": "shard",
+          "colours": [
+            "#5a6cf0",
+            "#d5e2ff"
+          ]
+        }
+      },
+      "cutIns": {
+        "skill": "characters/shizuku/skill.webp",
+        "ultimate": "characters/shizuku/ultimate.webp",
+        "ultimateFocus": 50
+      },
+      "palette": {
+        "primary": "#5a6cf0",
+        "secondary": "#1f2654",
+        "glow": "#d5e2ff",
+        "hair": "#a9c4f5",
+        "skin": "#fde9e0"
+      },
+      "style": {
+        "hair": "long",
+        "weapon": "staff"
+      },
+      "portrait": "characters/shizuku/portrait.webp",
+      "fullBody": "characters/shizuku/full.webp"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "ryujin",
+    "name": {
+      "vi": "Ryujin",
+      "en": "Ryujin",
+      "ja": "リュウジン"
+    },
+    "title": {
+      "vi": "Long thần biển sâu",
+      "en": "Dragon God of the Deep"
+    },
+    "level": "N5",
+    "group": {
+      "vi": "Bến Trăng",
+      "en": "Moon Harbour"
+    },
+    "description": {
+      "vi": "Long thần tóc trắng, sừng san hô, áo bào xanh biển. Vung tay là vuốt rồng, gọi tên là hải long trồi lên.",
+      "en": "The white-haired dragon god with coral horns and sea-green robes. A sweep of his hand is a dragon's claw; at his call the sea dragon rises."
+    },
+    "questionSetIds": [
+      "pack_n5_starter"
+    ],
+    "stats": {
+      "hpMultiplier": 1.2,
+      "attackMultiplier": 1.1
+    },
+    "roles": [
+      "player",
+      "enemy",
+      "boss"
+    ],
+    "skills": [
+      {
+        "id": "ryujin_normal",
+        "name": {
+          "ja": "龍爪[りゅうそう]",
+          "vi": "Long Trảo",
+          "en": "Dragon Claw"
+        },
+        "element": "ice",
+        "effect": "lightning_bolt",
+        "damageMultiplier": 1,
+        "trigger": "normal"
+      },
+      {
+        "id": "ryujin_critical",
+        "name": {
+          "ja": "龍鱗[りゅうりん]",
+          "vi": "Long Lân",
+          "en": "Dragon Scales"
+        },
+        "element": "ice",
+        "effect": "star_burst",
+        "damageMultiplier": 1.15,
+        "trigger": "critical"
+      },
+      {
+        "id": "ryujin_ultimate",
+        "name": {
+          "ja": "海龍[かいりゅう]",
+          "vi": "Hải Long",
+          "en": "Sea Dragon"
+        },
+        "element": "ice",
+        "effect": "star_burst",
+        "damageMultiplier": 1.4,
+        "trigger": "ultimate"
+      },
+      {
+        "id": "ryujin_finisher",
+        "name": {
+          "ja": "龍怒[りゅうど]",
+          "vi": "Long Nộ",
+          "en": "Wrath of the Dragon"
+        },
+        "element": "ice",
+        "effect": "star_burst",
+        "damageMultiplier": 1,
+        "trigger": "finisher"
+      }
+    ],
+    "visual": {
+      "type": "procedural",
+      "arena": "backgrounds/shrine.webp",
+      "arenaLayers": "backgrounds/shrine",
+      "rig": {
+        "key": "cutout",
+        "layers": "characters/ryujin/full.webp",
+        "relief": "characters/ryujin/relief.webp",
+        "cutout": {
+          "way": "shot",
+          "foot": 358,
+          "facing": "right",
+          "shape": "cyclone",
+          "bit": "drop",
+          "colours": [
+            "#0c8f8c",
+            "#9ffff0"
+          ]
+        }
+      },
+      "cutIns": {
+        "skill": "characters/ryujin/skill.webp",
+        "ultimate": "characters/ryujin/ultimate.webp",
+        "ultimateFocus": 40
+      },
+      "palette": {
+        "primary": "#0c8f8c",
+        "secondary": "#043231",
+        "glow": "#9ffff0",
+        "hair": "#eef4f4",
+        "skin": "#f6dccb"
+      },
+      "style": {
+        "hair": "long",
+        "weapon": "staff"
+      },
+      "portrait": "characters/ryujin/portrait.webp",
+      "fullBody": "characters/ryujin/full.webp"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "kuri",
+    "name": {
+      "vi": "Kuri",
+      "en": "Kuri",
+      "ja": "クリ"
+    },
+    "title": {
+      "vi": "Sóc nâu bắn ná",
+      "en": "Squirrel with the Slingshot"
+    },
+    "level": "N5",
+    "group": {
+      "vi": "Rừng Linh Thú",
+      "en": "Spirit Beast Forest"
+    },
+    "description": {
+      "vi": "Cô bé tai sóc, đuôi xù, áo choàng cam. Bắn ná bằng hạt dẻ nổ, hạt nào trúng là nổ hạt đó.",
+      "en": "A girl with squirrel ears, a bushy tail and an orange cloak. Her slingshot fires acorns that burst where they land."
+    },
+    "questionSetIds": [
+      "pack_n5_starter"
+    ],
+    "stats": {
+      "hpMultiplier": 1,
+      "attackMultiplier": 1
+    },
+    "roles": [
+      "player",
+      "enemy"
+    ],
+    "skills": [
+      {
+        "id": "kuri_normal",
+        "name": {
+          "ja": "爆実[ばくじつ]",
+          "vi": "Hạt Nổ",
+          "en": "Bursting Acorn"
+        },
+        "element": "fire",
+        "effect": "lightning_bolt",
+        "damageMultiplier": 1,
+        "trigger": "normal"
+      },
+      {
+        "id": "kuri_critical",
+        "name": {
+          "ja": "跳弾[ちょうだん]",
+          "vi": "Đạn Nảy",
+          "en": "Ricochet"
+        },
+        "element": "fire",
+        "effect": "star_burst",
+        "damageMultiplier": 1.15,
+        "trigger": "critical"
+      },
+      {
+        "id": "kuri_ultimate",
+        "name": {
+          "ja": "実雨[みさめ]",
+          "vi": "Mưa Hạt",
+          "en": "Rain of Acorns"
+        },
+        "element": "fire",
+        "effect": "star_burst",
+        "damageMultiplier": 1.4,
+        "trigger": "ultimate"
+      },
+      {
+        "id": "kuri_finisher",
+        "name": {
+          "ja": "大樫[おおがし]",
+          "vi": "Sồi Khổng Lồ",
+          "en": "The Great Oak"
+        },
+        "element": "fire",
+        "effect": "star_burst",
+        "damageMultiplier": 1,
+        "trigger": "finisher"
+      }
+    ],
+    "visual": {
+      "type": "procedural",
+      "arena": "backgrounds/shrine.webp",
+      "arenaLayers": "backgrounds/shrine",
+      "rig": {
+        "key": "cutout",
+        "layers": "characters/kuri/full.webp",
+        "relief": "characters/kuri/relief.webp",
+        "cutout": {
+          "way": "shot",
+          "foot": 506,
+          "facing": "right",
+          "shape": "fan",
+          "bit": "spark",
+          "colours": [
+            "#d9640f",
+            "#ffdf8a"
+          ]
+        }
+      },
+      "cutIns": {
+        "skill": "characters/kuri/skill.webp",
+        "ultimate": "characters/kuri/ultimate.webp",
+        "ultimateFocus": 14
+      },
+      "palette": {
+        "primary": "#d9640f",
+        "secondary": "#4c2305",
+        "glow": "#ffdf8a",
+        "hair": "#7a4a2a",
+        "skin": "#ffdcc4"
+      },
+      "style": {
+        "hair": "long",
+        "weapon": "staff"
+      },
+      "portrait": "characters/kuri/portrait.webp",
+      "fullBody": "characters/kuri/full.webp"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "take",
+    "name": {
+      "vi": "Take",
+      "en": "Take",
+      "ja": "タケ"
+    },
+    "title": {
+      "vi": "Võ tăng gậy trúc",
+      "en": "Monk of the Bamboo Staff"
+    },
+    "level": "N5",
+    "group": {
+      "vi": "Rừng Linh Thú",
+      "en": "Spirit Beast Forest"
+    },
+    "description": {
+      "vi": "Võ tăng đầu trọc, áo xanh lá, chuỗi hạt quanh cổ. Một gậy quét ngang, trúc mọc thành rừng dưới chân đối thủ.",
+      "en": "A shaven-headed monk in green with prayer beads. One sweep of his staff and bamboo shoots up under his opponent's feet."
+    },
+    "questionSetIds": [
+      "pack_n5_starter"
+    ],
+    "stats": {
+      "hpMultiplier": 1,
+      "attackMultiplier": 1
+    },
+    "roles": [
+      "player",
+      "enemy"
+    ],
+    "skills": [
+      {
+        "id": "take_normal",
+        "name": {
+          "ja": "竹撃[ちくげき]",
+          "vi": "Trúc Kích",
+          "en": "Bamboo Strike"
+        },
+        "element": "slash",
+        "effect": "fire_slash",
+        "damageMultiplier": 1,
+        "trigger": "normal"
+      },
+      {
+        "id": "take_critical",
+        "name": {
+          "ja": "竹林[ちくりん]",
+          "vi": "Rừng Trúc",
+          "en": "Bamboo Grove"
+        },
+        "element": "slash",
+        "effect": "cross_slash",
+        "damageMultiplier": 1.15,
+        "trigger": "critical"
+      },
+      {
+        "id": "take_ultimate",
+        "name": {
+          "ja": "竹陣[ちくじん]",
+          "vi": "Trúc Trận",
+          "en": "Bamboo Formation"
+        },
+        "element": "slash",
+        "effect": "cross_slash",
+        "damageMultiplier": 1.4,
+        "trigger": "ultimate"
+      },
+      {
+        "id": "take_finisher",
+        "name": {
+          "ja": "一竹[いっちく]",
+          "vi": "Nhất Trúc",
+          "en": "One Bamboo"
+        },
+        "element": "slash",
+        "effect": "cross_slash",
+        "damageMultiplier": 1,
+        "trigger": "finisher"
+      }
+    ],
+    "visual": {
+      "type": "procedural",
+      "arena": "backgrounds/shrine.webp",
+      "arenaLayers": "backgrounds/shrine",
+      "rig": {
+        "key": "cutout",
+        "layers": "characters/take/full.webp",
+        "relief": "characters/take/relief.webp",
+        "cutout": {
+          "way": "slash",
+          "foot": 390,
+          "facing": "right",
+          "shape": "rise",
+          "bit": "leaf",
+          "colours": [
+            "#3f9a2a",
+            "#dcff8c"
+          ]
+        }
+      },
+      "cutIns": {
+        "skill": "characters/take/skill.webp",
+        "ultimate": "characters/take/ultimate.webp",
+        "ultimateFocus": 50
+      },
+      "palette": {
+        "primary": "#3f9a2a",
+        "secondary": "#16360f",
+        "glow": "#dcff8c",
+        "hair": "#c9b89a",
+        "skin": "#eccaa6"
+      },
+      "style": {
+        "hair": "long",
+        "weapon": "katana"
+      },
+      "portrait": "characters/take/portrait.webp",
+      "fullBody": "characters/take/full.webp"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "hotaru",
+    "name": {
+      "vi": "Hotaru",
+      "en": "Hotaru",
+      "ja": "ホタル"
+    },
+    "title": {
+      "vi": "Tiên bướm đèn lồng",
+      "en": "Butterfly Fairy of the Lantern"
+    },
+    "level": "N5",
+    "group": {
+      "vi": "Rừng Linh Thú",
+      "en": "Spirit Beast Forest"
+    },
+    "description": {
+      "vi": "Tiên nữ cánh bướm xanh, tóc tết, xách đèn lồng. Đốm sáng từ đèn bay ra thành cả một đàn đom đóm.",
+      "en": "A fairy with green butterfly wings and braided hair, carrying a lantern. The sparks from it become a swarm of fireflies."
+    },
+    "questionSetIds": [
+      "pack_n5_starter"
+    ],
+    "stats": {
+      "hpMultiplier": 1.1,
+      "attackMultiplier": 1.05
+    },
+    "roles": [
+      "player",
+      "enemy"
+    ],
+    "skills": [
+      {
+        "id": "hotaru_normal",
+        "name": {
+          "ja": "光点[こうてん]",
+          "vi": "Đốm Sáng",
+          "en": "Point of Light"
+        },
+        "element": "beam",
+        "effect": "lightning_bolt",
+        "damageMultiplier": 1,
+        "trigger": "normal"
+      },
+      {
+        "id": "hotaru_critical",
+        "name": {
+          "ja": "蝶舞[ちょうぶ]",
+          "vi": "Điệp Vũ",
+          "en": "Butterfly Dance"
+        },
+        "element": "beam",
+        "effect": "star_burst",
+        "damageMultiplier": 1.15,
+        "trigger": "critical"
+      },
+      {
+        "id": "hotaru_ultimate",
+        "name": {
+          "ja": "万蛍[まんけい]",
+          "vi": "Vạn Đom Đóm",
+          "en": "Ten Thousand Fireflies"
+        },
+        "element": "beam",
+        "effect": "star_burst",
+        "damageMultiplier": 1.4,
+        "trigger": "ultimate"
+      },
+      {
+        "id": "hotaru_finisher",
+        "name": {
+          "ja": "蛍火[ほたるび]",
+          "vi": "Huỳnh Hỏa",
+          "en": "Firefly Glow"
+        },
+        "element": "beam",
+        "effect": "star_burst",
+        "damageMultiplier": 1,
+        "trigger": "finisher"
+      }
+    ],
+    "visual": {
+      "type": "procedural",
+      "arena": "backgrounds/shrine.webp",
+      "arenaLayers": "backgrounds/shrine",
+      "rig": {
+        "key": "cutout",
+        "layers": "characters/hotaru/full.webp",
+        "relief": "characters/hotaru/relief.webp",
+        "cutout": {
+          "way": "shot",
+          "foot": 358,
+          "facing": "left",
+          "shape": "cyclone",
+          "bit": "glow",
+          "colours": [
+            "#2f9e4a",
+            "#e4ff86"
+          ]
+        }
+      },
+      "cutIns": {
+        "skill": "characters/hotaru/skill.webp",
+        "ultimate": "characters/hotaru/ultimate.webp",
+        "ultimateFocus": 30
+      },
+      "palette": {
+        "primary": "#2f9e4a",
+        "secondary": "#10371a",
+        "glow": "#e4ff86",
+        "hair": "#2f7d4f",
+        "skin": "#b9794f"
+      },
+      "style": {
+        "hair": "long",
+        "weapon": "staff"
+      },
+      "portrait": "characters/hotaru/portrait.webp",
+      "fullBody": "characters/hotaru/full.webp"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "kodama",
+    "name": {
+      "vi": "Kodama",
+      "en": "Kodama",
+      "ja": "コダマ"
+    },
+    "title": {
+      "vi": "Hộ vệ thần lâm",
+      "en": "Guardian of the Sacred Wood"
+    },
+    "level": "N5",
+    "group": {
+      "vi": "Rừng Linh Thú",
+      "en": "Spirit Beast Forest"
+    },
+    "description": {
+      "vi": "Hộ vệ đội sọ hươu, khoác áo lá, cầm thanh đại kiếm gỗ. Chém một nhát, rễ cây trồi lên trói chặt.",
+      "en": "A guardian in a stag's skull and a cloak of leaves, with a great wooden sword. Where it cuts, roots rise and bind."
+    },
+    "questionSetIds": [
+      "pack_n5_starter"
+    ],
+    "stats": {
+      "hpMultiplier": 1.2,
+      "attackMultiplier": 1.1
+    },
+    "roles": [
+      "player",
+      "enemy",
+      "boss"
+    ],
+    "skills": [
+      {
+        "id": "kodama_normal",
+        "name": {
+          "ja": "木斬[もくざん]",
+          "vi": "Mộc Trảm",
+          "en": "Wood Cut"
+        },
+        "element": "slash",
+        "effect": "fire_slash",
+        "damageMultiplier": 1,
+        "trigger": "normal"
+      },
+      {
+        "id": "kodama_critical",
+        "name": {
+          "ja": "根縛[こんばく]",
+          "vi": "Rễ Trói",
+          "en": "Binding Roots"
+        },
+        "element": "slash",
+        "effect": "cross_slash",
+        "damageMultiplier": 1.15,
+        "trigger": "critical"
+      },
+      {
+        "id": "kodama_ultimate",
+        "name": {
+          "ja": "神林[しんりん]",
+          "vi": "Thần Lâm",
+          "en": "Sacred Wood"
+        },
+        "element": "slash",
+        "effect": "cross_slash",
+        "damageMultiplier": 1.4,
+        "trigger": "ultimate"
+      },
+      {
+        "id": "kodama_finisher",
+        "name": {
+          "ja": "森裁[しんさい]",
+          "vi": "Lâm Phán",
+          "en": "Judgement of the Forest"
+        },
+        "element": "slash",
+        "effect": "cross_slash",
+        "damageMultiplier": 1,
+        "trigger": "finisher"
+      }
+    ],
+    "visual": {
+      "type": "procedural",
+      "arena": "backgrounds/shrine.webp",
+      "arenaLayers": "backgrounds/shrine",
+      "rig": {
+        "key": "cutout",
+        "layers": "characters/kodama/full.webp",
+        "relief": "characters/kodama/relief.webp",
+        "cutout": {
+          "way": "slash",
+          "foot": 353,
+          "facing": "left",
+          "shape": "rise",
+          "bit": "leaf",
+          "colours": [
+            "#5c8a1c",
+            "#fff0a0"
+          ]
+        }
+      },
+      "cutIns": {
+        "skill": "characters/kodama/skill.webp",
+        "ultimate": "characters/kodama/ultimate.webp",
+        "ultimateFocus": 30
+      },
+      "palette": {
+        "primary": "#5c8a1c",
+        "secondary": "#20300a",
+        "glow": "#fff0a0",
+        "hair": "#6f8f2f",
+        "skin": "#d8c9a0"
+      },
+      "style": {
+        "hair": "long",
+        "weapon": "katana"
+      },
+      "portrait": "characters/kodama/portrait.webp",
+      "fullBody": "characters/kodama/full.webp"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "akane",
+    "name": {
+      "vi": "Akane",
+      "en": "Akane",
+      "ja": "アカネ"
+    },
+    "title": {
+      "vi": "Thợ rèn búa lửa",
+      "en": "Smith of the Fire Hammer"
+    },
+    "level": "N5",
+    "group": {
+      "vi": "Thành Lôi Hỏa",
+      "en": "Thunderfire Citadel"
+    },
+    "description": {
+      "vi": "Thợ rèn tóc đỏ, kính đẩy lên trán, cây búa tạ nung đỏ. Nện xuống là dung nham trào lên.",
+      "en": "A red-haired smith with goggles pushed up and a hammer still glowing from the forge. Where it lands, lava wells up."
+    },
+    "questionSetIds": [
+      "pack_n5_starter"
+    ],
+    "stats": {
+      "hpMultiplier": 1,
+      "attackMultiplier": 1
+    },
+    "roles": [
+      "player",
+      "enemy"
+    ],
+    "skills": [
+      {
+        "id": "akane_normal",
+        "name": {
+          "ja": "鉄槌[てっつい]",
+          "vi": "Thiết Chùy",
+          "en": "Iron Hammer"
+        },
+        "element": "fire",
+        "effect": "fire_slash",
+        "damageMultiplier": 1,
+        "trigger": "normal"
+      },
+      {
+        "id": "akane_critical",
+        "name": {
+          "ja": "火花[ひばな]",
+          "vi": "Hỏa Hoa",
+          "en": "Sparks"
+        },
+        "element": "fire",
+        "effect": "cross_slash",
+        "damageMultiplier": 1.15,
+        "trigger": "critical"
+      },
+      {
+        "id": "akane_ultimate",
+        "name": {
+          "ja": "溶岩[ようがん]",
+          "vi": "Dung Nham",
+          "en": "Lava"
+        },
+        "element": "fire",
+        "effect": "cross_slash",
+        "damageMultiplier": 1.4,
+        "trigger": "ultimate"
+      },
+      {
+        "id": "akane_finisher",
+        "name": {
+          "ja": "噴火[ふんか]",
+          "vi": "Phún Hỏa",
+          "en": "Eruption"
+        },
+        "element": "fire",
+        "effect": "cross_slash",
+        "damageMultiplier": 1,
+        "trigger": "finisher"
+      }
+    ],
+    "visual": {
+      "type": "procedural",
+      "arena": "backgrounds/shrine.webp",
+      "arenaLayers": "backgrounds/shrine",
+      "rig": {
+        "key": "cutout",
+        "layers": "characters/akane/full.webp",
+        "relief": "characters/akane/relief.webp",
+        "cutout": {
+          "way": "slash",
+          "foot": 354,
+          "facing": "left",
+          "shape": "rise",
+          "bit": "ember",
+          "colours": [
+            "#e2470d",
+            "#ffcf6b"
+          ]
+        }
+      },
+      "cutIns": {
+        "skill": "characters/akane/skill.webp",
+        "ultimate": "characters/akane/ultimate.webp",
+        "ultimateFocus": 44
+      },
+      "palette": {
+        "primary": "#e2470d",
+        "secondary": "#4f1905",
+        "glow": "#ffcf6b",
+        "hair": "#d3202a",
+        "skin": "#f5c9a6"
+      },
+      "style": {
+        "hair": "long",
+        "weapon": "katana"
+      },
+      "portrait": "characters/akane/portrait.webp",
+      "fullBody": "characters/akane/full.webp"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "hibiki",
+    "name": {
+      "vi": "Hibiki",
+      "en": "Hibiki",
+      "ja": "ヒビキ"
+    },
+    "title": {
+      "vi": "Tay trống sấm",
+      "en": "Thunder Drummer"
+    },
+    "level": "N5",
+    "group": {
+      "vi": "Thành Lôi Hỏa",
+      "en": "Thunderfire Citadel"
+    },
+    "description": {
+      "vi": "Tay trống tóc cam, khăn quấn đầu, đeo trống taiko sau lưng. Mỗi nhịp dùi là một vòng sấm lan ra.",
+      "en": "An orange-haired drummer in a headband with a taiko drum on his back. Each beat sends out a ring of thunder."
+    },
+    "questionSetIds": [
+      "pack_n5_starter"
+    ],
+    "stats": {
+      "hpMultiplier": 1,
+      "attackMultiplier": 1
+    },
+    "roles": [
+      "player",
+      "enemy"
+    ],
+    "skills": [
+      {
+        "id": "hibiki_normal",
+        "name": {
+          "ja": "震音[しんおん]",
+          "vi": "Chấn Âm",
+          "en": "Shaking Sound"
+        },
+        "element": "lightning",
+        "effect": "lightning_bolt",
+        "damageMultiplier": 1,
+        "trigger": "normal"
+      },
+      {
+        "id": "hibiki_critical",
+        "name": {
+          "ja": "連打[れんだ]",
+          "vi": "Liên Đả",
+          "en": "Drum Roll"
+        },
+        "element": "lightning",
+        "effect": "star_burst",
+        "damageMultiplier": 1.15,
+        "trigger": "critical"
+      },
+      {
+        "id": "hibiki_ultimate",
+        "name": {
+          "ja": "雷鼓[らいこ]",
+          "vi": "Lôi Cổ",
+          "en": "Thunder Drums"
+        },
+        "element": "lightning",
+        "effect": "star_burst",
+        "damageMultiplier": 1.4,
+        "trigger": "ultimate"
+      },
+      {
+        "id": "hibiki_finisher",
+        "name": {
+          "ja": "雷鳴[らいめい]",
+          "vi": "Lôi Minh",
+          "en": "Thunderclap"
+        },
+        "element": "lightning",
+        "effect": "star_burst",
+        "damageMultiplier": 1,
+        "trigger": "finisher"
+      }
+    ],
+    "visual": {
+      "type": "procedural",
+      "arena": "backgrounds/shrine.webp",
+      "arenaLayers": "backgrounds/shrine",
+      "rig": {
+        "key": "cutout",
+        "layers": "characters/hibiki/full.webp",
+        "relief": "characters/hibiki/relief.webp",
+        "cutout": {
+          "way": "shot",
+          "foot": 213,
+          "facing": "left",
+          "shape": "rings",
+          "bit": "bolt",
+          "colours": [
+            "#5a4be0",
+            "#ffe08a"
+          ]
+        }
+      },
+      "cutIns": {
+        "skill": "characters/hibiki/skill.webp",
+        "ultimate": "characters/hibiki/ultimate.webp",
+        "ultimateFocus": 50
+      },
+      "palette": {
+        "primary": "#5a4be0",
+        "secondary": "#1f1a4e",
+        "glow": "#ffe08a",
+        "hair": "#f2742b",
+        "skin": "#eab88e"
+      },
+      "style": {
+        "hair": "long",
+        "weapon": "staff"
+      },
+      "portrait": "characters/hibiki/portrait.webp",
+      "fullBody": "characters/hibiki/full.webp"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "raika",
+    "name": {
+      "vi": "Raika",
+      "en": "Raika",
+      "ja": "ライカ"
+    },
+    "title": {
+      "vi": "Song kiếm tia chớp",
+      "en": "Twin Blades of Lightning"
+    },
+    "level": "N5",
+    "group": {
+      "vi": "Thành Lôi Hỏa",
+      "en": "Thunderfire Citadel"
+    },
+    "description": {
+      "vi": "Nữ kiếm khách tóc vàng cắt ngắn, hai thanh kiếm tím. Lao qua như tia chớp, để lại hai đường chém chéo.",
+      "en": "A swordswoman with cropped blonde hair and two violet blades. She passes like lightning and leaves a cross of two cuts."
+    },
+    "questionSetIds": [
+      "pack_n5_starter"
+    ],
+    "stats": {
+      "hpMultiplier": 1.1,
+      "attackMultiplier": 1.05
+    },
+    "roles": [
+      "player",
+      "enemy"
+    ],
+    "skills": [
+      {
+        "id": "raika_normal",
+        "name": {
+          "ja": "双斬[そうざん]",
+          "vi": "Song Trảm",
+          "en": "Twin Slash"
+        },
+        "element": "lightning",
+        "effect": "fire_slash",
+        "damageMultiplier": 1,
+        "trigger": "normal"
+      },
+      {
+        "id": "raika_critical",
+        "name": {
+          "ja": "電光[でんこう]",
+          "vi": "Điện Quang",
+          "en": "Flash of Lightning"
+        },
+        "element": "lightning",
+        "effect": "cross_slash",
+        "damageMultiplier": 1.15,
+        "trigger": "critical"
+      },
+      {
+        "id": "raika_ultimate",
+        "name": {
+          "ja": "紫雷[しらい]",
+          "vi": "Tử Lôi",
+          "en": "Violet Thunder"
+        },
+        "element": "lightning",
+        "effect": "cross_slash",
+        "damageMultiplier": 1.4,
+        "trigger": "ultimate"
+      },
+      {
+        "id": "raika_finisher",
+        "name": {
+          "ja": "雷切[らいきり]",
+          "vi": "Lôi Thiết",
+          "en": "Lightning Cutter"
+        },
+        "element": "lightning",
+        "effect": "cross_slash",
+        "damageMultiplier": 1,
+        "trigger": "finisher"
+      }
+    ],
+    "visual": {
+      "type": "procedural",
+      "arena": "backgrounds/shrine.webp",
+      "arenaLayers": "backgrounds/shrine",
+      "rig": {
+        "key": "cutout",
+        "layers": "characters/raika/full.webp",
+        "relief": "characters/raika/relief.webp",
+        "cutout": {
+          "way": "slash",
+          "foot": 375,
+          "facing": "right",
+          "shape": "fan",
+          "bit": "bolt",
+          "colours": [
+            "#8a2be2",
+            "#e9b8ff"
+          ]
+        }
+      },
+      "cutIns": {
+        "skill": "characters/raika/skill.webp",
+        "ultimate": "characters/raika/ultimate.webp",
+        "ultimateFocus": 46
+      },
+      "palette": {
+        "primary": "#8a2be2",
+        "secondary": "#300f4f",
+        "glow": "#e9b8ff",
+        "hair": "#f5cf2e",
+        "skin": "#f8d8c2"
+      },
+      "style": {
+        "hair": "long",
+        "weapon": "katana"
+      },
+      "portrait": "characters/raika/portrait.webp",
+      "fullBody": "characters/raika/full.webp"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "enma",
+    "name": {
+      "vi": "Enma",
+      "en": "Enma",
+      "ja": "エンマ"
+    },
+    "title": {
+      "vi": "Tướng quân địa ngục",
+      "en": "General of Hell"
+    },
+    "level": "N5",
+    "group": {
+      "vi": "Thành Lôi Hỏa",
+      "en": "Thunderfire Citadel"
+    },
+    "description": {
+      "vi": "Tướng quân giáp đen viền vàng, mũ sừng trăng khuyết, áo choàng đỏ, thanh đại đao rực lửa. Chém một đường, phượng hoàng lửa bay lên.",
+      "en": "A general in black and gold armour with a crescent-horned helmet, a red cloak and a blazing glaive. One cut, and a phoenix of fire takes wing."
+    },
+    "questionSetIds": [
+      "pack_n5_starter"
+    ],
+    "stats": {
+      "hpMultiplier": 1.2,
+      "attackMultiplier": 1.1
+    },
+    "roles": [
+      "player",
+      "enemy",
+      "boss"
+    ],
+    "skills": [
+      {
+        "id": "enma_normal",
+        "name": {
+          "ja": "烈炎[れつえん]",
+          "vi": "Liệt Diệm",
+          "en": "Raging Flame"
+        },
+        "element": "fire",
+        "effect": "fire_slash",
+        "damageMultiplier": 1,
+        "trigger": "normal"
+      },
+      {
+        "id": "enma_critical",
+        "name": {
+          "ja": "炎陣[えんじん]",
+          "vi": "Viêm Trận",
+          "en": "Ring of Fire"
+        },
+        "element": "fire",
+        "effect": "cross_slash",
+        "damageMultiplier": 1.15,
+        "trigger": "critical"
+      },
+      {
+        "id": "enma_ultimate",
+        "name": {
+          "ja": "火鳳[かほう]",
+          "vi": "Hỏa Phượng",
+          "en": "Fire Phoenix"
+        },
+        "element": "fire",
+        "effect": "cross_slash",
+        "damageMultiplier": 1.4,
+        "trigger": "ultimate"
+      },
+      {
+        "id": "enma_finisher",
+        "name": {
+          "ja": "閻裁[えんさい]",
+          "vi": "Diêm Phán",
+          "en": "Judgement of Enma"
+        },
+        "element": "fire",
+        "effect": "cross_slash",
+        "damageMultiplier": 1,
+        "trigger": "finisher"
+      }
+    ],
+    "visual": {
+      "type": "procedural",
+      "arena": "backgrounds/shrine.webp",
+      "arenaLayers": "backgrounds/shrine",
+      "rig": {
+        "key": "cutout",
+        "layers": "characters/enma/full.webp",
+        "relief": "characters/enma/relief.webp",
+        "cutout": {
+          "way": "slash",
+          "foot": 309,
+          "facing": "left",
+          "shape": "cyclone",
+          "bit": "ember",
+          "colours": [
+            "#d8330a",
+            "#ffc35c"
+          ]
+        }
+      },
+      "cutIns": {
+        "skill": "characters/enma/skill.webp",
+        "ultimate": "characters/enma/ultimate.webp",
+        "ultimateFocus": 38
+      },
+      "palette": {
+        "primary": "#d8330a",
+        "secondary": "#4c1204",
+        "glow": "#ffc35c",
+        "hair": "#3a2420",
+        "skin": "#8a5a44"
+      },
+      "style": {
+        "hair": "long",
+        "weapon": "katana"
+      },
+      "portrait": "characters/enma/portrait.webp",
+      "fullBody": "characters/enma/full.webp"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "sora",
+    "name": {
+      "vi": "Sora",
+      "en": "Sora",
+      "ja": "ソラ"
+    },
+    "title": {
+      "vi": "Phong khách lưỡi liềm",
+      "en": "Wind Wanderer of the Sickle"
+    },
+    "level": "N5",
+    "group": {
+      "vi": "Điện Tinh Tú",
+      "en": "Hall of Stars"
+    },
+    "description": {
+      "vi": "Chàng trai tóc xanh nhạt, áo trắng viền xanh, cầm lưỡi liềm. Vung liềm là lưỡi gió bay đi.",
+      "en": "A young man with pale teal hair in white and blue, holding a sickle. Each swing sends a blade of wind."
+    },
+    "questionSetIds": [
+      "pack_n5_starter"
+    ],
+    "stats": {
+      "hpMultiplier": 1,
+      "attackMultiplier": 1
+    },
+    "roles": [
+      "player",
+      "enemy"
+    ],
+    "skills": [
+      {
+        "id": "sora_normal",
+        "name": {
+          "ja": "風刀[ふうとう]",
+          "vi": "Phong Đao",
+          "en": "Wind Blade"
+        },
+        "element": "slash",
+        "effect": "lightning_bolt",
+        "damageMultiplier": 1,
+        "trigger": "normal"
+      },
+      {
+        "id": "sora_critical",
+        "name": {
+          "ja": "旋風[せんぷう]",
+          "vi": "Toàn Phong",
+          "en": "Whirlwind"
+        },
+        "element": "slash",
+        "effect": "star_burst",
+        "damageMultiplier": 1.15,
+        "trigger": "critical"
+      },
+      {
+        "id": "sora_ultimate",
+        "name": {
+          "ja": "天風[てんぷう]",
+          "vi": "Thiên Phong",
+          "en": "Wind of Heaven"
+        },
+        "element": "slash",
+        "effect": "star_burst",
+        "damageMultiplier": 1.4,
+        "trigger": "ultimate"
+      },
+      {
+        "id": "sora_finisher",
+        "name": {
+          "ja": "空断[くうだん]",
+          "vi": "Không Đoạn",
+          "en": "Sky Cutter"
+        },
+        "element": "slash",
+        "effect": "star_burst",
+        "damageMultiplier": 1,
+        "trigger": "finisher"
+      }
+    ],
+    "visual": {
+      "type": "procedural",
+      "arena": "backgrounds/shrine.webp",
+      "arenaLayers": "backgrounds/shrine",
+      "rig": {
+        "key": "cutout",
+        "layers": "characters/sora/full.webp",
+        "relief": "characters/sora/relief.webp",
+        "cutout": {
+          "way": "shot",
+          "foot": 315,
+          "facing": "left",
+          "shape": "cyclone",
+          "bit": "feather",
+          "colours": [
+            "#1c8fb0",
+            "#c9fbff"
+          ]
+        }
+      },
+      "cutIns": {
+        "skill": "characters/sora/skill.webp",
+        "ultimate": "characters/sora/ultimate.webp",
+        "ultimateFocus": 26
+      },
+      "palette": {
+        "primary": "#1c8fb0",
+        "secondary": "#0a323e",
+        "glow": "#c9fbff",
+        "hair": "#8fdcd8",
+        "skin": "#fde6d8"
+      },
+      "style": {
+        "hair": "long",
+        "weapon": "staff"
+      },
+      "portrait": "characters/sora/portrait.webp",
+      "fullBody": "characters/sora/full.webp"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "fumi",
+    "name": {
+      "vi": "Fumi",
+      "en": "Fumi",
+      "ja": "フミ"
+    },
+    "title": {
+      "vi": "Âm dương sư bút mực",
+      "en": "Onmyoji of the Ink Brush"
+    },
+    "level": "N5",
+    "group": {
+      "vi": "Điện Tinh Tú",
+      "en": "Hall of Stars"
+    },
+    "description": {
+      "vi": "Âm dương sư đội mũ cao, đeo kính, cầm cây bút lông to. Vẩy mực thành rồng, viết bùa thành hạc giấy.",
+      "en": "An onmyoji in a tall hat and glasses with a great brush. He flicks ink into dragons and writes charms into paper cranes."
+    },
+    "questionSetIds": [
+      "pack_n5_starter"
+    ],
+    "stats": {
+      "hpMultiplier": 1,
+      "attackMultiplier": 1
+    },
+    "roles": [
+      "player",
+      "enemy"
+    ],
+    "skills": [
+      {
+        "id": "fumi_normal",
+        "name": {
+          "ja": "墨撃[ぼくげき]",
+          "vi": "Mặc Kích",
+          "en": "Ink Strike"
+        },
+        "element": "arcane",
+        "effect": "lightning_bolt",
+        "damageMultiplier": 1,
+        "trigger": "normal"
+      },
+      {
+        "id": "fumi_critical",
+        "name": {
+          "ja": "墨龍[ぼくりゅう]",
+          "vi": "Mặc Long",
+          "en": "Ink Dragon"
+        },
+        "element": "arcane",
+        "effect": "star_burst",
+        "damageMultiplier": 1.15,
+        "trigger": "critical"
+      },
+      {
+        "id": "fumi_ultimate",
+        "name": {
+          "ja": "万書[ばんしょ]",
+          "vi": "Vạn Thư",
+          "en": "Ten Thousand Scrolls"
+        },
+        "element": "arcane",
+        "effect": "star_burst",
+        "damageMultiplier": 1.4,
+        "trigger": "ultimate"
+      },
+      {
+        "id": "fumi_finisher",
+        "name": {
+          "ja": "終筆[しゅうひつ]",
+          "vi": "Chung Bút",
+          "en": "Last Stroke"
+        },
+        "element": "arcane",
+        "effect": "star_burst",
+        "damageMultiplier": 1,
+        "trigger": "finisher"
+      }
+    ],
+    "visual": {
+      "type": "procedural",
+      "arena": "backgrounds/shrine.webp",
+      "arenaLayers": "backgrounds/shrine",
+      "rig": {
+        "key": "cutout",
+        "layers": "characters/fumi/full.webp",
+        "relief": "characters/fumi/relief.webp",
+        "cutout": {
+          "way": "shot",
+          "foot": 327,
+          "facing": "left",
+          "shape": "rings",
+          "bit": "ink",
+          "colours": [
+            "#4a2a86",
+            "#d9c8ff"
+          ]
+        }
+      },
+      "cutIns": {
+        "skill": "characters/fumi/skill.webp",
+        "ultimate": "characters/fumi/ultimate.webp",
+        "ultimateFocus": 0
+      },
+      "palette": {
+        "primary": "#4a2a86",
+        "secondary": "#1a0f2f",
+        "glow": "#d9c8ff",
+        "hair": "#2a2030",
+        "skin": "#f6ddc8"
+      },
+      "style": {
+        "hair": "long",
+        "weapon": "staff"
+      },
+      "portrait": "characters/fumi/portrait.webp",
+      "fullBody": "characters/fumi/full.webp"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "kasumi",
+    "name": {
+      "vi": "Kasumi",
+      "en": "Kasumi",
+      "ja": "カスミ"
+    },
+    "title": {
+      "vi": "Hồ ly chín đuôi",
+      "en": "Nine-Tailed Fox"
+    },
+    "level": "N5",
+    "group": {
+      "vi": "Điện Tinh Tú",
+      "en": "Hall of Stars"
+    },
+    "description": {
+      "vi": "Hồ ly tóc bạc, tai cáo, chín chiếc đuôi vàng xòe sau lưng. Ném lửa hồ xanh, hóa trăng ảo đánh lừa đối thủ.",
+      "en": "A silver-haired fox spirit with nine golden tails fanned out behind her. She throws blue fox fire and conjures a false moon."
+    },
+    "questionSetIds": [
+      "pack_n5_starter"
+    ],
+    "stats": {
+      "hpMultiplier": 1.1,
+      "attackMultiplier": 1.05
+    },
+    "roles": [
+      "player",
+      "enemy"
+    ],
+    "skills": [
+      {
+        "id": "kasumi_normal",
+        "name": {
+          "ja": "狐火[きつねび]",
+          "vi": "Hồ Hỏa",
+          "en": "Fox Fire"
+        },
+        "element": "fire",
+        "effect": "lightning_bolt",
+        "damageMultiplier": 1,
+        "trigger": "normal"
+      },
+      {
+        "id": "kasumi_critical",
+        "name": {
+          "ja": "幻月[げんげつ]",
+          "vi": "Huyễn Nguyệt",
+          "en": "Phantom Moon"
+        },
+        "element": "fire",
+        "effect": "star_burst",
+        "damageMultiplier": 1.15,
+        "trigger": "critical"
+      },
+      {
+        "id": "kasumi_ultimate",
+        "name": {
+          "ja": "九尾[きゅうび]",
+          "vi": "Cửu Vĩ",
+          "en": "Nine Tails"
+        },
+        "element": "fire",
+        "effect": "star_burst",
+        "damageMultiplier": 1.4,
+        "trigger": "ultimate"
+      },
+      {
+        "id": "kasumi_finisher",
+        "name": {
+          "ja": "狐嫁[きつねよめ]",
+          "vi": "Hồ Giá",
+          "en": "The Fox's Wedding"
+        },
+        "element": "fire",
+        "effect": "star_burst",
+        "damageMultiplier": 1,
+        "trigger": "finisher"
+      }
+    ],
+    "visual": {
+      "type": "procedural",
+      "arena": "backgrounds/shrine.webp",
+      "arenaLayers": "backgrounds/shrine",
+      "rig": {
+        "key": "cutout",
+        "layers": "characters/kasumi/full.webp",
+        "relief": "characters/kasumi/relief.webp",
+        "cutout": {
+          "way": "shot",
+          "foot": 533,
+          "facing": "right",
+          "shape": "fan",
+          "bit": "flame",
+          "colours": [
+            "#2f62ff",
+            "#ffd27a"
+          ]
+        }
+      },
+      "cutIns": {
+        "skill": "characters/kasumi/skill.webp",
+        "ultimate": "characters/kasumi/ultimate.webp",
+        "ultimateFocus": 44
+      },
+      "palette": {
+        "primary": "#2f62ff",
+        "secondary": "#102259",
+        "glow": "#ffd27a",
+        "hair": "#e9e6f2",
+        "skin": "#fde8dc"
+      },
+      "style": {
+        "hair": "long",
+        "weapon": "staff"
+      },
+      "portrait": "characters/kasumi/portrait.webp",
+      "fullBody": "characters/kasumi/full.webp"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "amaya",
+    "name": {
+      "vi": "Amaya",
+      "en": "Amaya",
+      "ja": "アマヤ"
+    },
+    "title": {
+      "vi": "Nữ hoàng nhật thực",
+      "en": "Queen of the Eclipse"
+    },
+    "level": "N5",
+    "group": {
+      "vi": "Điện Tinh Tú",
+      "en": "Hall of Stars"
+    },
+    "description": {
+      "vi": "Nữ hoàng tóc đen tím, vầng hào quang vàng sau đầu, những thanh kiếm sao lơ lửng quanh người. Khi mặt trời bị che, sao rơi xuống.",
+      "en": "A queen with dark violet hair, a golden halo and swords of starlight floating around her. When the sun is covered, the stars fall."
+    },
+    "questionSetIds": [
+      "pack_n5_starter"
+    ],
+    "stats": {
+      "hpMultiplier": 1.2,
+      "attackMultiplier": 1.1
+    },
+    "roles": [
+      "player",
+      "enemy",
+      "boss"
+    ],
+    "skills": [
+      {
+        "id": "amaya_normal",
+        "name": {
+          "ja": "星剣[せいけん]",
+          "vi": "Tinh Kiếm",
+          "en": "Star Sword"
+        },
+        "element": "arcane",
+        "effect": "lightning_bolt",
+        "damageMultiplier": 1,
+        "trigger": "normal"
+      },
+      {
+        "id": "amaya_critical",
+        "name": {
+          "ja": "星座[せいざ]",
+          "vi": "Tinh Tọa",
+          "en": "Constellation"
+        },
+        "element": "arcane",
+        "effect": "star_burst",
+        "damageMultiplier": 1.15,
+        "trigger": "critical"
+      },
+      {
+        "id": "amaya_ultimate",
+        "name": {
+          "ja": "日蝕[にっしょく]",
+          "vi": "Nhật Thực",
+          "en": "Solar Eclipse"
+        },
+        "element": "arcane",
+        "effect": "star_burst",
+        "damageMultiplier": 1.4,
+        "trigger": "ultimate"
+      },
+      {
+        "id": "amaya_finisher",
+        "name": {
+          "ja": "終星[しゅうせい]",
+          "vi": "Chung Tinh",
+          "en": "Last Star"
+        },
+        "element": "arcane",
+        "effect": "star_burst",
+        "damageMultiplier": 1,
+        "trigger": "finisher"
+      }
+    ],
+    "visual": {
+      "type": "procedural",
+      "arena": "backgrounds/shrine.webp",
+      "arenaLayers": "backgrounds/shrine",
+      "rig": {
+        "key": "cutout",
+        "layers": "characters/amaya/full.webp",
+        "relief": "characters/amaya/relief.webp",
+        "cutout": {
+          "way": "shot",
+          "foot": 378,
+          "facing": "right",
+          "shape": "rain",
+          "bit": "star",
+          "colours": [
+            "#6a35c9",
+            "#ffdf8f"
+          ]
+        }
+      },
+      "cutIns": {
+        "skill": "characters/amaya/skill.webp",
+        "ultimate": "characters/amaya/ultimate.webp",
+        "ultimateFocus": 6
+      },
+      "palette": {
+        "primary": "#6a35c9",
+        "secondary": "#251346",
+        "glow": "#ffdf8f",
+        "hair": "#2c1c4a",
+        "skin": "#fbe3d6"
+      },
+      "style": {
+        "hair": "long",
+        "weapon": "staff"
+      },
+      "portrait": "characters/amaya/portrait.webp",
+      "fullBody": "characters/amaya/full.webp"
     }
   }
 ]

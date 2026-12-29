@@ -105,6 +105,13 @@ rt {
   max-width: calc(var(--arena-height) * 3);
 }
 
+/* The preview of the match on the fighter selection page. */
+.select-preview {
+  --preview-height: clamp(200px, 36vh, 380px);
+  height: var(--preview-height);
+  max-width: calc(var(--preview-height) * 3);
+}
+
 /* Damage rising from the fighter who was struck. The delay, set per blow, is the moment the blow lands. */
 .arena-damage {
   position: absolute;
@@ -156,6 +163,52 @@ rt {
 /* The name of a move appearing on the arena. It is removed by a timer, so it stays readable without motion. */
 .skill-callout {
   animation: callout-in 0.22s ease-out both;
+}
+
+/* The painting of an ultimate: it fills the arena while the move is announced, then gives way to the move itself. */
+.move-painting {
+  background: #120820;
+  animation: move-painting-out 0.3s 0.85s ease-in both;
+}
+.move-painting > div {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position-y: 50%;
+  animation: move-painting-pan 1.15s ease-out both;
+}
+.move-painting[data-side='right'] > div {
+  animation-name: move-painting-pan-right;
+}
+@keyframes move-painting-pan {
+  from {
+    transform: scale(1.22) translateX(-4%);
+    filter: brightness(2.2);
+  }
+  18% {
+    filter: none;
+  }
+  to {
+    transform: scale(1.03);
+  }
+}
+@keyframes move-painting-pan-right {
+  from {
+    transform: scale(1.22) translateX(4%);
+    filter: brightness(2.2);
+  }
+  18% {
+    filter: none;
+  }
+  to {
+    transform: scale(1.03);
+  }
+}
+@keyframes move-painting-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
 }
 @keyframes callout-in {
   from {

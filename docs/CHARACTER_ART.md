@@ -100,6 +100,38 @@ Momo and Yuki also carry a full-length painting that is moved by joints. When bo
 
 The sheets were made in the owner's Momo-Kana project (`layers.py`, `depth.py`); this project only uses the results.
 
+## A painting in one piece
+
+A fighter does not need joints to stand on the 2.5D arena. A single cut-out is enough, and everything about it is written in `characters.json`:
+
+```json
+"rig": {
+  "key": "cutout",
+  "layers": "characters/hana/full.webp",
+  "relief": "characters/hana/relief.webp",
+  "cutout": {
+    "way": "slash",
+    "foot": 392,
+    "facing": "right",
+    "shape": "cyclone",
+    "bit": "petal",
+    "colours": ["#ff3f86", "#ffc4da"]
+  }
+},
+"cutIns": { "skill": "characters/hana/skill.webp", "ultimate": "characters/hana/ultimate.webp", "ultimateFocus": 20 }
+```
+
+- `layers`: the figure on a transparent background, standing, with 16 px of empty margin all round. The twenty included ones are 852 px tall.
+- `relief`: a normal map of the same figure, for the light. Momo-Kana's `roster.py` makes both from a sheet of panels.
+- `way`: `slash` runs up to the target and strikes, `shot` stays back and throws.
+- `foot`: where the feet are, in pixels from the left edge. `facing`: which way the figure looks; it is mirrored when it must face the other way.
+- `shape`: the skill's shape — `cyclone`, `fan`, `rain`, `rise` or `rings`. The ultimate and the finisher build on it.
+- `bit`: what the air fills with — `petal`, `leaf`, `feather`, `drop`, `ember`, `shard`, `bolt`, `glow`, `spark`, `star`, `ink` or `flame`.
+- `colours`: the two colours of all its effects.
+- `cutIns` (optional): a painting shown beside the name of the skill, and one that fills the arena before the ultimate and the finisher. `ultimateFocus` (0 to 100) is the part of that painting kept in view on a narrow screen.
+
+Give the fighter a `group` to list it with others from the same place.
+
 ## Four tiers of move
 
 `"trigger": "finisher"` is the fourth tier: the blow that knocks the opponent out is shown and named as the attacker's finisher. Its `damageMultiplier` is not used, because the damage is that of the move that earned the blow. A fighter without a finisher keeps the move that dealt the knockout.

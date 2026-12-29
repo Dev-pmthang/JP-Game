@@ -11,6 +11,7 @@ the typed surface the rest of the game uses. ESLint skips this folder.
 | `stage.js` | The shrine painting laid out in depth: far view, gate, trees and lanterns. |
 | `fx.js` | Effects of ordinary blows: sword waves, star shots, impacts, petals. |
 | `cine.js` | Set pieces of skills, ultimates and finishers. |
+| `power.js` | The four moves of a fighter painted in one piece, drawn from its two colours, its shape and what its air fills with. Unchanged. |
 | `mesh.js` | Shared maths. |
 
 Changes made here, compared with the source:

@@ -30,7 +30,8 @@ const bundledPack = JSON.parse(readFileSync(resolve(publicDir, 'question-packs/n
 describe('StaticContentRepository', () => {
   it('loads and validates the bundled content', async () => {
     const content = await new StaticContentRepository('./', fakeFetch()).loadContent();
-    expect(content.characters.map((character) => character.id)).toEqual(['momo', 'yuki']);
+    expect(content.characters).toHaveLength(22);
+    expect(content.characters.slice(0, 2).map((character) => character.id)).toEqual(['momo', 'yuki']);
     expect(content.questionPacks).toHaveLength(1);
     expect(content.questionPacks[0]?.questions.length).toBeGreaterThanOrEqual(20);
     expect(content.questionPacks[0]?.questions[0]?.question).toBe('私は毎日学校___行きます。');

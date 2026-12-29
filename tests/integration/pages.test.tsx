@@ -22,7 +22,7 @@ describe('main menu', () => {
     expect(await screen.findByRole('link', { name: 'Bắt đầu trận đấu' })).toBeTruthy();
     const title = screen.getByText('日本語クイズバトル');
     expect(title.getAttribute('lang')).toBe('ja');
-    expect(screen.getByText('24 câu hỏi · 2 đấu sĩ')).toBeTruthy();
+    expect(screen.getByText('24 câu hỏi · 22 đấu sĩ')).toBeTruthy();
   });
 
   it('switches to English and back, and remembers the choice', async () => {
@@ -65,6 +65,26 @@ describe('fighter selection', () => {
     expect(await screen.findByRole('img', { name: 'Sân đấu: Momo đối đầu Yuki' })).toBeTruthy();
     expect(screen.getByTestId('player-name').textContent).toBe('Momo');
     expect(screen.getByTestId('opponent-name').textContent).toBe('Yuki');
+  });
+
+  it('shows the chosen fighters on a preview of the arena', async () => {
+    renderApp('/select');
+    const [playerGroup, opponentGroup] = (await screen.findAllByRole('radiogroup')) as [HTMLElement, HTMLElement];
+
+    // Nothing chosen: both sides show a fighter and say that it is not chosen.
+    expect(screen.getByRole('img', { name: 'Xem trước: Momo đấu với Yuki' })).toBeTruthy();
+    expect(screen.getByTestId('preview-left').textContent).toContain('Chưa chọn');
+    expect(screen.getByTestId('preview-right').textContent).toContain('Chưa chọn');
+
+    fireEvent.click(within(playerGroup).getByRole('radio', { name: /Yuki/ }));
+    expect(screen.getByTestId('preview-left').textContent).toContain('Yuki');
+    expect(screen.getByTestId('preview-left').textContent).not.toContain('Chưa chọn');
+    // The side still open shows the other fighter, not a mirror match.
+    expect(screen.getByRole('img', { name: 'Xem trước: Yuki đấu với Momo' })).toBeTruthy();
+
+    fireEvent.click(within(opponentGroup).getByRole('radio', { name: /Yuki/ }));
+    expect(screen.getByRole('img', { name: 'Xem trước: Yuki đấu với Yuki' })).toBeTruthy();
+    expect(screen.getByTestId('preview-right').textContent).not.toContain('Chưa chọn');
   });
 
   it('shows each fighter with name, level, stats and a Japanese skill name with furigana', async () => {

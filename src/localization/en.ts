@@ -358,6 +358,8 @@ export const en: Dictionary = {
     ultimate: 'Ultimate',
     finisher: 'Finisher',
     questionPack: 'Question pack',
+    previewLabel: (player: string, opponent: string) => `Preview: ${player} against ${opponent}`,
+    notChosen: 'Not chosen yet',
     questionCount: (count) => `${count} questions`,
     start: 'Enter the arena',
     needBoth: 'Choose your fighter and an opponent.',

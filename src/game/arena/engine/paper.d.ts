@@ -26,12 +26,30 @@ export interface Placement {
 
 type Card = Mesh<BufferGeometry, ShaderMaterial>;
 
+/** A painting in one piece: how it stands in its picture. It is turned to face its opponent by itself. */
+export interface OnePiece {
+  /** `slash` moves like the blade rig, `shot` like the staff rig. */
+  way: 'slash' | 'shot';
+  /** Colours of its after-images and glow, as numbers like 0xff3f86. */
+  c1: number;
+  c2: number;
+  /** Which way the painted figure looks: 1 right, -1 left. */
+  face: 1 | -1;
+  /** Where the feet are, in pixels from the left edge. */
+  foot: number;
+  /** The seat it stands on: 0 left, 1 right. */
+  side: number;
+}
+
 export class Fighter {
   /**
-   * @param rig 0 for the blade painting, 1 for the staff painting.
-   * @param flip -1 mirrors the painting, for a fighter standing on the side it was not drawn for.
+   * @param rig 0 for the blade painting, 1 for the staff painting. Ignored when `design` is given.
+   * @param design Makes the painting a single cut-out instead of one of the two jointed ones.
+   * @param flip -1 mirrors a jointed painting, for a fighter standing on the side it was not drawn for.
    */
-  constructor(scene: Object3D, rig: number, map: Texture, relief: Texture, design?: undefined, flip?: 1 | -1);
+  constructor(scene: Object3D, rig: number, map: Texture, relief: Texture, design?: OnePiece, flip?: 1 | -1);
+  /** True for a painting in one piece. */
+  readonly one: boolean;
   readonly i: number;
   readonly p: Pose;
   readonly root: Group;

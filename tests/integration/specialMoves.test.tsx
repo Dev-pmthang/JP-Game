@@ -195,7 +195,9 @@ describe('the fighters page', () => {
   it('lists the moves of the chosen fighter by kind and says when each is used', async () => {
     await openFighters();
     const fighters = within(screen.getByRole('radiogroup', { name: 'Chọn đấu sĩ để xem' })).getAllByRole('radio');
-    expect(fighters.map((radio) => radio.getAttribute('aria-checked'))).toEqual(['true', 'false']);
+    expect(fighters).toHaveLength(22);
+    expect(fighters.map((radio) => radio.getAttribute('aria-checked')).filter((checked) => checked === 'true')).toEqual(['true']);
+    expect(fighters[0]?.getAttribute('aria-checked')).toBe('true');
     // Each fighter is shown by their own picture.
     expect(fighters[0]?.querySelector('img')?.getAttribute('src')).toBe('characters/momo/portrait.png');
 
@@ -243,6 +245,51 @@ describe('the fighters page', () => {
     fireEvent.click(tryButton('Trảm'));
     expect(stage.events).toHaveLength(2);
     expect(lastHit()).toMatchObject({ critical: false, damage: 0 });
+  });
+
+  it('shows a stage fighter by its own pictures, and its moves with their paintings', async () => {
+    await openFighters();
+    const hana = within(screen.getByRole('radiogroup', { name: 'Chọn đấu sĩ để xem' })).getByRole('radio', { name: /Hana/ });
+    expect(hana.querySelector('img')?.getAttribute('src')).toBe('characters/hana/portrait.webp');
+    // Fighters are listed under the place they come from.
+    expect(screen.getByText('Vườn Anh Đào')).toBeTruthy();
+    fireEvent.click(hana);
+    const moves = within(await screen.findByRole('region', { name: 'Chiêu thức của Hana' })).getAllByRole('listitem');
+    expect(moves.map((item) => item.querySelector('span')?.textContent)).toEqual(['Phiến Gió', 'Song Phiến', 'Vũ Hoa', 'Thiên Bản Anh']);
+
+    // An ordinary blow has no painting.
+    fireEvent.click(tryButton('Phiến Gió'));
+    expect(callout()?.textContent).toContain('Phiến Gió');
+    expect(screen.queryByTestId('move-glimpse')).toBeNull();
+    expect(screen.queryByTestId('move-painting')).toBeNull();
+    act(() => stage.finishAnimation());
+
+    // The skill is announced beside a painting of it.
+    fireEvent.click(tryButton('Song Phiến'));
+    expect(screen.getByTestId('move-glimpse').getAttribute('src')).toBe('characters/hana/skill.webp');
+    expect(screen.queryByTestId('move-painting')).toBeNull();
+    act(() => stage.finishAnimation());
+
+    // The ultimate's painting fills the arena, centred on the fighter, and is hidden from screen readers.
+    fireEvent.click(tryButton('Vũ Hoa'));
+    const painting = screen.getByTestId('move-painting');
+    expect(painting.getAttribute('aria-hidden')).toBe('true');
+    expect(painting.getAttribute('data-side')).toBe('left');
+    expect((painting.firstElementChild as HTMLElement).style.backgroundImage).toContain('characters/hana/ultimate.webp');
+    expect((painting.firstElementChild as HTMLElement).style.backgroundPositionX).toBe('20%');
+    expect(screen.queryByTestId('move-glimpse')).toBeNull();
+    act(() => stage.finishAnimation());
+
+    fireEvent.click(tryButton('Thiên Bản Anh'));
+    expect(screen.getByTestId('move-painting')).toBeTruthy();
+    expect(lastHit().skill).toMatchObject({ id: 'hana_finisher', trigger: 'finisher' });
+  });
+
+  it('shows no painting for a fighter that has none', async () => {
+    await openFighters();
+    fireEvent.click(tryButton('Anh Đào Mãn Khai'));
+    expect(callout()?.textContent).toContain('Anh Đào Mãn Khai');
+    expect(screen.queryByTestId('move-painting')).toBeNull();
   });
 
   it('plays the finisher as a knockout for the stage to show, still without damage', async () => {

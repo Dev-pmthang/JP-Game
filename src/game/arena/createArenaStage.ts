@@ -6,6 +6,7 @@ import type { StageHandle } from '../StageHandle';
 import { cinema } from './engine/cine.js';
 import { effects, ribbon, type Pair } from './engine/fx.js';
 import { Fighter, type ClipName, type Placement } from './engine/paper.js';
+import { powers, type PowerDesign } from './engine/power.js';
 import { arena as shrine, type SpellLight } from './engine/stage.js';
 import { CLIP_OF_TIER, stageMove, type Seat, type StageMove } from './moves';
 import type { ArenaPlan } from './plan';
@@ -38,6 +39,7 @@ const smooth = (a: number, b: number, x: number): number => {
   return k * k * (3 - 2 * k);
 };
 const other = (seat: Seat): Seat => (seat === 0 ? 1 : 0);
+const hex = (colour: string): number => Number.parseInt(colour.slice(1), 16);
 const sign = (seat: Seat): number => (seat === 0 ? 1 : -1);
 
 /** Contact almost stops the pose for a few frames while the effects keep running. */
@@ -119,6 +121,15 @@ export function createArenaStage(parent: HTMLElement, options: ArenaStageOptions
 
   const plans = [options.plan.fighters.left, options.plan.fighters.right] as const;
   const kind: Pair<Seat> = [plans[0].rig, plans[1].rig];
+  // A fighter painted in one piece draws its own moves, from either side. The two jointed ones use the set pieces made for them.
+  const heroOf = (seat: Seat): PowerDesign | null => {
+    const cutout = plans[seat].cutout;
+    if (!cutout) return null;
+    return { c1: hex(cutout.colours[0]), c2: hex(cutout.colours[1]), way: cutout.way, skill: cutout.shape, bit: cutout.bit };
+  };
+  const hero: Pair<PowerDesign | null> = [heroOf(0), heroOf(1)];
+  const power = [hero[0] ? powers(paintLayer) : null, hero[1] ? powers(paintLayer) : null] as const;
+  const aim = new T.Vector3();
   let actors: Pair<Fighter> | null = null;
   let lights: Pair<{ rim: T.Vector3; hue: T.Color; key: T.Vector4 }> | null = null;
 
@@ -346,7 +357,7 @@ export function createArenaStage(parent: HTMLElement, options: ArenaStageOptions
 
     // The effects know the blade on the left and the staff on the right. Any other arrangement is drawn mirrored.
     const lead0: Seat | -1 = show ? a : end && (winner === 0 || winner === 1) ? winner : -1;
-    const mirrored = lead0 !== -1 && kind[lead0] !== lead0;
+    const mirrored = lead0 !== -1 && !hero[lead0] && kind[lead0] !== lead0;
     paintLayer.scale.x = mirrored ? -1 : 1;
     const flip = mirrored ? -1 : 1;
     const swap = <V>(values: Pair<V>): Pair<V> => (mirrored ? [values[1], values[0]] : values);
@@ -367,7 +378,7 @@ export function createArenaStage(parent: HTMLElement, options: ArenaStageOptions
       art: false,
       show,
       dt: end ? T0 : dt,
-      hit: fin ? [0, 0] : swap(hit),
+      hit: fin || hero[a] ? [0, 0] : swap(hit),
       tier: swap(tier),
       names: swap(names),
       places: seen,
@@ -378,7 +389,7 @@ export function createArenaStage(parent: HTMLElement, options: ArenaStageOptions
     // The arc is swept from the clip itself, so it always matches the blade.
     const blade = pair[a];
     arc(
-      show && melee && !lite && ht > 0.38,
+      show && melee && !hero[a] && !lite && ht > 0.38,
       sat(blade.swing / 9) * (dt < 0.36 ? 0 : 1),
       (u, out, n) => blade.blade(clip, ht - (1 - u) * 0.085, out, n, -X, travel[a], zoom),
       top > 1 ? 0xff2f77 : 0xff5b93,
@@ -388,7 +399,7 @@ export function createArenaStage(parent: HTMLElement, options: ArenaStageOptions
       z: zoom,
       width,
       aspect,
-      tier: show && !lite ? top : 0,
+      tier: show && !lite && !hero[a] ? top : 0,
       side: kind[a],
       t: dt,
       T: T0,
@@ -397,11 +408,23 @@ export function createArenaStage(parent: HTMLElement, options: ArenaStageOptions
       gem: gemSeen,
     });
 
+    let px = 0;
+    let py = 0;
+    for (const seat of [0, 1] as const) {
+      const draw = power[seat];
+      if (!draw) continue;
+      const on = show && seat === a && !lite;
+      if (on) pair[seat].tip(aim);
+      const [u, v] = draw({ hero: hero[seat], on, tier: top, side: seat, t: dt, T: T0, z: zoom, width, aspect, places, home, gem: aim });
+      px += u;
+      py += v;
+    }
+
     // Spells light the floor and both fighters, and the shrine falls into shade behind them.
     const f0 = dt - at;
     const live = show && !lite;
     cast.k = live ? Math.max(f0 > 0 ? Math.exp(-f0 * 4.5) : 0, 0.35 * smooth(0.1, 0.45, dt) * (f0 < 0 ? 1 : 0) * (top ? 1 : 0.4)) : 0;
-    cast.c = kind[a] === 1 ? 0x7f6bff : 0xff5f97;
+    cast.c = hero[a]?.c1 ?? (kind[a] === 1 ? 0x7f6bff : 0xff5f97);
     cast.x = f0 > 0 ? places[other(a)].x : places[a].x;
     cast.dark = live ? smooth(0, 0.3, dt) * (1 - smooth(0.9, 1.5, dt)) * (top ? 1 : 0.45) : 0;
 
@@ -464,11 +487,12 @@ export function createArenaStage(parent: HTMLElement, options: ArenaStageOptions
     // During a big move the shrine gives way to the fighter's own world.
     const hidden = live && top > 1 && T0 > 0.95 && T0 < (fin ? 3.3 : 2.4);
     temple.draw(!hidden, time, blur, cast, lite);
-    shoot(view, gap, (sx + cx) * flip, sy + cy);
+    shoot(view, gap, (sx + cx) * flip + px, sy + cy + py);
     renderer.render(scene, camera);
   }
 
   /** Every effect is compiled before the first blow, otherwise the first ultimate would stutter. */
+  let warming: Promise<unknown> = Promise.resolve();
   function preheat(): void {
     const was: [T.Object3D, boolean][] = [];
     scene.traverse((object) => {
@@ -477,7 +501,7 @@ export function createArenaStage(parent: HTMLElement, options: ArenaStageOptions
     });
     const done = renderer.compileAsync(scene, camera);
     for (const [object, visible] of was) object.visible = visible;
-    done.catch(() => undefined);
+    warming = done.catch(() => undefined);
   }
 
   /** The number the battle decided, shown over the fighter who was struck at the moment the blow lands. */
@@ -546,7 +570,12 @@ export function createArenaStage(parent: HTMLElement, options: ArenaStageOptions
         map.premultiplyAlpha = true;
         map.anisotropy = 4;
         map.needsUpdate = true;
-        // A painting drawn for the other side is mirrored to face its opponent.
+        const cutout = plans[seat].cutout;
+        if (cutout) {
+          const [c1, c2] = cutout.colours;
+          return new Fighter(scene, kind[seat], map, relief, { way: cutout.way, c1: hex(c1), c2: hex(c2), face: cutout.facing === 'right' ? 1 : -1, foot: cutout.foot, side: seat });
+        }
+        // A jointed painting drawn for the other side is mirrored to face its opponent.
         return new Fighter(scene, kind[seat], map, relief, undefined, kind[seat] === seat ? 1 : -1);
       };
       const pair: Pair<Fighter> = [build(0), build(1)];
@@ -575,6 +604,23 @@ export function createArenaStage(parent: HTMLElement, options: ArenaStageOptions
       if (!destroyed) options.onFail(cause);
     });
 
+  function release(): void {
+    scene.traverse((object) => {
+      if (!(object instanceof T.Mesh)) return;
+      (object.geometry as T.BufferGeometry).dispose();
+      const materials = (Array.isArray(object.material) ? object.material : [object.material]) as T.Material[];
+      for (const material of materials) {
+        if (material instanceof T.ShaderMaterial) {
+          for (const slot of Object.values(material.uniforms)) if (slot.value instanceof T.Texture) slot.value.dispose();
+        }
+        material.dispose();
+      }
+    });
+    for (const texture of loaded) texture.dispose();
+    renderer.dispose();
+    renderer.forceContextLoss();
+  }
+
   return {
     handleEvent(event) {
       if (destroyed) return;
@@ -593,25 +639,13 @@ export function createArenaStage(parent: HTMLElement, options: ArenaStageOptions
       parent.removeEventListener('pointermove', onPointerMove);
       parent.removeEventListener('pointerleave', onPointerLeave);
       canvas.removeEventListener('webglcontextlost', onContextLost);
-      scene.traverse((object) => {
-        if (!(object instanceof T.Mesh)) return;
-        (object.geometry as T.BufferGeometry).dispose();
-        const materials = (Array.isArray(object.material) ? object.material : [object.material]) as T.Material[];
-        for (const material of materials) {
-          if (material instanceof T.ShaderMaterial) {
-            for (const slot of Object.values(material.uniforms)) if (slot.value instanceof T.Texture) slot.value.dispose();
-          }
-          material.dispose();
-        }
-      });
-      for (const texture of loaded) texture.dispose();
-      renderer.dispose();
-      renderer.forceContextLoss();
       canvas.remove();
       for (const number of numbers) number.remove();
       numbers.clear();
       delete parent.dataset.renderer;
       delete parent.dataset.move;
+      // The renderer is still looking at the materials while it compiles them; they are let go once it has finished.
+      void warming.then(release);
     },
   };
 }
