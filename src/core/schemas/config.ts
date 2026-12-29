@@ -35,7 +35,13 @@ export const DamageSectionSchema = z
     speedBonus: z.number().min(0).default(100),
     wrongAnswerPenalty: z.number().min(0).default(30),
     timeoutPenalty: z.number().min(0).default(30),
-    criticalChance: z.number().min(0).max(1).default(0.1),
+    /** Chance of a critical hit on any correct answer, on top of the guaranteed specials. */
+    criticalChance: z.number().min(0).max(1).default(0),
+    /**
+     * Every Nth correct answer in a row is a guaranteed critical hit: the
+     * fighter's special move. 0 switches the specials off.
+     */
+    specialEvery: z.number().int().min(0).default(3),
     criticalMultiplier: z.number().min(1).default(1.5),
     /** Added to the multiplier for each consecutive correct answer after the first. */
     comboStep: z.number().min(0).default(0.1),

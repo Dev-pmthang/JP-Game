@@ -47,7 +47,10 @@ export const CharacterVisualSchema = z.object({
       weapon: z.enum(['katana', 'staff', 'gauntlet']).default('katana'),
     })
     .prefault({}),
+  /** A small square picture for lists. Path from the site root, like the sheet. */
   portrait: z.string().optional(),
+  /** A full-length picture for the fighters page. */
+  fullBody: z.string().optional(),
   sheet: z.string().optional(),
   frameWidth: z.number().int().positive().optional(),
   frameHeight: z.number().int().positive().optional(),

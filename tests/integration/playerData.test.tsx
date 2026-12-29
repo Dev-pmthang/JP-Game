@@ -80,7 +80,7 @@ describe('main menu', () => {
     open('/');
     await screen.findByRole('link', { name: 'Bắt đầu trận đấu' });
     expect(screen.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual([
-      '/select', '/versus', '/practice', '/review', '/progress', '/packs', '/settings', '/about',
+      '/select', '/versus', '/fighters', '/practice', '/review', '/progress', '/packs', '/settings', '/about',
     ]);
     expect(screen.queryByRole('alert')).toBeNull();
   });
@@ -98,7 +98,8 @@ describe('settings', () => {
     expect((await screen.findByText(/Dữ liệu chỉ được lưu trong trình duyệt này/)).textContent).toContain('Không có gì được gửi lên máy chủ');
     expect(field(/^Máu của bạn/).value).toBe('1000');
     expect(field(/^Thời gian mỗi câu/).value).toBe('15');
-    expect(field(/^Tỉ lệ chí mạng/).value).toBe('0.1');
+    expect(field(/^Tỉ lệ chí mạng/).value).toBe('0');
+    expect(field(/^Chiêu đặc biệt sau mỗi/).value).toBe('3');
     expect((screen.getByLabelText('Độ khó') as HTMLSelectElement).value).toBe('normal');
     expect(status()).toBe('Đang dùng cài đặt mặc định.');
   });

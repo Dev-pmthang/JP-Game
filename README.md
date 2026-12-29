@@ -10,6 +10,7 @@ It is a static website. There is no server, no account and no paid service; ever
 
 - **Battle** a computer opponent: pick two fighters, answer against the clock, win by knockout or on remaining HP.
 - **Play a friend on another machine**: one creates a room, the other enters its six-character code. See [Two players](#two-players).
+- **Build a streak for a special move**: every third correct answer in a row releases your fighter's special move. The **Fighters & moves** screen shows each fighter's moves and lets you try them.
 - **Practise** without a timer, on all questions or only on the ones you got wrong.
 - **Review** every question you missed, with the correct answer and the explanation.
 - **Follow your progress**: battles played, accuracy, and the last 20 battles.
@@ -101,6 +102,12 @@ How it works, and what follows from it:
 - The correct answer is not sent to the other machine until that player has answered.
 - A two-player battle cannot be paused. If either player closes the page or loses the connection, the battle ends without a result, within about 8 seconds.
 - Each finished battle is saved in each player's own history. A new battle needs a new room.
+
+## Fighters, moves and artwork
+
+Fighters are defined in `public/data/characters.json`: name, HP and attack multipliers, question packs, moves and looks. Each fighter has an ordinary move, used on every correct answer, and a special move, released on every third correct answer in a row as a critical hit. The count restarts after a wrong answer or a timeout, and the number 3 is a setting (0 switches specials off). Random critical hits are off by default and can be switched on in the settings.
+
+The two included fighters are drawn by code. To show a fighter from your own artwork, add a sprite sheet and point the fighter at it; three frames (ready, striking, struck) are enough. `docs/CHARACTER_ART.md` explains the format. No artwork is included in this project.
 
 ## Question packs
 

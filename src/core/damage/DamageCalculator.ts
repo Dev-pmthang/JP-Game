@@ -26,9 +26,11 @@ export interface DamageResult {
 }
 
 /**
- * Critical-hit rule: one roll per correct answer; the hit is critical when the
- * roll is below `criticalChance` (0–1, from configuration). A chance of 0 never
- * crits and a chance of 1 always does. Characters do not change the chance.
+ * The random part of the critical-hit rule: one roll per correct answer; the
+ * roll succeeds when it is below `criticalChance` (0–1, from configuration).
+ * A chance of 0 never crits and a chance of 1 always does. Characters do not
+ * change the chance. The battle adds the guaranteed part: every
+ * `specialEvery`-th correct answer in a row is critical whatever the roll.
  * The random source is always passed in, never `Math.random`.
  */
 export function rollCritical(rng: Rng, config: Pick<DamageConfig, 'criticalChance'>): boolean {

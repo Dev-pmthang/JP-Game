@@ -88,7 +88,7 @@ export class ProceduralFighter implements FighterView {
     return { ...this.home };
   }
 
-  playAttack({ lunge, onImpact, onComplete }: AttackOptions): void {
+  playAttack({ lunge, special, onImpact, onComplete }: AttackOptions): void {
     if (this.ended) {
       onImpact();
       onComplete();
@@ -97,7 +97,8 @@ export class ProceduralFighter implements FighterView {
     this.resetPose();
     const home = this.home.x;
     const forward = home + lunge * this.facing;
-    const windUp = ARM_REST - 1.5;
+    // A special move winds up further and hangs in the air a little longer.
+    const windUp = ARM_REST - (special ? 2.3 : 1.5);
     const swung = ARM_REST + 1.1;
     // Every step states where it starts: Phaser fixes a chained step's starting
     // value when the chain is created, not when the step begins.
@@ -115,7 +116,7 @@ export class ProceduralFighter implements FighterView {
         targets: this.root,
         tweens: [
           { x: { from: home, to: forward }, duration: 210, ease: 'Cubic.easeIn', onComplete: onImpact },
-          { x: { from: forward, to: home }, duration: 260, ease: 'Cubic.easeOut', delay: 110 },
+          { x: { from: forward, to: home }, duration: 260, ease: 'Cubic.easeOut', delay: special ? 220 : 110 },
         ],
         onComplete: () => {
           this.playIdle();

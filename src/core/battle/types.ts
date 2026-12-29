@@ -104,6 +104,8 @@ export interface BattleSnapshot {
   battleRemainingMs: number | null;
   questionRemainingMs: number;
   questionLimitMs: number;
+  /** Every Nth correct answer in a row is a special move; 0 when specials are off. */
+  specialEvery: number;
   /** Time left in a timed state (preparing, attackAnimation, feedback). */
   stateRemainingMs: number;
   question: PreparedQuestion | null;

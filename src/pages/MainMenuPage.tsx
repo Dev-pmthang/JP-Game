@@ -37,6 +37,9 @@ export function MainMenuPage() {
           <NeonLink to="/versus" variant="secondary">
             {t.menu.versus}
           </NeonLink>
+          <NeonLink to="/fighters" variant="secondary">
+            {t.menu.fighters}
+          </NeonLink>
           <NeonLink to="/practice" variant="secondary">
             {t.menu.practice}
           </NeonLink>

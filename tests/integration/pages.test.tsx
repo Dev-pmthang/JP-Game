@@ -40,7 +40,7 @@ describe('main menu', () => {
     renderApp();
     await screen.findByRole('link', { name: 'Bắt đầu trận đấu' });
     const links = screen.getAllByRole('link').map((link) => link.getAttribute('href'));
-    expect(links).toEqual(['/select', '/versus', '/practice', '/review', '/progress', '/packs', '/settings', '/about']);
+    expect(links).toEqual(['/select', '/versus', '/fighters', '/practice', '/review', '/progress', '/packs', '/settings', '/about']);
   });
 });
 

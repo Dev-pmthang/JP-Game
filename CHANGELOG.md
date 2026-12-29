@@ -2,6 +2,24 @@
 
 Newest first. Phase numbers follow `MASTER_IMPLEMENTATION.md`.
 
+## 1.2.0 — Special moves, fighters page and artwork (2026-12-29)
+
+### Added
+- Special moves: every third correct answer in a row is a guaranteed critical hit with the fighter's special skill. New setting `damage.specialEvery` (0 = off).
+- A second, special skill for each fighter, with its own name, damage multiplier and effect.
+- Stage effects chosen by a skill's `effect` name: `fire_slash`, `cross_slash`, `lightning_bolt`, `star_burst`.
+- The name of the move used appears on the arena, in Solo and two-player battles. A meter shows the streak towards the next special move.
+- Fighters & moves screen (`/fighters`): each fighter's moves, when they are used, and a button to try each one.
+- Fighters can be shown from a sprite sheet (`visual.type: "spritesheet"`), with fallbacks for missing poses and for a sheet that fails to load. Guide in `docs/CHARACTER_ART.md`. No artwork is included.
+
+### Changed
+- Random critical hits are off by default (`criticalChance: 0`). Departs from the master specification; see decision D11 in `DEVELOPMENT_PLAN.md`.
+- The fighter card on the selection screen also names the special move.
+
+### Engineering
+- 25 new tests (615 in total) and three browser tests of the fighters page and of artwork loading.
+- Two timing-sensitive component tests now wait for the page instead of assuming an effect has already run.
+
 ## 1.1.0 — Two players on two machines (2026-12-29)
 
 ### Added

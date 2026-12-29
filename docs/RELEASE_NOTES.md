@@ -1,5 +1,20 @@
 # Release notes
 
+## 1.2.0 — 2026-12-29
+
+### Special moves and fighters
+
+- Every third correct answer in a row releases your fighter's **special move**: a critical hit with its own name and effect. A wrong answer or a timeout starts the count again. A meter beside the combo shows how close you are.
+- The move used is named on the arena as it lands.
+- New screen **Fighters & moves**: see each fighter's moves and try them on a practice stage.
+- Random critical hits are now off unless you switch them on in the settings.
+- Fighters can be shown from your own artwork (a sprite sheet). See `docs/CHARACTER_ART.md`. The two included fighters are still drawn by code.
+
+### Not verified
+
+- Real illustrations: the artwork path was checked in a browser only with a three-frame test sheet.
+- Balance of the new rule in real play.
+
 ## 1.1.0 — 2026-12-29
 
 ### Two players on two machines

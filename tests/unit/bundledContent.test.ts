@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { GameContent } from '../../src/application/ports/ContentRepository';
 import { checkContent } from '../../src/application/services/checkContent';
+import { isSkillEffectName } from '../../src/core/character/skillEffects';
 import { questionPoolFor } from '../../src/core/character/questionPool';
 import { CharacterListSchema } from '../../src/core/schemas/character';
 import { GameConfigSchema } from '../../src/core/schemas/config';
@@ -27,6 +28,22 @@ const JAPANESE = /[\u3040-\u30FF\u4E00-\u9FFF]/;
 const KANA_ONLY = /^[\u3040-\u30FFー]+$/;
 
 describe('bundled content', () => {
+  it('gives every fighter an ordinary move and a special move, each with a drawing the stage has', () => {
+    for (const character of content.characters) {
+      expect(character.skills.some((skill) => skill.trigger === 'normal'), character.id).toBe(true);
+      expect(character.skills.some((skill) => skill.trigger === 'critical'), character.id).toBe(true);
+      for (const skill of character.skills) {
+        expect(isSkillEffectName(skill.effect), character.id + ' ' + skill.id).toBe(true);
+        expect(typeof skill.name === 'string' ? '' : skill.name.ja, skill.id).toMatch(JAPANESE);
+      }
+    }
+  });
+
+  it('turns the special move on and random critical hits off', () => {
+    expect(content.config.damage.specialEvery).toBe(3);
+    expect(content.config.damage.criticalChance).toBe(0);
+  });
+
   it('passes every cross-file check', () => {
     expect(checkContent(content)).toEqual([]);
   });

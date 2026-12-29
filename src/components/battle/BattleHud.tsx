@@ -52,6 +52,30 @@ function formatClock(ms: number): string {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 }
 
+/** How close the player's streak is to the next special move: one pip per correct answer. */
+function SpecialMeter({ combo, every }: { combo: number; every: number }) {
+  const { t } = useT();
+  const filled = combo > 0 && combo % every === 0 ? every : combo % every;
+  return (
+    <span
+      role="meter"
+      aria-label={t.battle.specialMeter}
+      aria-valuemin={0}
+      aria-valuemax={every}
+      aria-valuenow={filled}
+      data-testid="special-meter"
+      className="flex items-center gap-1"
+    >
+      {Array.from({ length: every }, (_, index) => (
+        <span
+          key={index}
+          className={`h-2.5 w-5 -skew-x-12 rounded-sm `}
+        />
+      ))}
+    </span>
+  );
+}
+
 interface BattleHudProps {
   snapshot: BattleSnapshot;
   playerName: string;
@@ -96,6 +120,7 @@ export function BattleHud({ snapshot, playerName, opponentName, onPause }: Battl
         >
           {t.battle.combo(left.combo)}
         </span>
+        {snapshot.specialEvery > 0 && <SpecialMeter combo={left.combo} every={snapshot.specialEvery} />}
         {onPause && (
         <button
           type="button"

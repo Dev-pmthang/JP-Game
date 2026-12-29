@@ -142,6 +142,7 @@ export class BattleManager {
       battleRemainingMs: this.battleRemainingMs,
       questionRemainingMs: this.questionRemainingMs,
       questionLimitMs: this.questionLimitMs,
+      specialEvery: this.config.damage.specialEvery,
       stateRemainingMs: this.stateRemainingMs,
       question: this.question,
       roundResolutions: { ...this.roundResolutions },
@@ -308,7 +309,10 @@ export class BattleManager {
       me.stats.maxCombo = Math.max(me.stats.maxCombo, me.combo);
       me.stats.responseTimesMs.push(responseMs);
 
-      const critical = rollCritical(this.rng, this.config.damage);
+      // Rolled on every correct answer, whether or not it decides anything, so the stream stays in step.
+      const lucky = rollCritical(this.rng, this.config.damage);
+      const { specialEvery } = this.config.damage;
+      const critical = lucky || (specialEvery > 0 && me.combo % specialEvery === 0);
       if (critical) me.stats.criticals += 1;
       const skill = pickSkill(me.skills, critical, me.combo);
       const { damage } = calculateDamage(

@@ -25,6 +25,7 @@ const pages: [name: string, open: (page: Page) => Promise<void>][] = [
   ['main menu', async (page) => void (await page.goto('./'))],
   ['fighter selection', async (page) => void (await page.goto('./#/select'))],
   ['two-player lobby', async (page) => void (await page.goto('./#/versus'))],
+  ['fighters and moves', async (page) => void (await page.goto('./#/fighters'))],
   ['practice', async (page) => void (await page.goto('./#/practice'))],
   ['review, empty', async (page) => void (await page.goto('./#/review'))],
   ['progress, empty', async (page) => void (await page.goto('./#/progress'))],

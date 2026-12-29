@@ -5,6 +5,7 @@ import { usePlayerData } from '../app/providers/PlayerDataProvider';
 import { useAppStore } from '../application/store/appStore';
 import { BattleHud } from '../components/battle/BattleHud';
 import { PauseOverlay } from '../components/battle/PauseOverlay';
+import { SkillCallout, type Callout } from '../components/battle/SkillCallout';
 import { NeonLink } from '../components/common/NeonButton';
 import { PageShell } from '../components/common/PageShell';
 import { QuizPanel } from '../components/quiz/QuizPanel';
@@ -65,6 +66,7 @@ function BattleArena({ player, opponent }: BattleArenaProps) {
   }, []);
 
   // Decided once, when the battle starts: the packs that are switched on, plus the player's own.
+  const [callout, setCallout] = useState<Callout | null>(null);
   const library = usePackLibrary();
   const [packs] = useState(() => selectBattlePacks(player, library));
 
@@ -75,7 +77,10 @@ function BattleArena({ player, opponent }: BattleArenaProps) {
     extraPackIds: packs.extraPackIds,
     config,
     enabled: stageSettled,
-    onEvent: (event: BattleEvent) => stageRef.current?.handleEvent(event),
+    onEvent: (event: BattleEvent) => {
+      stageRef.current?.handleEvent(event);
+      if (event.type === 'answerResolved') setCallout((last) => ({ hit: event.resolution.hit, id: (last?.id ?? 0) + 1 }));
+    },
     onFinished: (result: BattleResult) => {
       setLastBattle({ result, playerId: player.id, opponentId: opponent.id });
       // Not awaited: the results screen must not wait for, or depend on, storage.
@@ -132,6 +137,7 @@ function BattleArena({ player, opponent }: BattleArenaProps) {
             onStatusChange={onStageStatus}
             onAttackAnimationComplete={battle.completeAnimation}
           />
+          <SkillCallout callout={callout} />
           {ending && (
             <p
               data-testid="ending"

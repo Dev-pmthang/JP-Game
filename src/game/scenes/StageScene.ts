@@ -4,7 +4,10 @@ import type { BattleResult, HitInfo } from '../../core/battle/types';
 import type { CharacterVisual } from '../../core/schemas/character';
 import { drawBackdrop } from '../effects/drawBackdrop';
 import { ELEMENT_COLOURS, ensureSparkTexture, playImpact, playProjectile } from '../effects/impact';
+import { playSkillEffect } from '../effects/skillEffects';
+import { planSpriteSheet } from '../../core/character/spriteClips';
 import { createFighterView } from '../fighters/createFighterView';
+import { sheetKey } from '../fighters/SpriteFighter';
 import type { FighterView } from '../fighters/FighterView';
 
 export interface StageSetup {
@@ -31,6 +34,19 @@ export class StageScene extends Phaser.Scene {
 
   constructor(private readonly setup: StageSetup) {
     super('stage');
+  }
+
+  /** Loads the artwork of fighters that have a sprite sheet. A sheet that fails to load is simply absent. */
+  preload(): void {
+    for (const side of SIDES) {
+      const plan = planSpriteSheet(this.setup.fighters[side]);
+      if (!plan) continue;
+      // Paths in the character data start at the site root, wherever the site is hosted.
+      this.load.spritesheet(sheetKey(side), new URL(plan.sheet, document.baseURI).href, {
+        frameWidth: plan.frameWidth,
+        frameHeight: plan.frameHeight,
+      });
+    }
   }
 
   create(): void {
@@ -75,11 +91,16 @@ export class StageScene extends Phaser.Scene {
         heavy: hit.kind === 'attack',
         calm: this.setup.reducedMotion,
       });
+      // A skill's own drawing is kept for earned attacks; a penalty blow is plain.
+      if (hit.kind === 'attack' && hit.skill) {
+        playSkillEffect(this, hit.skill.effect, { ...chest, scale: to.scale, colour, direction });
+      }
       if (hit.ko) target.playDefeat();
       else target.playHit();
     };
 
     attacker.playAttack({
+      special: hit.kind === 'attack' && hit.critical,
       // Melee fighters close the distance; ranged fighters step forward and fire.
       lunge: attacker.ranged ? 36 * from.scale : Math.max(0, gap - 120 * from.scale),
       onImpact: () => {

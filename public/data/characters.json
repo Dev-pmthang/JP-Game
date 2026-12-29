@@ -20,6 +20,14 @@
         "effect": "fire_slash",
         "damageMultiplier": 1.0,
         "trigger": "normal"
+      },
+      {
+        "id": "crimson_cross",
+        "name": { "ja": "紅蓮[ぐれん]十字[じゅうじ]斬[ぎ]り", "vi": "Hồng liên thập tự trảm", "en": "Crimson Cross Slash" },
+        "element": "fire",
+        "effect": "cross_slash",
+        "damageMultiplier": 1.15,
+        "trigger": "critical"
       }
     ],
     "visual": {
@@ -55,6 +63,14 @@
         "effect": "lightning_bolt",
         "damageMultiplier": 1.0,
         "trigger": "normal"
+      },
+      {
+        "id": "storm_crown",
+        "name": { "ja": "雷神[らいじん]の冠[かんむり]", "vi": "Vương miện lôi thần", "en": "Storm Crown" },
+        "element": "lightning",
+        "effect": "star_burst",
+        "damageMultiplier": 1.15,
+        "trigger": "critical"
       }
     ],
     "visual": {

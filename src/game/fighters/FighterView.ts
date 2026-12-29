@@ -1,6 +1,8 @@
 export interface AttackOptions {
   /** How far to move toward the opponent, in stage pixels. */
   lunge: number;
+  /** The fighter's special move: artwork with a skill clip shows it instead of the ordinary attack. */
+  special?: boolean;
   /** Called at the moment the blow should land (or the projectile should leave). */
   onImpact(): void;
   /** Called when the fighter is back in place. */

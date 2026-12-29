@@ -1,6 +1,6 @@
 # Japanese Quiz Battle — Development Plan
 
-Status: **All six phases complete. Version 1.1.0 adds two-player battles between two machines (after the roadmap; see `docs/RELEASE_NOTES.md`)** (all phases pre-approved by the owner on 2026-12-29)
+Status: **All six phases complete. After the roadmap: 1.1.0 two-player battles between two machines; 1.2.0 special moves, the fighters page and sprite-sheet artwork (see `docs/RELEASE_NOTES.md` and `docs/reports/SKILLS_REPORT.md`)** (all phases pre-approved by the owner on 2026-12-29)
 Contract: `MASTER_IMPLEMENTATION.md`
 Last updated: 2026-12-29
 
@@ -493,6 +493,7 @@ No secrets, environment keys or localhost URLs are needed. The only environment 
 | D8 | Fighter stats | Keep one global damage configuration plus per-character `hpMultiplier` and `attackMultiplier`. |
 | D9 | Menu entries | An entry appears only from the phase in which it works. |
 | D10 | Document locations | Plan and changelog at the repository root; phase reports in `docs/reports/`. |
+| D11 | Special moves (2026-12-29, after the roadmap) | Every third correct answer in a row is a guaranteed critical hit using the fighter's special skill (`damage.specialEvery: 3`). Random critical hits are off by default (`criticalChance: 0`). This departs from the master specification's random critical hits; both values stay configurable, so the master's behaviour is `specialEvery: 0` with `criticalChance: 0.1`. Character artwork is supplied by the owner as sprite sheets; nothing is taken from the reference game. |
 
 ---
 

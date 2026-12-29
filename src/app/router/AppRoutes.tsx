@@ -17,6 +17,7 @@ import { SettingsPage } from '../../pages/SettingsPage';
 // The question pack screens are loaded when first opened: most visits never need them.
 const PacksPage = lazy(() => import('../../pages/PacksPage').then((module) => ({ default: module.PacksPage })));
 const VersusPage = lazy(() => import('../../pages/VersusPage').then((module) => ({ default: module.VersusPage })));
+const FightersPage = lazy(() => import('../../pages/FightersPage').then((module) => ({ default: module.FightersPage })));
 const ImportPage = lazy(() => import('../../pages/ImportPage').then((module) => ({ default: module.ImportPage })));
 
 function PageLoading() {
@@ -50,6 +51,7 @@ export function AppRoutes() {
           <Route path="/select" element={<FighterSelectPage />} />
           <Route path="/battle" element={<BattlePage />} />
           <Route path="/versus" element={<VersusPage />} />
+          <Route path="/fighters" element={<FightersPage />} />
           <Route path="/result" element={<ResultPage />} />
           <Route path="/practice" element={<PracticePage />} />
           <Route path="/review" element={<ReviewPage />} />

@@ -20,7 +20,7 @@ describe('moving between pages', () => {
   it('names the browser tab after the page', async () => {
     renderApp();
     await screen.findByRole('link', { name: 'Bắt đầu trận đấu' });
-    expect(document.title).toBe('日本語クイズバトル — Japanese Quiz Battle');
+    await waitFor(() => expect(document.title).toBe('日本語クイズバトル — Japanese Quiz Battle'));
 
     fireEvent.click(screen.getByRole('link', { name: 'Cài đặt' }));
     await waitFor(() => expect(document.title).toBe('Cài đặt — Japanese Quiz Battle'));

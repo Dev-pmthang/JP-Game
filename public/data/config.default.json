@@ -20,7 +20,8 @@
     "speedBonus": 100,
     "wrongAnswerPenalty": 30,
     "timeoutPenalty": 30,
-    "criticalChance": 0.1,
+    "criticalChance": 0,
+    "specialEvery": 3,
     "criticalMultiplier": 1.5,
     "comboStep": 0.1,
     "comboMaxMultiplier": 2

@@ -43,6 +43,8 @@ afterEach(() => {
 const open = (seed = 7) => renderApp({ path: '/versus', clock, storage, peerLink: link, seed });
 const battleState = (): string | null => screen.getByTestId('battle').getAttribute('data-battle-state');
 const versusStatus = (): string | null => screen.getByTestId('battle').getAttribute('data-versus-status');
+/** Both arenas have reported ready. The page's own report comes from an effect, a moment after it is shown. */
+const running = () => waitFor(() => expect(versusStatus()).toBe('running'));
 const questionId = (): string => screen.getByTestId('question-text').getAttribute('data-question-id') ?? '';
 const correctOf = (id: string) => questionsById.get(id)?.correctAnswer ?? 'A';
 const wrongOf = (id: string) => (correctOf(id) === 'A' ? 'B' : 'A');
@@ -191,7 +193,7 @@ describe('hosting a battle', () => {
     expect(screen.queryByRole('button', { name: 'Tạm dừng' })).toBeNull();
 
     act(() => guest.stageReady());
-    expect(versusStatus()).toBe('running');
+    await running();
     clock.advance(1500);
     expect(battleState()).toBe('questionActive');
     expect(guest.getSnapshot().question?.question.id).toBe(questionId());
@@ -202,6 +204,7 @@ describe('hosting a battle', () => {
   it("applies both players' answers: the guest's blow lands here, and the host's own answer is shown as feedback", async () => {
     const guest = await hostWithGuest();
     act(() => guest.stageReady());
+    await running();
     clock.advance(1500);
     const id = questionId();
 
@@ -223,6 +226,7 @@ describe('hosting a battle', () => {
     await storage.settings.save(config);
     const guest = await hostWithGuest();
     act(() => guest.stageReady());
+    await running();
     clock.advance(1500);
 
     clickAnswer(correctOf(questionId()));
@@ -243,6 +247,7 @@ describe('hosting a battle', () => {
   it('says so when the guest is lost, counts nothing, and returns to the lobby', async () => {
     const guest = await hostWithGuest();
     act(() => guest.stageReady());
+    await running();
     clock.advance(1500);
 
     act(() => guest.leave());
@@ -272,6 +277,7 @@ describe('joining a battle', () => {
     const host = await joinRoom();
     expect(screen.getByText('Ren (Bạn)')).toBeTruthy();
     act(() => host.stageReady());
+    await running();
     clock.advance(1500);
     expect(battleState()).toBe('questionActive');
     const id = questionId();
@@ -286,6 +292,7 @@ describe('joining a battle', () => {
   it('shows a defeat as a defeat, records it, and offers another battle', async () => {
     const host = await joinRoom(makeConfig({ battle: { playerHP: 60 } }));
     act(() => host.stageReady());
+    await running();
     clock.advance(1500);
 
     act(() => host.answer(correctOf(questionId())));
@@ -302,6 +309,7 @@ describe('joining a battle', () => {
   it('says so when the host is lost', async () => {
     const host = await joinRoom();
     act(() => host.stageReady());
+    await running();
     clock.advance(1500);
     act(() => host.leave());
     expect(versusStatus()).toBe('disconnected');

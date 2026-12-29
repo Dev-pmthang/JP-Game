@@ -9,6 +9,7 @@ import { useAppStore } from '../application/store/appStore';
 import { createVersusBattle } from '../application/use-cases/createVersusBattle';
 import { awaitHello, GuestSession, HostSession, requestStart, VersusRejected, type VersusSession } from '../application/versus/sessions';
 import { BattleHud } from '../components/battle/BattleHud';
+import { SkillCallout, type Callout } from '../components/battle/SkillCallout';
 import { NeonButton } from '../components/common/NeonButton';
 import { PageShell } from '../components/common/PageShell';
 import { QuizPanel } from '../components/quiz/QuizPanel';
@@ -328,7 +329,15 @@ function VersusArena({ match, onLeave }: { match: Match; onLeave(): void }) {
     [session],
   );
 
-  useEffect(() => session.onCue((cue) => stageRef.current?.handleEvent(cue)), [session]);
+  const [callout, setCallout] = useState<Callout | null>(null);
+  useEffect(
+    () =>
+      session.onCue((cue) => {
+        stageRef.current?.handleEvent(cue);
+        if (cue.type === 'answerResolved') setCallout((last) => ({ hit: cue.resolution.hit, id: (last?.id ?? 0) + 1 }));
+      }),
+    [session],
+  );
   useEffect(
     () =>
       session.onFinished((result) => {
@@ -371,6 +380,7 @@ function VersusArena({ match, onLeave }: { match: Match; onLeave(): void }) {
             onStatusChange={onStageStatus}
             onAttackAnimationComplete={() => session.animationComplete()}
           />
+          <SkillCallout callout={callout} />
           {ending && (
             <p
               data-testid="ending"

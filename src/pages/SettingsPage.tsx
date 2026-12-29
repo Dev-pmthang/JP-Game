@@ -33,6 +33,7 @@ const NUMBER_FIELDS: readonly NumberField[] = [
   { section: 'damage', key: 'maxDamage', min: 1, step: 5 },
   { section: 'damage', key: 'wrongAnswerPenalty', min: 0, step: 5 },
   { section: 'damage', key: 'timeoutPenalty', min: 0, step: 5 },
+  { section: 'damage', key: 'specialEvery', min: 0, step: 1 },
   { section: 'damage', key: 'criticalChance', min: 0, step: 0.01 },
   { section: 'damage', key: 'criticalMultiplier', min: 1, step: 0.1 },
   { section: 'damage', key: 'comboStep', min: 0, step: 0.05 },
