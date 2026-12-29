@@ -49,8 +49,8 @@ test('a full battle: menu → fighters → questions → victory → results →
   const start = page.getByRole('button', { name: 'Vào sân đấu' });
   await expect(start).toBeDisabled();
   const groups = page.getByRole('radiogroup');
-  await groups.nth(0).getByRole('radio', { name: /Akari/ }).click();
-  await groups.nth(1).getByRole('radio', { name: /Ren/ }).click();
+  await groups.nth(0).getByRole('radio', { name: /Momo/ }).click();
+  await groups.nth(1).getByRole('radio', { name: /Yuki/ }).click();
   await expect(start).toBeEnabled();
   await start.click();
 

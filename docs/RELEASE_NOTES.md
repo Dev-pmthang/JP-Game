@@ -1,5 +1,14 @@
 # Release notes
 
+## 1.3.0 — 2026-12-29
+
+The fighters are now Momo and Yuki, shown from illustrations in front of a shrine at dusk, and each has an ultimate move.
+
+- **Momo**, a swordswoman, and **Yuki**, a mage, replace the two fighters that were drawn by code.
+- Every third correct answer in a row is a skill (Kỹ năng); every fifth is the ultimate (Ulti). Both are critical hits. A wrong answer starts the count again.
+- Both numbers can be changed, or set to 0 to switch them off, under Settings.
+- If you had chosen a fighter before this version, choose again: the old fighters no longer exist.
+
 ## 1.2.0 — 2026-12-29
 
 ### Special moves and fighters

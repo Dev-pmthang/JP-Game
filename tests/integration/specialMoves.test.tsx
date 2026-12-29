@@ -11,12 +11,13 @@ const stage = vi.hoisted(() => ({
   events: [] as BattleEvent[],
   finishAnimation: (): void => undefined,
   fail: false,
+  /** How many times a stage has been set up. */
 }));
 
-vi.mock('../../src/game/PhaserStage', async () => {
+vi.mock('../../src/game/BattleStage', async () => {
   const { useEffect } = await import('react');
   return {
-    PhaserStage: (props: {
+    BattleStage: (props: {
       label: string;
       onStatusChange?: (status: string, handle: unknown) => void;
       onAttackAnimationComplete?: () => void;
@@ -36,7 +37,7 @@ let clock: ManualClock;
 
 beforeEach(() => {
   resetApp();
-  useAppStore.setState({ selection: { playerId: 'akari', opponentId: 'ren' } });
+  useAppStore.setState({ selection: { playerId: 'momo', opponentId: 'yuki' } });
   stage.events = [];
   stage.fail = false;
   clock = manualClock();
@@ -52,6 +53,7 @@ const correctId = (): string =>
   questionsById.get(screen.getByTestId('question-text').getAttribute('data-question-id') ?? '')?.correctAnswer ?? '';
 const wrongId = (): string => ['A', 'B', 'C', 'D'].find((id) => id !== correctId()) ?? '';
 const meter = (): number => Number(screen.getByTestId('special-meter').getAttribute('aria-valuenow'));
+const litPips = (testId: string): number => screen.getByTestId(testId).querySelectorAll('[data-lit="true"]').length;
 const callout = (): HTMLElement | null => screen.queryByTestId('skill-callout');
 const lastHit = () => {
   const event = stage.events.filter((candidate) => candidate.type === 'answerResolved').at(-1);
@@ -73,18 +75,20 @@ function answer(correctly: boolean): void {
   fireEvent.click(screen.getByRole('button', { name: /Tiếp tục/ }));
 }
 
-describe('special moves in a battle', () => {
-  it('names each move as it is used and fills the meter towards the special move', async () => {
+describe('moves in a battle', () => {
+  it('names each move as it is used and fills the meters towards the skill and the ultimate', async () => {
     await openBattle();
     expect(meter()).toBe(0);
     expect(screen.getByTestId('special-meter').getAttribute('aria-valuemax')).toBe('3');
+    expect(screen.getByTestId('ultimate-meter').getAttribute('aria-valuemax')).toBe('5');
     expect(callout()).toBeNull();
 
     answer(true);
     expect(meter()).toBe(1);
-    expect(callout()?.textContent).toContain('Hỏa trảm');
-    expect(callout()?.getAttribute('data-special')).toBe('false');
-    expect(callout()?.textContent).not.toContain('Chiêu đặc biệt!');
+    expect(litPips('special-meter')).toBe(1);
+    expect(callout()?.textContent).toContain('Anh Đào Trảm');
+    expect(callout()?.getAttribute('data-tier')).toBe('normal');
+    expect(callout()?.textContent).not.toContain('Kỹ năng!');
     expect(lastHit().critical).toBe(false);
 
     answer(true);
@@ -92,21 +96,31 @@ describe('special moves in a battle', () => {
 
     answer(true);
     expect(meter()).toBe(3);
-    expect(callout()?.textContent).toContain('Chiêu đặc biệt!');
-    expect(callout()?.textContent).toContain('Hồng liên thập tự trảm');
+    expect(litPips('special-meter')).toBe(3);
+    expect(callout()?.textContent).toContain('Kỹ năng!');
+    expect(callout()?.textContent).toContain('Sóng Kiếm Hoa Vũ');
     // The Japanese name is shown without its reading marks.
-    expect(callout()?.querySelector('[lang="ja"]')?.textContent).toBe('紅蓮十字斬り');
-    expect(callout()?.getAttribute('data-special')).toBe('true');
+    expect(callout()?.querySelector('[lang="ja"]')?.textContent).toBe('花吹雪の剣波');
+    expect(callout()?.getAttribute('data-tier')).toBe('special');
     expect(lastHit()).toMatchObject({ critical: true, combo: 3, attacker: 'left' });
-    expect(lastHit().skill?.id).toBe('crimson_cross');
+    expect(lastHit().skill?.id).toBe('petal_blade_wave');
 
-    // The fourth answer starts on the next special.
+    // The fourth answer starts on the next skill and is one short of the ultimate.
     answer(true);
     expect(meter()).toBe(1);
-    expect(lastHit().skill?.id).toBe('flame_slash');
+    expect(litPips('ultimate-meter')).toBe(4);
+    expect(lastHit().skill?.id).toBe('sakura_slash');
+
+    answer(true);
+    expect(litPips('ultimate-meter')).toBe(5);
+    expect(callout()?.textContent).toContain('Ulti!');
+    expect(callout()?.textContent).toContain('Thập Tự Anh Đào Trảm');
+    expect(callout()?.getAttribute('data-tier')).toBe('ultimate');
+    expect(lastHit()).toMatchObject({ critical: true, combo: 5 });
+    expect(lastHit().skill?.id).toBe('cherry_cross_slash');
   });
 
-  it('empties the meter on a wrong answer and does not announce the opponent\'s penalty blow as a move', async () => {
+  it('empties the meters on a wrong answer and does not announce the opponent\'s penalty blow as a move', async () => {
     await openBattle();
     answer(true);
     answer(true);
@@ -114,7 +128,10 @@ describe('special moves in a battle', () => {
 
     answer(false);
     expect(meter()).toBe(0);
+    expect(litPips('ultimate-meter')).toBe(0);
     expect(lastHit().kind).toBe('penalty');
+    // The opponent strikes back with their ordinary move.
+    expect(lastHit().skill?.id).toBe('violet_ray');
     expect(callout()).toBeNull();
   });
 
@@ -125,13 +142,20 @@ describe('special moves in a battle', () => {
     await waitFor(() => expect(callout()).toBeNull(), { timeout: CALLOUT_MS + 1500 });
   });
 
-  it('shows no meter when special moves are switched off', async () => {
-    await openBattle({ repository: withConfig({ damage: { specialEvery: 0 } }) });
+  it('shows no meters when skills and ultimates are switched off', async () => {
+    await openBattle({ repository: withConfig({ damage: { specialEvery: 0, ultimateEvery: 0 } }) });
     expect(screen.queryByTestId('special-meter')).toBeNull();
-    answer(true);
-    answer(true);
-    answer(true);
+    expect(screen.queryByTestId('ultimate-meter')).toBeNull();
+    for (let index = 0; index < 5; index += 1) answer(true);
     expect(lastHit().critical).toBe(false);
+    expect(lastHit().skill?.id).toBe('sakura_slash');
+  });
+
+  it('moves on at once after an answer when the stage has failed', async () => {
+    stage.fail = true;
+    await openBattle();
+    fireEvent.click(answerButton(correctId()));
+    await waitFor(() => expect(screen.getByTestId('battle').getAttribute('data-battle-state')).toBe('feedback'));
   });
 });
 
@@ -149,39 +173,49 @@ describe('the fighters page', () => {
     expect(await screen.findByRole('heading', { name: 'Đấu sĩ & chiêu thức' })).toBeTruthy();
   });
 
-  it('lists the moves of the chosen fighter and says when each is used', async () => {
+  it('lists the moves of the chosen fighter by kind and says when each is used', async () => {
     await openFighters();
     const fighters = within(screen.getByRole('radiogroup', { name: 'Chọn đấu sĩ để xem' })).getAllByRole('radio');
     expect(fighters.map((radio) => radio.getAttribute('aria-checked'))).toEqual(['true', 'false']);
+    // Each fighter is shown by their own picture.
+    expect(fighters[0]?.querySelector('img')?.getAttribute('src')).toBe('characters/momo/portrait.png');
 
-    const moves = within(screen.getByRole('region', { name: 'Chiêu thức của Akari' })).getAllByRole('listitem');
-    expect(moves).toHaveLength(2);
-    expect(moves[0]?.textContent).toContain('Hỏa trảm');
+    const moves = within(screen.getByRole('region', { name: 'Chiêu thức của Momo' })).getAllByRole('listitem');
+    expect(moves.map((item) => item.getAttribute('data-tier'))).toEqual(['normal', 'special', 'ultimate']);
+    expect(moves[0]?.textContent).toContain('Anh Đào Trảm');
+    expect(moves[0]?.textContent).toContain('Đánh thường');
     expect(moves[0]?.textContent).toContain('Dùng mỗi khi bạn trả lời đúng.');
-    expect(moves[1]?.textContent).toContain('Hồng liên thập tự trảm');
-    expect(moves[1]?.textContent).toContain('Đặc biệt');
+    expect(moves[1]?.textContent).toContain('Sóng Kiếm Hoa Vũ');
     expect(moves[1]?.textContent).toContain('Sức mạnh ×1.15');
     expect(moves[1]?.textContent).toContain('mỗi câu đúng thứ 3 liên tiếp (thứ 3, 6, 9…)');
+    expect(moves[2]?.textContent).toContain('Thập Tự Anh Đào Trảm');
+    expect(moves[2]?.textContent).toContain('Ulti');
+    expect(moves[2]?.textContent).toContain('Sức mạnh ×1.4');
+    expect(moves[2]?.textContent).toContain('mỗi câu đúng thứ 5 liên tiếp (thứ 5, 10, 15…)');
 
     fireEvent.click(fighters[1] as HTMLElement);
-    const other = within(await screen.findByRole('region', { name: 'Chiêu thức của Ren' })).getAllByRole('listitem');
-    expect(other.map((item) => item.textContent?.includes('Lôi tiễn') || item.textContent?.includes('Vương miện lôi thần'))).toEqual([true, true]);
+    const other = within(await screen.findByRole('region', { name: 'Chiêu thức của Yuki' })).getAllByRole('listitem');
+    expect(other.map((item) => item.querySelector('span')?.textContent)).toEqual([
+      'Tử Quang Tiễn',
+      'Tinh Tú Thuật',
+      'Nguyệt Khuyết Tinh Bạo',
+    ]);
   });
 
   it('plays a move on the stage without any damage, and waits for it to finish before the next', async () => {
     await openFighters();
-    fireEvent.click(tryButton('Hồng liên thập tự trảm'));
+    fireEvent.click(tryButton('Thập Tự Anh Đào Trảm'));
 
     expect(lastHit()).toMatchObject({ kind: 'attack', attacker: 'left', target: 'right', critical: true, damage: 0, hpLost: 0, ko: false });
-    expect(lastHit().skill?.id).toBe('crimson_cross');
-    expect(callout()?.textContent).toContain('Hồng liên thập tự trảm');
-    expect(tryButton('Hỏa trảm').disabled).toBe(true);
-    fireEvent.click(tryButton('Hỏa trảm'));
+    expect(lastHit().skill).toMatchObject({ id: 'cherry_cross_slash', trigger: 'ultimate' });
+    expect(callout()?.textContent).toContain('Thập Tự Anh Đào Trảm');
+    expect(tryButton('Anh Đào Trảm').disabled).toBe(true);
+    fireEvent.click(tryButton('Anh Đào Trảm'));
     expect(stage.events).toHaveLength(1);
 
     act(() => stage.finishAnimation());
-    expect(tryButton('Hỏa trảm').disabled).toBe(false);
-    fireEvent.click(tryButton('Hỏa trảm'));
+    expect(tryButton('Anh Đào Trảm').disabled).toBe(false);
+    fireEvent.click(tryButton('Anh Đào Trảm'));
     expect(stage.events).toHaveLength(2);
     expect(lastHit()).toMatchObject({ critical: false, damage: 0 });
   });
@@ -191,14 +225,16 @@ describe('the fighters page', () => {
     renderApp({ path: '/fighters', clock });
     await screen.findByRole('heading', { name: 'Đấu sĩ & chiêu thức' });
     expect(await screen.findByText(/Cần sân đấu để thử chiêu/)).toBeTruthy();
-    expect(tryButton('Hỏa trảm').disabled).toBe(true);
+    expect(tryButton('Anh Đào Trảm').disabled).toBe(true);
   });
 
-  it('follows the player\'s own setting for how often the special move comes', async () => {
-    renderApp({ path: '/fighters', clock, repository: withConfig({ damage: { specialEvery: 5 } }) });
-    expect(await screen.findByText(/mỗi câu đúng thứ 5 liên tiếp \(thứ 5, 10, 15…\)/)).toBeTruthy();
+  it('follows the player\'s own settings for how often skills and ultimates come', async () => {
+    renderApp({ path: '/fighters', clock, repository: withConfig({ damage: { specialEvery: 4, ultimateEvery: 7 } }) });
+    expect(await screen.findByText(/mỗi câu đúng thứ 4 liên tiếp \(thứ 4, 8, 12…\)/)).toBeTruthy();
+    expect(screen.getByText(/mỗi câu đúng thứ 7 liên tiếp \(thứ 7, 14, 21…\)/)).toBeTruthy();
     cleanup();
-    renderApp({ path: '/fighters', clock, repository: withConfig({ damage: { specialEvery: 0, criticalChance: 0.2 } }) });
+    renderApp({ path: '/fighters', clock, repository: withConfig({ damage: { specialEvery: 0, ultimateEvery: 0, criticalChance: 0.2 } }) });
     expect(await screen.findByText('Dùng khi ra đòn chí mạng.')).toBeTruthy();
+    expect(screen.getByText('Đang tắt trong Cài đặt.')).toBeTruthy();
   });
 });

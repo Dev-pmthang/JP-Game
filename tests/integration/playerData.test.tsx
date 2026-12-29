@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AppStorage } from '../../src/application/ports/Storage';
 import { serializeConfig } from '../../src/application/services/configFile';
@@ -11,12 +11,19 @@ import { PRACTICE_LENGTH } from '../../src/pages/PracticePage';
 import { makeConfig } from '../unit/helpers/battleFixture';
 import { manualClock, questionsById, renderApp, resetApp, workingStorage, type ManualClock } from './helpers/app';
 
-// Phaser needs a real canvas. Here the stage only has to report that it is ready.
-vi.mock('../../src/game/PhaserStage', async () => {
+// The stage needs a real browser. Here it only reports that it is ready, and
+// lets the test say when the animation of a blow has finished.
+const stage = vi.hoisted(() => ({ finishAnimation: (): void => undefined }));
+vi.mock('../../src/game/BattleStage', async () => {
   const { useEffect } = await import('react');
   return {
-    PhaserStage: (props: { label: string; onStatusChange?: (status: string, handle: unknown) => void }) => {
+    BattleStage: (props: {
+      label: string;
+      onStatusChange?: (status: string, handle: unknown) => void;
+      onAttackAnimationComplete?: () => void;
+    }) => {
       useEffect(() => {
+        stage.finishAnimation = () => props.onAttackAnimationComplete?.();
         props.onStatusChange?.('ready', { handleEvent: () => undefined, destroy: () => undefined });
         // eslint-disable-next-line react-hooks/exhaustive-deps
       }, []);
@@ -65,12 +72,13 @@ const clickAnswer = (correctly: boolean): string => {
 
 /** Plays a battle that is lost on the first wrong answer, through to the results screen. */
 async function loseABattle(): Promise<string> {
-  useAppStore.setState({ selection: { playerId: 'akari', opponentId: 'ren' } });
+  useAppStore.setState({ selection: { playerId: 'momo', opponentId: 'yuki' } });
   open('/battle');
   await waitFor(() => expect(screen.getByTestId('battle').getAttribute('data-battle-state')).toBe('preparing'));
   clock.advance(1500);
   const missed = clickAnswer(false);
-  clock.advance(900 + RESULT_DELAY_MS);
+  act(() => stage.finishAnimation());
+  clock.advance(RESULT_DELAY_MS);
   await screen.findByTestId('result-headline');
   return missed;
 }
@@ -99,7 +107,8 @@ describe('settings', () => {
     expect(field(/^Máu của bạn/).value).toBe('1000');
     expect(field(/^Thời gian mỗi câu/).value).toBe('15');
     expect(field(/^Tỉ lệ chí mạng/).value).toBe('0');
-    expect(field(/^Chiêu đặc biệt sau mỗi/).value).toBe('3');
+    expect(field(/^Kỹ năng sau mỗi/).value).toBe('3');
+    expect(field(/^Ulti sau mỗi/).value).toBe('5');
     expect((screen.getByLabelText('Độ khó') as HTMLSelectElement).value).toBe('normal');
     expect(status()).toBe('Đang dùng cài đặt mặc định.');
   });
@@ -236,12 +245,12 @@ describe('settings', () => {
 describe('saved settings in a battle', () => {
   it('are used from the first moment, after a reload', async () => {
     await storage.settings.save(makeConfig({ difficulty: 'custom', battle: { playerHP: 500, enemyHP: 200, questionTimeout: 8, duration: 60 } }));
-    useAppStore.setState({ selection: { playerId: 'akari', opponentId: 'ren' } });
+    useAppStore.setState({ selection: { playerId: 'momo', opponentId: 'yuki' } });
     open('/battle');
     await waitFor(() => expect(screen.getByTestId('battle').getAttribute('data-battle-state')).toBe('preparing'));
 
     expect(screen.getByTestId('player-hp').textContent).toBe('500 / 500');
-    // Ren's HP multiplier of 1.1 still applies on top.
+    // Yuki's HP multiplier of 1.1 still applies on top.
     expect(screen.getByTestId('opponent-hp').textContent).toBe('220 / 220');
     expect(screen.getByTestId('battle-clock').textContent).toBe('1:00');
     clock.advance(1500);
@@ -254,7 +263,7 @@ describe('saved settings in a battle', () => {
     ['none', false, false],
   ] as const)('feedback "%s": explanation during the battle %s, on the results screen %s', async (feedback, duringBattle, onResults) => {
     await storage.settings.save(makeConfig({ battle: { playerHP: 30 }, learning: { feedback } }));
-    useAppStore.setState({ selection: { playerId: 'akari', opponentId: 'ren' } });
+    useAppStore.setState({ selection: { playerId: 'momo', opponentId: 'yuki' } });
     open('/battle');
     await waitFor(() => expect(screen.getByTestId('battle').getAttribute('data-battle-state')).toBe('preparing'));
     clock.advance(1500);
@@ -264,7 +273,8 @@ describe('saved settings in a battle', () => {
     expect(panel.textContent).toContain('Đáp án đúng');
     expect(panel.textContent?.includes('Giải thích:')).toBe(duringBattle);
 
-    clock.advance(900 + RESULT_DELAY_MS);
+    act(() => stage.finishAnimation());
+  clock.advance(RESULT_DELAY_MS);
     fireEvent.click(await screen.findByRole('button', { name: 'Xem lại 1 câu sai' }));
     const item = screen.getByRole('listitem');
     expect(item.textContent).toContain('Đáp án đúng');
@@ -279,7 +289,7 @@ describe('progress', () => {
 
     await waitFor(async () => expect(await storage.progress.listBattles()).toHaveLength(1));
     const [record] = await storage.progress.listBattles();
-    expect(record).toMatchObject({ playerId: 'akari', opponentId: 'ren', outcome: 'defeat', reason: 'ko', questions: 1, correct: 0, incorrect: 1 });
+    expect(record).toMatchObject({ playerId: 'momo', opponentId: 'yuki', outcome: 'defeat', reason: 'ko', questions: 1, correct: 0, incorrect: 1 });
     expect(Number.isNaN(Date.parse(record?.finishedAt ?? ''))).toBe(false);
     await waitFor(async () =>
       expect(await storage.progress.listQuestionProgress()).toMatchObject([{ questionId: missed, incorrect: 1, streak: 0 }]),
@@ -287,12 +297,12 @@ describe('progress', () => {
   });
 
   it('an abandoned battle is not recorded', async () => {
-    useAppStore.setState({ selection: { playerId: 'akari', opponentId: 'ren' } });
+    useAppStore.setState({ selection: { playerId: 'momo', opponentId: 'yuki' } });
     open('/battle');
     await waitFor(() => expect(screen.getByTestId('battle').getAttribute('data-battle-state')).toBe('preparing'));
     clock.advance(1500);
     clickAnswer(false);
-    clock.advance(900);
+    act(() => stage.finishAnimation());
     fireEvent.click(screen.getByRole('button', { name: 'Tạm dừng' }));
     fireEvent.click(screen.getByRole('button', { name: 'Bỏ trận' }));
     await screen.findByRole('heading', { name: 'Chọn đấu sĩ' });
@@ -314,11 +324,11 @@ describe('progress', () => {
   });
 
   it('shows totals and recent battles, newest first', async () => {
-    const battle = { finishedAt: AT, playerId: 'akari', opponentId: 'ren', reason: 'ko' as const, rounds: 8, playerHp: 500, playerMaxHp: 1000,
+    const battle = { finishedAt: AT, playerId: 'momo', opponentId: 'yuki', reason: 'ko' as const, rounds: 8, playerHp: 500, playerMaxHp: 1000,
       opponentHp: 0, opponentMaxHp: 1100, questions: 8, correct: 6, incorrect: 1, timeouts: 1, averageResponseMs: 2000, maxCombo: 4,
       criticals: 0, damageDealt: 1100, damageTaken: 60 };
     await storage.progress.saveBattle({ ...battle, outcome: 'victory' });
-    await storage.progress.saveBattle({ ...battle, outcome: 'defeat', playerId: 'ren', opponentId: 'akari', questions: 2, correct: 0, incorrect: 2, timeouts: 0, maxCombo: 0 });
+    await storage.progress.saveBattle({ ...battle, outcome: 'defeat', playerId: 'yuki', opponentId: 'momo', questions: 2, correct: 0, incorrect: 2, timeouts: 0, maxCombo: 0 });
     await storage.progress.recordAnswers([{ questionId: 'N5_G01', outcome: 'incorrect' }], AT);
     open('/progress');
 
@@ -334,7 +344,7 @@ describe('progress', () => {
     const rows = within(screen.getByTestId('battle-history')).getAllByRole('listitem').map((row) => row.textContent ?? '');
     expect(rows).toHaveLength(2);
     expect(rows[0]).toContain('Thất bại');
-    expect(rows[0]).toContain('Ren đấu Akari');
+    expect(rows[0]).toContain('Yuki đấu Momo');
     expect(rows[0]).toContain('0/2 câu đúng');
     expect(rows[1]).toContain('Chiến thắng!');
     expect(rows[1]).toContain('6/8 câu đúng');

@@ -81,7 +81,7 @@ export function makeBattle(options: BattleFixtureOptions = {}): BattleFixture {
     ...options.config,
     battle: { shuffleAnswers: false, ...options.config?.battle },
     // The older tests were written for random criticals only; tests of the specials switch them on.
-    damage: { criticalChance: 0.1, specialEvery: 0, ...options.config?.damage },
+    damage: { criticalChance: 0.1, specialEvery: 0, ultimateEvery: 0, ...options.config?.damage },
   });
   const quiz = new QuizManager(options.questions ?? makeQuestions(8), {
     rng: createRng(1),

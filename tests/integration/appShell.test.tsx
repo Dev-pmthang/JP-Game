@@ -6,8 +6,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ErrorBoundary } from '../../src/components/common/ErrorBoundary';
 import { renderApp, resetApp } from './helpers/app';
 
-vi.mock('../../src/game/PhaserStage', () => ({
-  PhaserStage: (props: { label: string }) => <div role="img" aria-label={props.label} />,
+vi.mock('../../src/game/BattleStage', () => ({
+  BattleStage: (props: { label: string }) => <div role="img" aria-label={props.label} />,
 }));
 
 beforeEach(() => resetApp());

@@ -50,10 +50,16 @@ function reject(reason: CommandRejection): { ok: false; reason: CommandRejection
   return { ok: false, reason };
 }
 
+/** True on every `every`-th answer of a streak; never when `every` is 0. */
+function isMilestone(combo: number, every: number): boolean {
+  return every > 0 && combo > 0 && combo % every === 0;
+}
+
 /** The skill used for a hit: a matching special one if the character has it, otherwise the normal one. */
-export function pickSkill(skills: readonly Skill[], critical: boolean, combo: number): Skill | null {
+export function pickSkill(skills: readonly Skill[], critical: boolean, combo: number, ultimate = false): Skill | null {
   const byTrigger = (trigger: Skill['trigger']) => skills.find((skill) => skill.trigger === trigger);
   return (
+    (ultimate ? byTrigger('ultimate') : undefined) ??
     (critical ? byTrigger('critical') : undefined) ??
     (combo >= 3 ? byTrigger('combo') : undefined) ??
     byTrigger('normal') ??
@@ -312,9 +318,11 @@ export class BattleManager {
       // Rolled on every correct answer, whether or not it decides anything, so the stream stays in step.
       const lucky = rollCritical(this.rng, this.config.damage);
       const { specialEvery } = this.config.damage;
-      const critical = lucky || (specialEvery > 0 && me.combo % specialEvery === 0);
+      // An ultimate is a critical hit too; a fighter without one is not affected by the setting.
+      const ultimate = isMilestone(me.combo, this.ultimateEveryFor(me.skills));
+      const critical = ultimate || lucky || isMilestone(me.combo, specialEvery);
       if (critical) me.stats.criticals += 1;
-      const skill = pickSkill(me.skills, critical, me.combo);
+      const skill = pickSkill(me.skills, critical, me.combo, ultimate);
       const { damage } = calculateDamage(
         {
           remainingMs: this.questionRemainingMs,
@@ -386,6 +394,11 @@ export class BattleManager {
     };
   }
 
+  /** The ultimate setting as it applies to a fighter: 0 for one that has no ultimate move. */
+  private ultimateEveryFor(skills: readonly Skill[]): number {
+    return skills.some((skill) => skill.trigger === 'ultimate') ? this.config.damage.ultimateEvery : 0;
+  }
+
   private finishQuestion(): void {
     this.transition('answerResolving');
     this.transition('attackAnimation');
@@ -443,6 +456,7 @@ export class BattleManager {
       hp: side.hp,
       maxHp: side.maxHp,
       combo: side.combo,
+      ultimateEvery: this.ultimateEveryFor(side.skills),
       controller: side.controller,
       answers: side.answers,
       stats: { ...side.stats, responseTimesMs: [...side.stats.responseTimesMs] },

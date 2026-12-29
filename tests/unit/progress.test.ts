@@ -74,11 +74,11 @@ describe('battle record', () => {
   }
 
   it('keeps the outcome and figures of a finished battle, and is valid for storage', () => {
-    const record = toBattleRecord(finishedBattle(), 'akari', 'ren', AT);
+    const record = toBattleRecord(finishedBattle(), 'momo', 'yuki', AT);
     expect(record).toMatchObject({
       finishedAt: AT,
-      playerId: 'akari',
-      opponentId: 'ren',
+      playerId: 'momo',
+      opponentId: 'yuki',
       outcome: 'victory',
       reason: 'ko',
       rounds: 3,

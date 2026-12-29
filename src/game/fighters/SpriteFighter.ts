@@ -6,6 +6,9 @@ import type { AttackOptions, FighterView } from './FighterView';
 
 /** Height a fighter is drawn at when the stage scale is 1, matching the procedural fighters. */
 const HEIGHT_AT_SCALE_1 = 220;
+/** A close-up is drawn taller, and starts below the ground line so that it rises from the edge of the arena. */
+const BUST_HEIGHT_AT_SCALE_1 = 270;
+const BUST_SINK = 31;
 
 /** The texture a side's sheet is loaded under. */
 export function sheetKey(side: SideId): string {
@@ -17,6 +20,8 @@ export function sheetKey(side: SideId): string {
  * frames, drawn facing right with the feet at the bottom centre of each frame.
  * States the artwork does not supply are helped out with movement, so a sheet
  * of three frames (ready, striking, struck) already plays a whole battle.
+ * Artwork framed as a close-up (`framing: "bust"`) is drawn larger and
+ * without a shadow, and a fallen fighter is dimmed instead of toppled.
  */
 export class SpriteFighter implements FighterView {
   private readonly root: Phaser.GameObjects.Container;
@@ -26,6 +31,9 @@ export class SpriteFighter implements FighterView {
   private tweens: Phaser.Tweens.BaseTween[] = [];
   private home = { x: 0, y: 0, scale: 1 };
   private ended = false;
+  private readonly bust: boolean;
+  /** Where the sprite rests inside its container. */
+  private readonly restY: number;
   readonly ranged: boolean;
 
   constructor(
@@ -37,6 +45,8 @@ export class SpriteFighter implements FighterView {
     this.facing = side === 'left' ? 1 : -1;
     this.ranged = visual.style.weapon === 'staff';
     this.key = sheetKey(side);
+    this.bust = visual.framing === 'bust';
+    this.restY = this.bust ? BUST_SINK : 0;
 
     // The file may hold fewer frames than the data promises; never ask for one that is not there.
     const frameCount = scene.textures.get(this.key).frameTotal - 1;
@@ -52,11 +62,14 @@ export class SpriteFighter implements FighterView {
       });
     }
 
-    const shadow = scene.add.graphics();
-    shadow.fillStyle(0x000000, 0.5).fillEllipse(0, 3, 110, 18);
-    this.sprite = scene.add.sprite(0, 0, this.key, 0).setOrigin(0.5, 1);
-    this.sprite.setScale(HEIGHT_AT_SCALE_1 / plan.frameHeight);
-    this.root = scene.add.container(0, 0, [shadow, this.sprite]);
+    this.sprite = scene.add.sprite(0, this.restY, this.key, 0).setOrigin(0.5, 1);
+    this.sprite.setScale((this.bust ? BUST_HEIGHT_AT_SCALE_1 : HEIGHT_AT_SCALE_1) / plan.frameHeight);
+    this.root = scene.add.container(0, 0, [this.sprite]);
+    if (!this.bust) {
+      const shadow = scene.add.graphics();
+      shadow.fillStyle(0x000000, 0.5).fillEllipse(0, 3, 110, 18);
+      this.root.addAt(shadow, 0);
+    }
     this.playIdle();
   }
 
@@ -77,7 +90,7 @@ export class SpriteFighter implements FighterView {
     // A single still frame is given a slow breath, so the fighter is not frozen.
     if (this.plan.clips.idle.start === this.plan.clips.idle.end) {
       this.tweens = [
-        this.scene.tweens.add({ targets: this.sprite, y: -4, duration: 1100, ease: 'Sine.easeInOut', yoyo: true, repeat: -1 }),
+        this.scene.tweens.add({ targets: this.sprite, y: this.restY - 4, duration: 1100, ease: 'Sine.easeInOut', yoyo: true, repeat: -1 }),
       ];
     }
   }
@@ -132,6 +145,14 @@ export class SpriteFighter implements FighterView {
     this.resetPose();
     this.ended = true;
     this.sprite.play(this.animationKey('defeat'));
+    if (this.bust) {
+      // A close-up cannot fall over: it sinks a little and loses its colour.
+      this.sprite.setTint(0x8f8fa3);
+      this.tweens = [
+        this.scene.tweens.add({ targets: this.sprite, alpha: 0.72, y: this.restY + 14, duration: 520, ease: 'Quad.easeOut' }),
+      ];
+      return;
+    }
     // Artwork with its own fallen pose is left to speak for itself.
     if (this.plan.supplied.has('defeat')) return;
     this.tweens = [
@@ -146,7 +167,7 @@ export class SpriteFighter implements FighterView {
     this.ended = true;
     this.sprite.play(this.animationKey('victory'));
     this.tweens = [
-      this.scene.tweens.add({ targets: this.sprite, y: -24, duration: 280, ease: 'Quad.easeOut', yoyo: true, repeat: -1 }),
+      this.scene.tweens.add({ targets: this.sprite, y: this.restY - (this.bust ? 12 : 24), duration: this.bust ? 420 : 280, ease: 'Quad.easeOut', yoyo: true, repeat: -1 }),
     ];
   }
 
@@ -162,7 +183,7 @@ export class SpriteFighter implements FighterView {
   private resetPose(): void {
     this.stopTweens();
     this.root.setX(this.home.x);
-    this.sprite.setPosition(0, 0).setRotation(0).setAlpha(1);
+    this.sprite.setPosition(0, this.restY).setRotation(0).setAlpha(1);
   }
 
   private stopTweens(): void {

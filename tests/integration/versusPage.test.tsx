@@ -11,12 +11,19 @@ import { memoryLink, type MemoryLink } from '../helpers/memoryLink';
 import { makeConfig } from '../unit/helpers/battleFixture';
 import { bundled, manualClock, questionsById, renderApp, resetApp, workingStorage, type ManualClock } from './helpers/app';
 
-// Phaser needs a real canvas. Here the stage only has to report that it is ready.
-vi.mock('../../src/game/PhaserStage', async () => {
+// The stage needs a real browser. Here it only reports that it is ready, and
+// lets the test say when the animation of a blow has finished.
+const stage = vi.hoisted(() => ({ finishAnimation: (): void => undefined }));
+vi.mock('../../src/game/BattleStage', async () => {
   const { useEffect } = await import('react');
   return {
-    PhaserStage: (props: { label: string; onStatusChange?: (status: string, handle: unknown) => void }) => {
+    BattleStage: (props: {
+      label: string;
+      onStatusChange?: (status: string, handle: unknown) => void;
+      onAttackAnimationComplete?: () => void;
+    }) => {
       useEffect(() => {
+        stage.finishAnimation = () => props.onAttackAnimationComplete?.();
         props.onStatusChange?.('ready', { handleEvent: () => undefined, destroy: () => undefined });
         // eslint-disable-next-line react-hooks/exhaustive-deps
       }, []);
@@ -55,7 +62,7 @@ const clickAnswer = (answerId: string): void => {
 };
 
 /** The other player, joining the room this page created. */
-async function joinAsGuest(code: string, characterId = 'ren'): Promise<GuestSession> {
+async function joinAsGuest(code: string, characterId = 'yuki'): Promise<GuestSession> {
   let session!: GuestSession;
   await act(async () => {
     const channel = await link.join(code);
@@ -72,7 +79,7 @@ async function hostRoom(code: string, config = makeConfig()): Promise<{ session(
   let session: HostSession | null = null;
   room.onGuest((channel) => {
     void awaitHello(channel).then(({ characterId }) => {
-      const host = content.characters.find((character) => character.id === 'akari');
+      const host = content.characters.find((character) => character.id === 'momo');
       const guest = content.characters.find((character) => character.id === characterId);
       if (!host || !guest) throw new Error('unknown fighter');
       const battle = createVersusBattle({ host, guest, questions: playableQuestions(content.questionPacks), config, seed: 3 });
@@ -158,7 +165,7 @@ describe('the two-player lobby', () => {
     await joinAsGuest(code);
 
     const late = await link.join(code);
-    await expect(requestStart(late, 'ren')).rejects.toMatchObject({ reason: 'busy' });
+    await expect(requestStart(late, 'yuki')).rejects.toMatchObject({ reason: 'busy' });
   });
 
   it('turns away a guest whose fighter this machine does not know, and keeps waiting', async () => {
@@ -178,7 +185,7 @@ describe('the two-player lobby', () => {
 describe('hosting a battle', () => {
   async function hostWithGuest(): Promise<GuestSession> {
     open();
-    fireEvent.click(await screen.findByRole('radio', { name: /Akari/ }));
+    fireEvent.click(await screen.findByRole('radio', { name: /Momo/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Tạo phòng' }));
     const code = (await screen.findByTestId('room-code')).textContent ?? '';
     const guest = await joinAsGuest(code);
@@ -197,8 +204,8 @@ describe('hosting a battle', () => {
     clock.advance(1500);
     expect(battleState()).toBe('questionActive');
     expect(guest.getSnapshot().question?.question.id).toBe(questionId());
-    expect(guest.getSnapshot().sides.left.characterId).toBe('ren');
-    expect(screen.getByText('Akari (Bạn)')).toBeTruthy();
+    expect(guest.getSnapshot().sides.left.characterId).toBe('yuki');
+    expect(screen.getByText('Momo (Bạn)')).toBeTruthy();
   });
 
   it("applies both players' answers: the guest's blow lands here, and the host's own answer is shown as feedback", async () => {
@@ -210,7 +217,7 @@ describe('hosting a battle', () => {
 
     act(() => guest.answer(correctOf(id)));
     clock.advance(100);
-    const hp = screen.getAllByRole('progressbar').find((bar) => bar.getAttribute('aria-label') === 'Máu của Akari (Bạn)');
+    const hp = screen.getAllByRole('progressbar').find((bar) => bar.getAttribute('aria-label') === 'Máu của Momo (Bạn)');
     expect(Number(hp?.getAttribute('aria-valuenow'))).toBeLessThan(Number(hp?.getAttribute('aria-valuemax')));
     // The guest answering does not answer for the host.
     expect(screen.queryByTestId('feedback')).toBeNull();
@@ -230,7 +237,7 @@ describe('hosting a battle', () => {
     clock.advance(1500);
 
     clickAnswer(correctOf(questionId()));
-    clock.advance(900);
+    act(() => stage.finishAnimation());
     expect(battleState()).toBe('victory');
     expect(screen.getByTestId('ending').textContent).toBe('Chiến thắng!');
     clock.advance(VERSUS_RESULT_DELAY_MS + 100);
@@ -238,9 +245,9 @@ describe('hosting a battle', () => {
     expect((await screen.findByTestId('result-headline')).textContent).toBe('Chiến thắng!');
     expect(screen.getByRole('link', { name: 'Đấu trận khác' }).getAttribute('href')).toBe('/versus');
     expect(screen.queryByRole('link', { name: 'Đấu lại' })).toBeNull();
-    expect(useAppStore.getState().lastBattle).toMatchObject({ mode: 'versus', playerId: 'akari', opponentId: 'ren' });
+    expect(useAppStore.getState().lastBattle).toMatchObject({ mode: 'versus', playerId: 'momo', opponentId: 'yuki' });
     await waitFor(async () => expect(await storage.progress.listBattles()).toHaveLength(1));
-    expect((await storage.progress.listBattles())[0]).toMatchObject({ outcome: 'victory', playerId: 'akari', opponentId: 'ren', correct: 1 });
+    expect((await storage.progress.listBattles())[0]).toMatchObject({ outcome: 'victory', playerId: 'momo', opponentId: 'yuki', correct: 1 });
     expect(guest.getSnapshot().state).toBe('defeat');
   });
 
@@ -266,7 +273,7 @@ describe('joining a battle', () => {
   async function joinRoom(config = makeConfig()) {
     const room = await hostRoom('ABCD23', config);
     open();
-    fireEvent.click(await screen.findByRole('radio', { name: /Ren/ }));
+    fireEvent.click(await screen.findByRole('radio', { name: /Yuki/ }));
     fireEvent.change(screen.getByLabelText('Mã phòng'), { target: { value: 'abcd23' } });
     fireEvent.click(screen.getByRole('button', { name: 'Vào phòng' }));
     await screen.findByTestId('battle');
@@ -275,7 +282,7 @@ describe('joining a battle', () => {
 
   it("plays on the left with this player's own fighter, sends the answer to the host, and shows the host's verdict", async () => {
     const host = await joinRoom();
-    expect(screen.getByText('Ren (Bạn)')).toBeTruthy();
+    expect(screen.getByText('Yuki (Bạn)')).toBeTruthy();
     act(() => host.stageReady());
     await running();
     clock.advance(1500);
@@ -296,14 +303,14 @@ describe('joining a battle', () => {
     clock.advance(1500);
 
     act(() => host.answer(correctOf(questionId())));
-    clock.advance(900);
+    act(() => host.animationComplete());
     expect(battleState()).toBe('defeat');
     expect(screen.getByTestId('ending').textContent).toBe('Thất bại');
     clock.advance(VERSUS_RESULT_DELAY_MS + 100);
 
     expect((await screen.findByTestId('result-headline')).textContent).toBe('Thất bại');
     await waitFor(async () => expect(await storage.progress.listBattles()).toHaveLength(1));
-    expect((await storage.progress.listBattles())[0]).toMatchObject({ outcome: 'defeat', playerId: 'ren', opponentId: 'akari' });
+    expect((await storage.progress.listBattles())[0]).toMatchObject({ outcome: 'defeat', playerId: 'yuki', opponentId: 'momo' });
   });
 
   it('says so when the host is lost', async () => {

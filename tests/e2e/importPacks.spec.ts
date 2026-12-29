@@ -126,9 +126,9 @@ test('an imported pack is corrected, saved, kept across a reload, played, export
   await page.locator('[data-pack-id="pack_n5_starter"]').getByRole('checkbox').uncheck();
   await page.goto('./#/select');
   const groups = page.getByRole('radiogroup');
-  await groups.nth(0).getByRole('radio', { name: /Akari/ }).click();
-  await expect(groups.nth(0).getByRole('radio', { name: /Akari/ })).toContainText('Bộ thử nghiệm (2 câu hỏi)');
-  await groups.nth(1).getByRole('radio', { name: /Ren/ }).click();
+  await groups.nth(0).getByRole('radio', { name: /Momo/ }).click();
+  await expect(groups.nth(0).getByRole('radio', { name: /Momo/ })).toContainText('Bộ thử nghiệm (2 câu hỏi)');
+  await groups.nth(1).getByRole('radio', { name: /Yuki/ }).click();
   await page.getByRole('button', { name: 'Vào sân đấu' }).click();
   await expect(page.getByTestId('battle')).toHaveAttribute('data-battle-state', 'questionActive', { timeout: 20_000 });
   const asked = await page.getByTestId('question-text').getAttribute('data-question-id');

@@ -7,10 +7,11 @@ import { NeonButton } from '../components/common/NeonButton';
 import { PageShell } from '../components/common/PageShell';
 import { FighterPortrait } from '../components/menu/FighterPortrait';
 import type { HitInfo } from '../core/battle/types';
+import { tierOf } from '../core/character/moveTier';
 import type { Character, Skill } from '../core/schemas/character';
-import { localize } from '../core/schemas/localized';
+import { localize, type LocalizedText } from '../core/schemas/localized';
 import { hasFuriganaMarkup, stripFurigana } from '../core/util/furigana';
-import { PhaserStage, type StageStatus } from '../game/PhaserStage';
+import { BattleStage, type StageStatus } from '../game/BattleStage';
 import type { StageHandle } from '../game/StageHandle';
 import { useT } from '../localization/useT';
 
@@ -25,7 +26,7 @@ function demoHit(skill: Skill): HitInfo {
     target: 'right',
     damage: 0,
     hpLost: 0,
-    critical: skill.trigger === 'critical',
+    critical: skill.trigger !== 'normal',
     combo: 0,
     skill,
     targetHpBefore: 1,
@@ -70,7 +71,7 @@ export function FightersPage() {
                 selected ? 'ring-2 ring-neon-pink shadow-[0_0_24px_rgb(255_45_120/0.45)]' : 'ring-1 ring-white/10 hover:ring-white/40'
               }`}
             >
-              <FighterPortrait visual={character.visual} className="h-12 w-12 rounded-lg" />
+              <FighterPortrait visual={character.visual} className="h-12 w-12 rounded-lg object-cover" />
               <span>
                 <span className="block font-extrabold text-white">{localize(character.name, language)}</span>
                 {character.title && <span className="block text-sm text-neon-cyan">{localize(character.title, language)}</span>}
@@ -81,7 +82,13 @@ export function FightersPage() {
       </div>
 
       {/* A new fighter gets a new stage and a clean slate. */}
-      <MoveTrial key={chosen.id} fighter={chosen} partner={partner} specialEvery={config.damage.specialEvery} />
+      <MoveTrial
+        key={chosen.id}
+        fighter={chosen}
+        partner={partner}
+        specialEvery={config.damage.specialEvery}
+        ultimateEvery={config.damage.ultimateEvery}
+      />
     </PageShell>
   );
 }
@@ -90,9 +97,36 @@ interface MoveTrialProps {
   fighter: Character;
   partner: Character;
   specialEvery: number;
+  ultimateEvery: number;
 }
 
-function MoveTrial({ fighter, partner, specialEvery }: MoveTrialProps) {
+const BADGE: Record<'normal' | 'special' | 'ultimate', string> = {
+  normal: 'bg-slate-600 text-white',
+  special: 'bg-neon-yellow text-ink',
+  ultimate: 'bg-neon-pink-deep text-white',
+};
+
+function MoveName({ name, badge, kind }: { name: LocalizedText; badge: string; kind: keyof typeof BADGE }) {
+  const { language } = useT();
+  const japanese = typeof name === 'string' ? undefined : name.ja;
+  return (
+    <>
+      <div className="flex flex-wrap items-baseline gap-x-2">
+        <span className="text-lg font-extrabold text-white">{stripFurigana(localize(name, language))}</span>
+        <span className={`rounded px-1.5 text-xs font-black uppercase ${BADGE[kind]}`}>{badge}</span>
+      </div>
+      {japanese && (
+        <JapaneseText
+          text={stripFurigana(japanese)}
+          furigana={hasFuriganaMarkup(japanese) ? japanese : undefined}
+          className="text-base font-bold text-slate-100"
+        />
+      )}
+    </>
+  );
+}
+
+function MoveTrial({ fighter, partner, specialEvery, ultimateEvery }: MoveTrialProps) {
   const { t, language } = useT();
   const stageRef = useRef<StageHandle | null>(null);
   const [ready, setReady] = useState(false);
@@ -115,26 +149,31 @@ function MoveTrial({ fighter, partner, specialEvery }: MoveTrialProps) {
   };
 
   const name = localize(fighter.name, language);
-  const when = (skill: Skill): string =>
-    skill.trigger === 'critical'
-      ? specialEvery > 0
-        ? t.fighters.whenSpecial(specialEvery)
-        : t.fighters.whenCritical
-      : skill.trigger === 'combo'
-        ? t.fighters.whenCombo
-        : t.fighters.whenNormal;
+  const when = (skill: Skill): string => {
+    switch (skill.trigger) {
+      case 'ultimate':
+        return ultimateEvery > 0 ? t.fighters.whenUltimate(ultimateEvery) : t.fighters.whenOff;
+      case 'critical':
+        return specialEvery > 0 ? t.fighters.whenSpecial(specialEvery) : t.fighters.whenCritical;
+      case 'combo':
+        return t.fighters.whenCombo;
+      default:
+        return t.fighters.whenNormal;
+    }
+  };
+  const badgeText = { normal: t.fighters.normalBadge, special: t.fighters.specialBadge, ultimate: t.fighters.ultimateBadge };
 
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
       <div>
         <div className="relative">
-          <PhaserStage
+          <BattleStage
             left={fighter.visual}
             right={partner.visual}
             label={t.fighters.stageLabel(name)}
             loadingText={t.battle.stageLoading}
             errorText={t.battle.stageError}
-            className="h-[34vh] min-h-52 w-full rounded-xl ring-1 ring-neon-pink/40 sm:h-[44vh]"
+            className="aspect-video w-full rounded-xl ring-1 ring-neon-pink/40"
             onStatusChange={onStageStatus}
             onAttackAnimationComplete={onMoveDone}
           />
@@ -147,29 +186,17 @@ function MoveTrial({ fighter, partner, specialEvery }: MoveTrialProps) {
         <h2 id="moves-heading" className="text-lg font-bold uppercase tracking-widest text-neon-pink">
           {t.fighters.moves(name)}
         </h2>
-        {fighter.visual.fullBody && (
-          <img src={fighter.visual.fullBody} alt={t.fighters.fullBodyAlt(name)} className="max-h-80 self-center rounded-xl object-contain" />
-        )}
         <ul className="flex flex-col gap-3">
           {fighter.skills.map((skill) => {
-            const special = skill.trigger === 'critical';
-            const moveName = localize(skill.name, language);
-            const japanese = typeof skill.name === 'string' ? undefined : skill.name.ja;
+            const tier = tierOf(skill);
+            const moveName = stripFurigana(localize(skill.name, language));
             return (
-              <li key={skill.id} className={`panel rounded-xl p-4 ring-1 ${special ? 'ring-neon-yellow/60' : 'ring-white/10'}`}>
-                <div className="flex flex-wrap items-baseline gap-x-2">
-                  <span className="text-lg font-extrabold text-white">{moveName}</span>
-                  {special && (
-                    <span className="rounded bg-neon-yellow px-1.5 text-xs font-black uppercase text-ink">{t.fighters.specialBadge}</span>
-                  )}
-                </div>
-                {japanese && (
-                  <JapaneseText
-                    text={stripFurigana(japanese)}
-                    furigana={hasFuriganaMarkup(japanese) ? japanese : undefined}
-                    className="text-base font-bold text-slate-100"
-                  />
-                )}
+              <li
+                key={skill.id}
+                data-tier={tier}
+                className={`panel rounded-xl p-4 ring-1 ${tier === 'ultimate' ? 'ring-neon-pink/60' : tier === 'special' ? 'ring-neon-yellow/60' : 'ring-white/10'}`}
+              >
+                <MoveName name={skill.name} badge={badgeText[tier]} kind={tier} />
                 <p className="mt-1 text-sm text-slate-300">
                   {t.element[skill.element]} · {t.fighters.power(Number(skill.damageMultiplier.toFixed(2)))}
                 </p>

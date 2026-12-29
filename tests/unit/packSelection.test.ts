@@ -25,8 +25,8 @@ const pack = (id: string, questions: unknown[]): QuestionSet =>
 
 const fighter = CharacterSchema.parse({
   schemaVersion: 1,
-  id: 'akari',
-  name: 'Akari',
+  id: 'momo',
+  name: 'Momo',
   level: 'N5',
   questionSetIds: ['bundled'],
   skills: [{ id: 's', name: 'S', element: 'fire' }],

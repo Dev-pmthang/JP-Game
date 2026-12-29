@@ -50,8 +50,8 @@ test('settings, battle history and mistakes survive reloads; practice clears a m
   // A battle with the saved settings: one mistake, then a knockout.
   await page.goto('./#/select');
   const groups = page.getByRole('radiogroup');
-  await groups.nth(0).getByRole('radio', { name: /Akari/ }).click();
-  await groups.nth(1).getByRole('radio', { name: /Ren/ }).click();
+  await groups.nth(0).getByRole('radio', { name: /Momo/ }).click();
+  await groups.nth(1).getByRole('radio', { name: /Yuki/ }).click();
   await page.getByRole('button', { name: 'Vào sân đấu' }).click();
   const battle = page.getByTestId('battle');
   await expect(battle).toHaveAttribute('data-battle-state', 'questionActive', { timeout: 20_000 });
@@ -73,7 +73,7 @@ test('settings, battle history and mistakes survive reloads; practice clears a m
   await expect(stats).toContainText('Thắng1');
   await expect(stats).toContainText('Độ chính xác50%');
   await expect(page.getByTestId('battle-history').getByRole('listitem')).toHaveCount(1);
-  await expect(page.getByTestId('battle-history')).toContainText('Akari đấu Ren');
+  await expect(page.getByTestId('battle-history')).toContainText('Momo đấu Yuki');
   await shot('2-progress');
 
   await page.getByRole('link', { name: '1 câu cần ôn lại' }).click();

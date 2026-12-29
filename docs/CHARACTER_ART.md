@@ -70,3 +70,15 @@ Each entry in a fighter's `skills` has a `trigger` and an `effect`:
 - `damageMultiplier` scales the damage of that move. Moves never carry a damage number of their own.
 
 The name of a move (`name.vi`, `name.en`, `name.ja`) is shown on the arena when it is used.
+## Close-ups and the arena
+
+The included fighters, Momo and Yuki, use two more settings.
+
+- `"framing": "bust"` says that the frames show the fighter from the waist up instead of the whole figure. A close-up is drawn larger, rises from the bottom edge of the arena and has no shadow. When the fighter loses, it is dimmed and sinks a little instead of falling over. Leave the setting out, or write `"full"`, for whole figures.
+- `"arena": "backgrounds/shrine.webp"` is a picture shown behind the fighters. It is scaled to cover the arena, so its middle should hold whatever matters. The arena of the fighter on the left is used; if that fighter has none, the other fighter's. Without a picture, or if it fails to load, the arena is drawn by code.
+
+Several fighters may share one sheet: Momo and Yuki both use `characters/poses.webp`, three frames wide and two high, with Momo on frames 0–2 and Yuki on frames 3–5.
+
+## Three tiers of move
+
+A fighter's `skills` hold one move for each `trigger`: `"normal"` for every correct answer, `"critical"` for the skill (every third correct answer in a row by default) and `"ultimate"` for the ultimate (every fifth). A fighter without an ultimate simply never uses one.

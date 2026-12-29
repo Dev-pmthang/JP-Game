@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { HitInfo } from '../../core/battle/types';
+import { tierOf } from '../../core/character/moveTier';
 import { localize } from '../../core/schemas/localized';
 import { stripFurigana } from '../../core/util/furigana';
 import { useT } from '../../localization/useT';
@@ -33,23 +34,33 @@ export function SkillCallout({ callout }: { callout: Callout | null }) {
   const { hit } = callout;
   if (hit.kind !== 'attack' || !hit.skill) return null;
 
+  const tier = tierOf(hit.skill);
+  const loud = tier !== 'normal' || hit.critical;
+  // A lucky critical hit with an ordinary move is announced as such.
+  const banner = tier === 'ultimate' ? t.battle.ultimate : tier === 'special' ? t.battle.special : hit.critical ? t.battle.critical : null;
   const name = localize(hit.skill.name, language);
   const japanese = typeof hit.skill.name === 'string' ? '' : stripFurigana(hit.skill.name.ja ?? '');
   return (
     <div
       key={callout.id}
       data-testid="skill-callout"
-      data-special={hit.critical}
+      data-tier={tier}
       className={`skill-callout pointer-events-none absolute bottom-3 z-10 max-w-[46%] ${hit.attacker === 'left' ? 'left-3 text-left' : 'right-3 text-right'}`}
     >
-      {hit.critical && (
-        <p className="text-xs font-black uppercase tracking-[0.25em] text-neon-yellow drop-shadow-[0_0_10px_rgb(250_204_21/0.9)] sm:text-sm">
-          {t.battle.special}
+      {banner && (
+        <p
+          className={`text-xs font-black uppercase tracking-[0.25em] sm:text-sm ${
+            tier === 'ultimate'
+              ? 'text-neon-pink drop-shadow-[0_0_10px_rgb(255_45_120/0.9)]'
+              : 'text-neon-yellow drop-shadow-[0_0_10px_rgb(250_204_21/0.9)]'
+          }`}
+        >
+          {banner}
         </p>
       )}
       <p
         className={`font-black leading-tight text-white drop-shadow-[0_2px_6px_rgb(0_0_0/0.9)] ${
-          hit.critical ? 'text-2xl sm:text-4xl' : 'text-lg sm:text-2xl'
+          loud ? 'text-2xl sm:text-4xl' : 'text-lg sm:text-2xl'
         }`}
       >
         {name}

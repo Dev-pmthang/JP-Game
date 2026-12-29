@@ -16,8 +16,11 @@ export const SkillSchema = z.object({
   /** A skill scales damage; it never carries a damage number of its own. */
   damageMultiplier: z.number().positive().default(1),
   sound: z.string().optional(),
-  /** When the skill is used: on any hit, on a critical hit, or once a combo is running. */
-  trigger: z.enum(['normal', 'critical', 'combo']).default('normal'),
+  /**
+   * When the skill is used: on any hit, on a critical hit (the special move),
+   * once a combo is running, or as the ultimate move.
+   */
+  trigger: z.enum(['normal', 'critical', 'combo', 'ultimate']).default('normal'),
 });
 export type Skill = z.infer<typeof SkillSchema>;
 
@@ -51,6 +54,14 @@ export const CharacterVisualSchema = z.object({
   portrait: z.string().optional(),
   /** A full-length picture for the fighters page. */
   fullBody: z.string().optional(),
+  /**
+   * What the frames of the sheet show. `full` is the whole figure, feet at the
+   * bottom of the frame. `bust` is a close-up from the waist up: it is drawn
+   * larger, rising from the bottom edge of the arena, with no shadow.
+   */
+  framing: z.enum(['full', 'bust']).default('full'),
+  /** A picture of this fighter's arena. The arena of the fighter on the left is used. */
+  arena: z.string().optional(),
   sheet: z.string().optional(),
   frameWidth: z.number().int().positive().optional(),
   frameHeight: z.number().int().positive().optional(),

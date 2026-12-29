@@ -11,10 +11,10 @@ import { fromDisk } from '../helpers/questionFiles';
 import { manualClock, renderApp, resetApp, workingStorage, type ManualClock } from './helpers/app';
 
 // Phaser needs a real canvas. Here the stage only has to report that it is ready.
-vi.mock('../../src/game/PhaserStage', async () => {
+vi.mock('../../src/game/BattleStage', async () => {
   const { useEffect } = await import('react');
   return {
-    PhaserStage: (props: { label: string; onStatusChange?: (status: string, handle: unknown) => void }) => {
+    BattleStage: (props: { label: string; onStatusChange?: (status: string, handle: unknown) => void }) => {
       useEffect(() => {
         props.onStatusChange?.('ready', { handleEvent: () => undefined, destroy: () => undefined });
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -150,8 +150,11 @@ describe('the question packs page', () => {
     const ownSwitch = within(screen.getByText('Bộ của tôi').closest('li') as HTMLElement).getByRole('checkbox') as HTMLInputElement;
     expect([bundledSwitch.checked, ownSwitch.checked]).toEqual([true, true]);
 
-    fireEvent.click(bundledSwitch);
-    expect(bundledSwitch.checked).toBe(false);
+    // The page lists a saved pack a moment before it counts its questions; until then the click is refused.
+    await waitFor(() => {
+      if (bundledSwitch.checked) fireEvent.click(bundledSwitch);
+      expect(bundledSwitch.checked).toBe(false);
+    });
     expect(useAppStore.getState().disabledPackIds).toEqual(['pack_n5_starter']);
 
     fireEvent.click(ownSwitch);
@@ -455,7 +458,7 @@ describe('playing with imported packs', () => {
 
   it('asks questions from an imported pack in battle once the included pack is switched off', async () => {
     await storage.questionPacks.save(ownPack());
-    useAppStore.setState({ disabledPackIds: ['pack_n5_starter'], selection: { playerId: 'akari', opponentId: 'ren' } });
+    useAppStore.setState({ disabledPackIds: ['pack_n5_starter'], selection: { playerId: 'momo', opponentId: 'yuki' } });
     open('/battle');
     await waitFor(() => expect(screen.getByTestId('battle').getAttribute('data-battle-state')).toBe('preparing'));
     clock.advance(1500);

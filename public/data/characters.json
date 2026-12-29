@@ -1,88 +1,242 @@
 [
   {
     "schemaVersion": 1,
-    "id": "akari",
-    "name": { "vi": "Akari", "en": "Akari", "ja": "アカリ" },
-    "title": { "vi": "Kiếm sĩ lửa", "en": "Flame Swordswoman" },
+    "id": "momo",
+    "name": {
+      "vi": "Momo",
+      "en": "Momo",
+      "ja": "モモ"
+    },
+    "title": {
+      "vi": "Kiếm sĩ hoa anh đào",
+      "en": "Cherry Blossom Swordswoman"
+    },
     "level": "N5",
     "description": {
-      "vi": "Kiếm sĩ trẻ của khu phố đèn neon. Ra đòn nhanh và dứt khoát.",
-      "en": "A young blade from the neon district. Strikes fast and clean."
+      "vi": "Kiếm sĩ tóc hồng buộc cao, tai báo đốm, khoác haori hoa anh đào. Ra đòn nhanh và dứt khoát bằng katana.",
+      "en": "A swordswoman with a high pink ponytail, leopard ears and a cherry blossom haori. Fast and decisive with her katana."
     },
-    "questionSetIds": ["pack_n5_starter"],
-    "stats": { "hpMultiplier": 1.0, "attackMultiplier": 1.0 },
-    "roles": ["player", "enemy"],
+    "questionSetIds": [
+      "pack_n5_starter"
+    ],
+    "stats": {
+      "hpMultiplier": 1,
+      "attackMultiplier": 1
+    },
+    "roles": [
+      "player",
+      "enemy"
+    ],
     "skills": [
       {
-        "id": "flame_slash",
-        "name": { "ja": "炎[ほのお]斬[ぎ]り", "vi": "Hỏa trảm", "en": "Flame Slash" },
-        "element": "fire",
+        "id": "sakura_slash",
+        "name": {
+          "ja": "桜[さくら]斬[ぎ]り",
+          "vi": "Anh Đào Trảm",
+          "en": "Sakura Slash"
+        },
+        "element": "slash",
         "effect": "fire_slash",
-        "damageMultiplier": 1.0,
+        "damageMultiplier": 1,
         "trigger": "normal"
       },
       {
-        "id": "crimson_cross",
-        "name": { "ja": "紅蓮[ぐれん]十字[じゅうじ]斬[ぎ]り", "vi": "Hồng liên thập tự trảm", "en": "Crimson Cross Slash" },
-        "element": "fire",
+        "id": "petal_blade_wave",
+        "name": {
+          "ja": "花吹雪[はなふぶき]の剣波[けんぱ]",
+          "vi": "Sóng Kiếm Hoa Vũ",
+          "en": "Petal Blade Wave"
+        },
+        "element": "slash",
         "effect": "cross_slash",
         "damageMultiplier": 1.15,
         "trigger": "critical"
+      },
+      {
+        "id": "cherry_cross_slash",
+        "name": {
+          "ja": "桜花[おうか]十字斬[じゅうじぎ]り",
+          "vi": "Thập Tự Anh Đào Trảm",
+          "en": "Cherry Cross Slash"
+        },
+        "element": "slash",
+        "effect": "cross_slash",
+        "damageMultiplier": 1.4,
+        "trigger": "ultimate"
       }
     ],
     "visual": {
-      "type": "procedural",
+      "type": "spritesheet",
+      "framing": "bust",
+      "sheet": "characters/poses.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "arena": "backgrounds/shrine.webp",
       "palette": {
-        "primary": "#e11d48",
-        "secondary": "#1e1b4b",
-        "glow": "#fb7185",
-        "hair": "#3b0764",
-        "skin": "#fde4cf"
+        "primary": "#f472b6",
+        "secondary": "#7f1d4e",
+        "glow": "#fbcfe8",
+        "hair": "#f06292",
+        "skin": "#ffd9c2"
       },
-      "style": { "hair": "ponytail", "weapon": "katana" }
+      "style": {
+        "hair": "ponytail",
+        "weapon": "katana"
+      },
+      "portrait": "characters/momo/portrait.png",
+      "fullBody": "characters/momo/full.webp",
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            0
+          ]
+        },
+        "attack": {
+          "frames": [
+            1,
+            1
+          ]
+        },
+        "skill": {
+          "frames": [
+            1,
+            1
+          ]
+        },
+        "hit": {
+          "frames": [
+            2,
+            2
+          ]
+        },
+        "defeat": {
+          "frames": [
+            2,
+            2
+          ]
+        }
+      }
     }
   },
   {
     "schemaVersion": 1,
-    "id": "ren",
-    "name": { "vi": "Ren", "en": "Ren", "ja": "レン" },
-    "title": { "vi": "Pháp sư sấm sét", "en": "Storm Mage" },
+    "id": "yuki",
+    "name": {
+      "vi": "Yuki",
+      "en": "Yuki",
+      "ja": "ユキ"
+    },
+    "title": {
+      "vi": "Pháp sư trăng khuyết",
+      "en": "Crescent Moon Mage"
+    },
     "level": "N5",
     "description": {
-      "vi": "Pháp sư điềm tĩnh, nhiều máu hơn nhưng đòn đánh nhẹ hơn một chút.",
-      "en": "A calm mage with more HP and slightly lighter hits."
+      "vi": "Pháp sư tóc tím, tai mèo, khoác áo choàng và cầm trượng trăng khuyết. Dùng phép sao và tia sáng tím, bền bỉ hơn nhưng ra đòn nhẹ hơn.",
+      "en": "A purple-haired mage with cat ears, a cloak and a crescent moon staff. Casts star spells and violet rays; tougher, but hits a little lighter."
     },
-    "questionSetIds": ["pack_n5_starter"],
-    "stats": { "hpMultiplier": 1.1, "attackMultiplier": 0.95 },
-    "roles": ["player", "enemy"],
+    "questionSetIds": [
+      "pack_n5_starter"
+    ],
+    "stats": {
+      "hpMultiplier": 1.1,
+      "attackMultiplier": 0.95
+    },
+    "roles": [
+      "player",
+      "enemy"
+    ],
     "skills": [
       {
-        "id": "thunder_bolt",
-        "name": { "ja": "雷[かみなり]の矢[や]", "vi": "Lôi tiễn", "en": "Thunder Bolt" },
-        "element": "lightning",
+        "id": "violet_ray",
+        "name": {
+          "ja": "紫光[しこう]の矢[や]",
+          "vi": "Tử Quang Tiễn",
+          "en": "Violet Ray"
+        },
+        "element": "arcane",
         "effect": "lightning_bolt",
-        "damageMultiplier": 1.0,
+        "damageMultiplier": 1,
         "trigger": "normal"
       },
       {
-        "id": "storm_crown",
-        "name": { "ja": "雷神[らいじん]の冠[かんむり]", "vi": "Vương miện lôi thần", "en": "Storm Crown" },
-        "element": "lightning",
+        "id": "star_spell",
+        "name": {
+          "ja": "星[ほし]の術[じゅつ]",
+          "vi": "Tinh Tú Thuật",
+          "en": "Star Spell"
+        },
+        "element": "arcane",
         "effect": "star_burst",
         "damageMultiplier": 1.15,
         "trigger": "critical"
+      },
+      {
+        "id": "crescent_starburst",
+        "name": {
+          "ja": "三日月[みかづき]星爆[せいばく]",
+          "vi": "Nguyệt Khuyết Tinh Bạo",
+          "en": "Crescent Starburst"
+        },
+        "element": "arcane",
+        "effect": "star_burst",
+        "damageMultiplier": 1.4,
+        "trigger": "ultimate"
       }
     ],
     "visual": {
-      "type": "procedural",
+      "type": "spritesheet",
+      "framing": "bust",
+      "sheet": "characters/poses.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "arena": "backgrounds/shrine.webp",
       "palette": {
-        "primary": "#0e7490",
-        "secondary": "#0f172a",
-        "glow": "#67e8f9",
-        "hair": "#e2e8f0",
-        "skin": "#f1d3b8"
+        "primary": "#8b5cf6",
+        "secondary": "#2e1065",
+        "glow": "#c4b5fd",
+        "hair": "#5b21b6",
+        "skin": "#ffe0cc"
       },
-      "style": { "hair": "spiky", "weapon": "staff" }
+      "style": {
+        "hair": "long",
+        "weapon": "staff"
+      },
+      "portrait": "characters/yuki/portrait.png",
+      "fullBody": "characters/yuki/full.webp",
+      "animations": {
+        "idle": {
+          "frames": [
+            3,
+            3
+          ]
+        },
+        "attack": {
+          "frames": [
+            4,
+            4
+          ]
+        },
+        "skill": {
+          "frames": [
+            4,
+            4
+          ]
+        },
+        "hit": {
+          "frames": [
+            5,
+            5
+          ]
+        },
+        "defeat": {
+          "frames": [
+            5,
+            5
+          ]
+        }
+      }
     }
   }
 ]

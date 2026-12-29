@@ -7,8 +7,8 @@ import { bundled, renderApp as renderWith, resetApp } from './helpers/app';
 // Phaser needs a real canvas, which jsdom does not provide. The stage itself is
 // covered by the Playwright tests; here it is replaced by a marker element.
 // The battle itself is covered in battleFlow.test.tsx.
-vi.mock('../../src/game/PhaserStage', () => ({
-  PhaserStage: ({ label }: { label: string }) => <div role="img" aria-label={label} />,
+vi.mock('../../src/game/BattleStage', () => ({
+  BattleStage: ({ label }: { label: string }) => <div role="img" aria-label={label} />,
 }));
 
 const renderApp = (path = '/', repository: ContentRepository = bundled) => renderWith({ path, repository });
@@ -52,30 +52,30 @@ describe('fighter selection', () => {
     expect(screen.getByText('Hãy chọn đấu sĩ của bạn và đối thủ.')).toBeTruthy();
 
     const [playerGroup, opponentGroup] = screen.getAllByRole('radiogroup') as [HTMLElement, HTMLElement];
-    const akari = within(playerGroup).getByRole('radio', { name: /Akari/ });
-    fireEvent.click(akari);
-    expect(akari.getAttribute('aria-checked')).toBe('true');
-    expect(within(playerGroup).getByRole('radio', { name: /Ren/ }).getAttribute('aria-checked')).toBe('false');
+    const momo = within(playerGroup).getByRole('radio', { name: /Momo/ });
+    fireEvent.click(momo);
+    expect(momo.getAttribute('aria-checked')).toBe('true');
+    expect(within(playerGroup).getByRole('radio', { name: /Yuki/ }).getAttribute('aria-checked')).toBe('false');
     expect(start.disabled).toBe(true);
 
-    fireEvent.click(within(opponentGroup).getByRole('radio', { name: /Ren/ }));
+    fireEvent.click(within(opponentGroup).getByRole('radio', { name: /Yuki/ }));
     expect(start.disabled).toBe(false);
 
     fireEvent.click(start);
-    expect(await screen.findByRole('img', { name: 'Sân đấu: Akari đối đầu Ren' })).toBeTruthy();
-    expect(screen.getByTestId('player-name').textContent).toBe('Akari');
-    expect(screen.getByTestId('opponent-name').textContent).toBe('Ren');
+    expect(await screen.findByRole('img', { name: 'Sân đấu: Momo đối đầu Yuki' })).toBeTruthy();
+    expect(screen.getByTestId('player-name').textContent).toBe('Momo');
+    expect(screen.getByTestId('opponent-name').textContent).toBe('Yuki');
   });
 
   it('shows each fighter with name, level, stats and a Japanese skill name with furigana', async () => {
     renderApp('/select');
     const [playerGroup] = (await screen.findAllByRole('radiogroup')) as [HTMLElement];
-    const ren = within(playerGroup).getByRole('radio', { name: /Ren/ });
-    expect(ren.textContent).toContain('N5');
-    expect(ren.textContent).toContain('×1.1');
-    expect(ren.textContent).toContain('×0.95');
-    expect(ren.textContent).toContain('24 câu hỏi');
-    expect(ren.querySelector('ruby')?.textContent).toContain('かみなり');
+    const yuki = within(playerGroup).getByRole('radio', { name: /Yuki/ });
+    expect(yuki.textContent).toContain('N5');
+    expect(yuki.textContent).toContain('×1.1');
+    expect(yuki.textContent).toContain('×0.95');
+    expect(yuki.textContent).toContain('24 câu hỏi');
+    expect(yuki.querySelector('ruby')?.textContent).toContain('しこう');
   });
 });
 

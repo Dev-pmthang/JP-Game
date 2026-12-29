@@ -20,7 +20,7 @@ import { localize } from '../core/schemas/localized';
 import { createRng } from '../core/util/rng';
 import { PROTOCOL_VERSION, type RejectReason } from '../core/versus/protocol';
 import { makeRoomCode, readRoomCode, ROOM_CODE_LENGTH } from '../core/versus/roomCode';
-import { PhaserStage, type StageStatus } from '../game/PhaserStage';
+import { BattleStage, type StageStatus } from '../game/BattleStage';
 import type { StageHandle } from '../game/StageHandle';
 import type { Dictionary } from '../localization/vi';
 import { useT } from '../localization/useT';
@@ -317,9 +317,15 @@ function VersusArena({ match, onLeave }: { match: Match; onLeave(): void }) {
 
   const stageRef = useRef<StageHandle | null>(null);
   const announced = useRef(false);
+  const [stageFailed, setStageFailed] = useState(false);
+  // Without a stage there is no animation to wait for. Only the host's report counts; a guest's is ignored.
+  useEffect(() => {
+    if (stageFailed && snapshot.state === 'attackAnimation') session.animationComplete();
+  }, [stageFailed, snapshot.state, session]);
   const onStageStatus = useCallback(
     (stageStatus: StageStatus, stage: StageHandle | null) => {
       stageRef.current = stage;
+      setStageFailed(stageStatus === 'error');
       // A stage that fails must not hold the other player up.
       if (stageStatus !== 'loading' && !announced.current) {
         announced.current = true;
@@ -370,7 +376,7 @@ function VersusArena({ match, onLeave }: { match: Match; onLeave(): void }) {
         <BattleHud snapshot={snapshot} playerName={`${myName} (${t.select.you})`} opponentName={opponentName} />
 
         <div className="relative mb-3">
-          <PhaserStage
+          <BattleStage
             left={me.visual}
             right={opponent.visual}
             label={t.battle.stageLabel(myName, opponentName)}

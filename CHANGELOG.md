@@ -2,6 +2,27 @@
 
 Newest first. Phase numbers follow `MASTER_IMPLEMENTATION.md`.
 
+## 1.3.0 — Momo and Yuki, ultimate moves (2026-12-29)
+
+### Added
+- Two illustrated fighters replace the fighters drawn by code: **Momo**, the cherry blossom swordswoman, and **Yuki**, the crescent moon mage. Each has a portrait, a full-length picture and three poses (ready, striking, struck) on a shared sheet, `public/characters/poses.webp`. The artwork is the project owner's own, taken from their Momo Kana project.
+- A picture of the arena (`visual.arena`), shown behind the fighters: the shrine at dusk, `public/backgrounds/shrine.webp`. Without one, or if it fails to load, the arena is drawn by code as before.
+- Close-up artwork (`visual.framing: "bust"`): drawn larger, rising from the bottom edge of the arena, without a shadow; a defeated fighter is dimmed instead of toppled.
+- Ultimate moves: a third tier of move (`trigger: "ultimate"`), used on every fifth correct answer in a row. It is a critical hit, and takes the place of the skill when both fall on the same answer. New setting `damage.ultimateEvery` (0 = off). A second meter on the HUD counts towards it.
+- Each fighter now has three moves: Momo — Anh Đào Trảm, Sóng Kiếm Hoa Vũ, Thập Tự Anh Đào Trảm; Yuki — Tử Quang Tiễn, Tinh Tú Thuật, Nguyệt Khuyết Tinh Bạo.
+
+### Changed
+- Fighter IDs are now `momo` and `yuki` (were `akari` and `ren`). Statistics are unchanged. A saved choice of fighter that names an old ID is no longer offered and has to be made again.
+- Vietnamese wording: "Chiêu đặc biệt" is now "Kỹ năng".
+- The pages mount the arena through `src/game/BattleStage`, and end the wait for an animation at once when the arena failed to start.
+
+### Fixed
+- The pips of the streak meter never lit up (since 1.2.0).
+- A test of the question packs page clicked before the page had finished counting questions, and failed now and then.
+
+### Not included
+- An arena that played each move from a film of the fighter was built for two earlier characters and then dropped at the owner's request, together with those characters. None of it is in this version.
+
 ## 1.2.0 — Special moves, fighters page and artwork (2026-12-29)
 
 ### Added

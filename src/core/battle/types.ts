@@ -49,6 +49,8 @@ export interface SideSnapshot {
   hp: number;
   maxHp: number;
   combo: number;
+  /** Every Nth correct answer in a row is this fighter's ultimate move; 0 when it has none or they are off. */
+  ultimateEvery: number;
   controller: ControllerKind;
   answers: boolean;
   stats: SideStats;

@@ -15,10 +15,10 @@ const stage = vi.hoisted(() => ({
   fail: false,
 }));
 
-vi.mock('../../src/game/PhaserStage', async () => {
+vi.mock('../../src/game/BattleStage', async () => {
   const { useEffect } = await import('react');
   return {
-    PhaserStage: (props: {
+    BattleStage: (props: {
       label: string;
       onStatusChange?: (status: string, handle: unknown) => void;
       onAttackAnimationComplete?: () => void;
@@ -35,14 +35,13 @@ vi.mock('../../src/game/PhaserStage', async () => {
 });
 
 const INTRO_MS = 1500;
-const ANIMATION_MS = 900;
 const NEXT_QUESTION_MS = 1500;
 
 let clock: ManualClock;
 
 beforeEach(() => {
   resetApp();
-  useAppStore.setState({ selection: { playerId: 'akari', opponentId: 'ren' } });
+  useAppStore.setState({ selection: { playerId: 'momo', opponentId: 'yuki' } });
   stage.events = [];
   stage.fail = false;
   clock = manualClock();
@@ -81,7 +80,7 @@ async function openBattle(options: Parameters<typeof renderApp>[0] = {}): Promis
 /** Answers, then lets the attack play out, leaving the feedback on screen. */
 function answer(id: string): void {
   fireEvent.click(answerButton(id));
-  clock.advance(ANIMATION_MS);
+  act(() => stage.finishAnimation());
 }
 
 describe('starting a battle', () => {
@@ -90,7 +89,7 @@ describe('starting a battle', () => {
 
     expect(screen.getByText('Chuẩn bị…')).toBeTruthy();
     expect(screen.getByTestId('player-hp').textContent).toBe('1000 / 1000');
-    // Ren has an HP multiplier of 1.1.
+    // Yuki has an HP multiplier of 1.1.
     expect(screen.getByTestId('opponent-hp').textContent).toBe('1100 / 1100');
     expect(screen.getByTestId('battle-clock').textContent).toBe('3:00');
 
@@ -239,7 +238,7 @@ describe('answering', () => {
     fireEvent.click(clicked);
     expect(document.activeElement).not.toBe(clicked);
 
-    clock.advance(ANIMATION_MS);
+    act(() => stage.finishAnimation());
     expect(document.activeElement?.textContent).toBe('Tiếp tục');
 
     // The feedback time runs out by itself; the new question's buttons are new and unfocused.
@@ -258,7 +257,7 @@ describe('answering', () => {
     fireEvent.keyDown(window, { key: String(position + 1) });
     expect(screen.getByTestId('feedback').getAttribute('data-outcome')).toBe('correct');
 
-    clock.advance(ANIMATION_MS);
+    act(() => stage.finishAnimation());
     fireEvent.keyDown(window, { key: 'Enter' });
     expect(battleState()).toBe('questionActive');
 
@@ -285,7 +284,7 @@ describe('the stage', () => {
     await openBattle();
     fireEvent.click(answerButton(correctId()));
     const duringAnimation = hp('opponent');
-    clock.advance(ANIMATION_MS);
+    act(() => stage.finishAnimation());
     expect(hp('opponent')).toBe(duringAnimation);
   });
 });
@@ -416,7 +415,9 @@ describe('ending a battle', () => {
 
   it('a timeout is listed in the review as unanswered', async () => {
     await openBattle({ repository: withConfig({ battle: { playerHP: 30 } }) });
-    clock.advance(15_000 + ANIMATION_MS + RESULT_DELAY_MS);
+    clock.advance(15_000);
+    act(() => stage.finishAnimation());
+    clock.advance(RESULT_DELAY_MS);
     await screen.findByTestId('result-headline');
     fireEvent.click(screen.getByRole('button', { name: 'Xem lại 1 câu sai' }));
     expect(screen.getByRole('listitem').textContent).toContain('Bạn chọn: Không trả lời');

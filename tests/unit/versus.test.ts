@@ -86,7 +86,7 @@ describe('the mirrored view of a battle', () => {
 
 describe('messages', () => {
   it('accepts well-formed commands from the guest', () => {
-    expect(readGuestMessage({ t: 'hello', v: 1, characterId: 'ren' })).toEqual({ t: 'hello', v: 1, characterId: 'ren' });
+    expect(readGuestMessage({ t: 'hello', v: 1, characterId: 'yuki' })).toEqual({ t: 'hello', v: 1, characterId: 'yuki' });
     expect(readGuestMessage({ t: 'answer', round: 3, answerId: 'C' })).toEqual({ t: 'answer', round: 3, answerId: 'C' });
     expect(readGuestMessage({ t: 'ready' })).toEqual({ t: 'ready' });
     expect(readGuestMessage({ t: 'continue', round: 1 })).toEqual({ t: 'continue', round: 1 });
@@ -100,7 +100,7 @@ describe('messages', () => {
     { t: 'answer', round: 0, answerId: 'A' },
     { t: 'answer', round: 1.5, answerId: 'A' },
     { t: 'answer', answerId: 'A' },
-    { t: 'hello', v: '1', characterId: 'ren' },
+    { t: 'hello', v: '1', characterId: 'yuki' },
     { t: 'hello', v: 1, characterId: '' },
     { t: 'state', snapshot: {} },
     { t: 'cancel' },
@@ -127,7 +127,7 @@ describe('two sessions joined by a connection', () => {
     const [hostEnd, guestEnd] = channelPair();
     const clock = handTicker();
     const host = new HostSession(hostEnd, battle, clock.ticker);
-    const start = host.startMessage('akari', 'ren', true);
+    const start = host.startMessage('momo', 'yuki', true);
     if (start.t !== 'start') throw new Error('not a start message');
     const guest = new GuestSession(guestEnd, JSON.parse(JSON.stringify(start.snapshot)) as typeof start.snapshot, clock.ticker);
     const cues = { host: [] as StageCue[], guest: [] as StageCue[] };
@@ -312,19 +312,19 @@ describe('meeting', () => {
   it('the guest says hello with its fighter and receives the start', async () => {
     const [hostEnd, guestEnd] = channelPair();
     const hello = awaitHello(hostEnd);
-    const start = requestStart(guestEnd, 'ren');
-    expect(await hello).toEqual({ version: PROTOCOL_VERSION, characterId: 'ren' });
+    const start = requestStart(guestEnd, 'yuki');
+    expect(await hello).toEqual({ version: PROTOCOL_VERSION, characterId: 'yuki' });
 
     const snapshot = twoPlayers().battle.getSnapshot();
-    hostEnd.send({ t: 'start', v: PROTOCOL_VERSION, hostCharacterId: 'akari', guestCharacterId: 'ren', showExplanations: false, snapshot });
-    expect(await start).toMatchObject({ hostCharacterId: 'akari', showExplanations: false });
+    hostEnd.send({ t: 'start', v: PROTOCOL_VERSION, hostCharacterId: 'momo', guestCharacterId: 'yuki', showExplanations: false, snapshot });
+    expect(await start).toMatchObject({ hostCharacterId: 'momo', showExplanations: false });
   });
 
   it('fails with the reason when the host turns the guest away, runs another version, or disappears', async () => {
     const snapshot = twoPlayers().battle.getSnapshot();
     const attempt = async (reply: (hostEnd: ReturnType<typeof channelPair>[0]) => void): Promise<unknown> => {
       const [hostEnd, guestEnd] = channelPair();
-      const start = requestStart(guestEnd, 'ren');
+      const start = requestStart(guestEnd, 'yuki');
       reply(hostEnd);
       return start.catch((cause: unknown) => cause);
     };
@@ -351,7 +351,7 @@ describe('a player who goes silent', () => {
     const hostClock = handTicker();
     const guestClock = handTicker();
     const host = new HostSession(hostEnd, battle, hostClock.ticker);
-    const start = host.startMessage('akari', 'ren', true);
+    const start = host.startMessage('momo', 'yuki', true);
     if (start.t !== 'start') throw new Error('not a start message');
     const guest = new GuestSession(guestEnd, start.snapshot, guestClock.ticker);
     host.stageReady();
@@ -378,7 +378,7 @@ describe('a player who goes silent', () => {
     const [hostEnd, guestEnd] = channelPair();
     const clock = handTicker();
     const host = new HostSession(hostEnd, battle, clock.ticker);
-    const start = host.startMessage('akari', 'ren', true);
+    const start = host.startMessage('momo', 'yuki', true);
     if (start.t !== 'start') throw new Error('not a start message');
     const guest = new GuestSession(guestEnd, start.snapshot, clock.ticker);
 

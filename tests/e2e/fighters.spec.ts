@@ -65,16 +65,17 @@ function makeSheet(): Buffer {
   ]);
 }
 
-/** Serves the bundled fighters, with Akari changed to use a sprite sheet at `sheet`. */
-async function giveAkariArtwork(page: Page, sheet: string): Promise<void> {
+/** Serves the bundled fighters, with Momo changed to use a sprite sheet of whole figures at `sheet`. */
+async function giveMomoArtwork(page: Page, sheet: string): Promise<void> {
   await page.route('**/data/characters.json', async (route) => {
     const response = await route.fetch();
     const characters = (await response.json()) as { id: string; visual: Record<string, unknown> }[];
-    const akari = characters.find((character) => character.id === 'akari');
-    if (!akari) throw new Error('Akari is not in the bundled characters');
-    akari.visual = {
-      ...akari.visual,
+    const momo = characters.find((character) => character.id === 'momo');
+    if (!momo) throw new Error('Momo is not in the bundled characters');
+    momo.visual = {
+      ...momo.visual,
       type: 'spritesheet',
+      framing: 'full',
       sheet,
       frameWidth: FRAME.width,
       frameHeight: FRAME.height,
@@ -100,8 +101,8 @@ test('the fighters page plays every move of both fighters', async ({ page }, tes
   await expect(page.locator('[data-stage="ready"]')).toBeVisible({ timeout: 20_000 });
 
   const fighters: [string, string[]][] = [
-    ['Akari', ['Hỏa trảm', 'Hồng liên thập tự trảm']],
-    ['Ren', ['Lôi tiễn', 'Vương miện lôi thần']],
+    ['Momo', ['Anh Đào Trảm', 'Sóng Kiếm Hoa Vũ', 'Thập Tự Anh Đào Trảm']],
+    ['Yuki', ['Tử Quang Tiễn', 'Tinh Tú Thuật', 'Nguyệt Khuyết Tinh Bạo']],
   ];
   for (const [fighter, moves] of fighters) {
     await page.getByRole('radio', { name: new RegExp(fighter) }).click();
@@ -112,10 +113,10 @@ test('the fighters page plays every move of both fighters', async ({ page }, tes
       await button.click();
       await expect(page.getByTestId('skill-callout')).toContainText(move);
       // Caught mid-move, for the report.
-      await page.waitForTimeout(330);
+      await page.waitForTimeout(700);
       await page.screenshot({ path: testInfo.outputPath(`${testInfo.project.name}-${fighter}-${moves.indexOf(move)}.png`) });
       // The stage reports the end of the move, which frees the buttons again.
-      await expect(button).toBeEnabled({ timeout: 10_000 });
+      await expect(button).toBeEnabled({ timeout: 15_000 });
     }
   }
   expect(problems).toEqual([]);
@@ -124,13 +125,13 @@ test('the fighters page plays every move of both fighters', async ({ page }, tes
 test('a fighter with a sprite sheet is shown from the artwork', async ({ page }, testInfo) => {
   const problems = watchForProblems(page);
   const warnings = fallbackWarnings(page);
-  await giveAkariArtwork(page, 'test-art/akari.png');
-  await page.route('**/test-art/akari.png', (route) => route.fulfill({ contentType: 'image/png', body: makeSheet() }));
+  await giveMomoArtwork(page, 'test-art/momo.png');
+  await page.route('**/test-art/momo.png', (route) => route.fulfill({ contentType: 'image/png', body: makeSheet() }));
 
   await page.goto('./#/fighters');
   await expect(page.locator('[data-stage="ready"]')).toBeVisible({ timeout: 20_000 });
   await page.screenshot({ path: testInfo.outputPath(`${testInfo.project.name}-artwork-ready.png`) });
-  const button = page.getByRole('button', { name: 'Thử chiêu Hồng liên thập tự trảm' });
+  const button = page.getByRole('button', { name: 'Thử chiêu Sóng Kiếm Hoa Vũ' });
   await button.click();
   await page.waitForTimeout(260);
   await page.screenshot({ path: testInfo.outputPath(`${testInfo.project.name}-artwork-striking.png`) });
@@ -142,12 +143,12 @@ test('a fighter with a sprite sheet is shown from the artwork', async ({ page },
 
 test('a sprite sheet that cannot be loaded falls back to the drawn fighter', async ({ page }) => {
   const warnings = fallbackWarnings(page);
-  await giveAkariArtwork(page, 'test-art/missing.png');
+  await giveMomoArtwork(page, 'test-art/missing.png');
   await page.route('**/test-art/missing.png', (route) => route.fulfill({ status: 404, body: 'not found' }));
 
   await page.goto('./#/fighters');
   await expect(page.locator('[data-stage="ready"]')).toBeVisible({ timeout: 20_000 });
-  const button = page.getByRole('button', { name: 'Thử chiêu Hỏa trảm' });
+  const button = page.getByRole('button', { name: 'Thử chiêu Anh Đào Trảm' });
   await button.click();
   await expect(button).toBeEnabled({ timeout: 10_000 });
   expect(warnings).toHaveLength(1);

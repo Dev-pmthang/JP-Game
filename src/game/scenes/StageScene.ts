@@ -16,6 +16,11 @@ export interface StageSetup {
   onReady(): void;
 }
 
+/** The texture the picture of the arena is loaded under. */
+const ARENA_KEY = 'stage-arena';
+/** How much a picture of the arena is darkened, so that fighters and effects stand out from it. */
+const ARENA_SHADE = 0.22;
+
 /** Where each fighter's feet rest, as fractions of the stage size. */
 const GROUND_LINE = 0.9;
 const FIGHTER_X: Record<SideId, number> = { left: 0.26, right: 0.74 };
@@ -30,14 +35,21 @@ const CHEST_HEIGHT = 100;
  */
 export class StageScene extends Phaser.Scene {
   private backdrop!: Phaser.GameObjects.Graphics;
+  private arena: Phaser.GameObjects.Image | null = null;
   private fighters: Partial<Record<SideId, FighterView>> = {};
 
   constructor(private readonly setup: StageSetup) {
     super('stage');
   }
 
-  /** Loads the artwork of fighters that have a sprite sheet. A sheet that fails to load is simply absent. */
+  /**
+   * Loads the artwork: the fighters' sprite sheets and the picture of the
+   * arena. A file that fails to load is simply absent, and what it would have
+   * shown is drawn by code instead.
+   */
   preload(): void {
+    const arena = this.setup.fighters.left.arena ?? this.setup.fighters.right.arena;
+    if (arena) this.load.image(ARENA_KEY, new URL(arena, document.baseURI).href);
     for (const side of SIDES) {
       const plan = planSpriteSheet(this.setup.fighters[side]);
       if (!plan) continue;
@@ -51,6 +63,7 @@ export class StageScene extends Phaser.Scene {
 
   create(): void {
     ensureSparkTexture(this);
+    if (this.textures.exists(ARENA_KEY)) this.arena = this.add.image(0, 0, ARENA_KEY);
     this.backdrop = this.add.graphics();
     for (const side of SIDES) {
       this.fighters[side] = createFighterView(this, this.setup.fighters[side], side);
@@ -61,6 +74,7 @@ export class StageScene extends Phaser.Scene {
       this.scale.off(Phaser.Scale.Events.RESIZE, this.layout, this);
       for (const side of SIDES) this.fighters[side]?.destroy();
       this.fighters = {};
+      this.arena = null;
     });
     this.setup.onReady();
   }
@@ -122,7 +136,14 @@ export class StageScene extends Phaser.Scene {
   private layout(): void {
     const { width, height } = this.scale.gameSize;
     if (width <= 0 || height <= 0) return;
-    drawBackdrop(this.backdrop, width, height);
+    if (this.arena) {
+      // The picture covers the stage whatever its shape, keeping its middle in view.
+      this.arena.setPosition(width / 2, height / 2);
+      this.arena.setScale(Math.max(width / this.arena.width, height / this.arena.height));
+      this.backdrop.clear().fillStyle(0x12061f, ARENA_SHADE).fillRect(0, 0, width, height);
+    } else {
+      drawBackdrop(this.backdrop, width, height);
+    }
 
     // Fighters fill most of the stage height, but never so wide that they overlap.
     const scale = Phaser.Math.Clamp(Math.min((height * 0.78) / FIGHTER_HEIGHT, width / 520), 0.3, 2.4);

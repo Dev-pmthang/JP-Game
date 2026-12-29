@@ -14,7 +14,7 @@ const AT = '2026-12-29T10:00:00.000Z';
 
 const battle = (overrides: Partial<BattleRecord> = {}): BattleRecord =>
   BattleRecordSchema.parse({
-    finishedAt: AT, playerId: 'akari', opponentId: 'ren', outcome: 'victory', reason: 'ko', rounds: 7,
+    finishedAt: AT, playerId: 'momo', opponentId: 'yuki', outcome: 'victory', reason: 'ko', rounds: 7,
     playerHp: 970, playerMaxHp: 1000, opponentHp: 0, opponentMaxHp: 1100, questions: 7, correct: 6, incorrect: 1,
     timeouts: 0, averageResponseMs: 2100.5, maxCombo: 6, criticals: 1, damageDealt: 1100, damageTaken: 30,
     ...overrides,

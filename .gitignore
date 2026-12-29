@@ -31,3 +31,6 @@ Thumbs.db
 # Playwright
 test-results/
 playwright-report/
+
+# The owner's source videos: not used by the game, and large
+char/

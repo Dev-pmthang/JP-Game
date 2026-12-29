@@ -53,23 +53,32 @@ function formatClock(ms: number): string {
 }
 
 /** How close the player's streak is to the next special move: one pip per correct answer. */
-function SpecialMeter({ combo, every }: { combo: number; every: number }) {
-  const { t } = useT();
+interface StreakMeterProps {
+  combo: number;
+  every: number;
+  label: string;
+  testId: string;
+  /** Classes of a pip that has been earned. */
+  lit: string;
+}
+
+function StreakMeter({ combo, every, label, testId, lit }: StreakMeterProps) {
   const filled = combo > 0 && combo % every === 0 ? every : combo % every;
   return (
     <span
       role="meter"
-      aria-label={t.battle.specialMeter}
+      aria-label={label}
       aria-valuemin={0}
       aria-valuemax={every}
       aria-valuenow={filled}
-      data-testid="special-meter"
+      data-testid={testId}
       className="flex items-center gap-1"
     >
       {Array.from({ length: every }, (_, index) => (
         <span
           key={index}
-          className={`h-2.5 w-5 -skew-x-12 rounded-sm `}
+          data-lit={index < filled}
+          className={`h-2.5 w-4 -skew-x-12 rounded-sm ${index < filled ? lit : 'bg-slate-700'}`}
         />
       ))}
     </span>
@@ -120,7 +129,24 @@ export function BattleHud({ snapshot, playerName, opponentName, onPause }: Battl
         >
           {t.battle.combo(left.combo)}
         </span>
-        {snapshot.specialEvery > 0 && <SpecialMeter combo={left.combo} every={snapshot.specialEvery} />}
+        {snapshot.specialEvery > 0 && (
+          <StreakMeter
+            combo={left.combo}
+            every={snapshot.specialEvery}
+            label={t.battle.specialMeter}
+            testId="special-meter"
+            lit="bg-neon-yellow shadow-[0_0_8px_rgb(250_204_21/0.8)]"
+          />
+        )}
+        {left.ultimateEvery > 0 && (
+          <StreakMeter
+            combo={left.combo}
+            every={left.ultimateEvery}
+            label={t.battle.ultimateMeter}
+            testId="ultimate-meter"
+            lit="bg-neon-pink shadow-[0_0_8px_rgb(255_45_120/0.8)]"
+          />
+        )}
         {onPause && (
         <button
           type="button"

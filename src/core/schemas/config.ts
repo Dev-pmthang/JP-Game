@@ -42,6 +42,12 @@ export const DamageSectionSchema = z
      * fighter's special move. 0 switches the specials off.
      */
     specialEvery: z.number().int().min(0).default(3),
+    /**
+     * Every Nth correct answer in a row is the fighter's ultimate move, for a
+     * fighter that has one. It takes the place of the special move when both
+     * fall on the same answer. 0 switches ultimates off.
+     */
+    ultimateEvery: z.number().int().min(0).default(5),
     criticalMultiplier: z.number().min(1).default(1.5),
     /** Added to the multiplier for each consecutive correct answer after the first. */
     comboStep: z.number().min(0).default(0.1),

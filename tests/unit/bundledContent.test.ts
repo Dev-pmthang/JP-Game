@@ -1,9 +1,10 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { GameContent } from '../../src/application/ports/ContentRepository';
 import { checkContent } from '../../src/application/services/checkContent';
 import { isSkillEffectName } from '../../src/core/character/skillEffects';
+import { planSpriteSheet } from '../../src/core/character/spriteClips';
 import { questionPoolFor } from '../../src/core/character/questionPool';
 import { CharacterListSchema } from '../../src/core/schemas/character';
 import { GameConfigSchema } from '../../src/core/schemas/config';
@@ -37,6 +38,25 @@ describe('bundled content', () => {
         expect(typeof skill.name === 'string' ? '' : skill.name.ja, skill.id).toMatch(JAPANESE);
       }
     }
+  });
+
+  it('gives every fighter pictures, a sheet of poses that plays, an arena, and a move of each tier', () => {
+    for (const character of content.characters) {
+      const { portrait, fullBody, sheet, arena } = character.visual;
+      for (const file of [portrait, fullBody, sheet, arena]) {
+        expect(file, character.id).toBeTruthy();
+        expect(existsSync(resolve(publicDir, file ?? '')), character.id + ' ' + file).toBe(true);
+      }
+      const plan = planSpriteSheet(character.visual);
+      expect(plan, character.id).not.toBeNull();
+      expect([...(plan?.supplied ?? [])].sort()).toEqual(['attack', 'defeat', 'hit', 'idle', 'skill']);
+      expect(character.visual.framing).toBe('bust');
+      expect(character.skills.map((skill) => skill.trigger)).toEqual(['normal', 'critical', 'ultimate']);
+      for (const skill of character.skills) expect(isSkillEffectName(skill.effect), skill.id).toBe(true);
+    }
+    // The two fighters share one sheet, three frames each, and never the same frame.
+    const frames = content.characters.map((character) => planSpriteSheet(character.visual)?.clips.idle.start);
+    expect(frames).toEqual([0, 3]);
   });
 
   it('turns the special move on and random critical hits off', () => {

@@ -15,8 +15,8 @@ async function violations(page: Page): Promise<string[]> {
 async function startBattle(page: Page): Promise<void> {
   await page.goto('./#/select');
   const groups = page.getByRole('radiogroup');
-  await groups.nth(0).getByRole('radio', { name: /Akari/ }).click();
-  await groups.nth(1).getByRole('radio', { name: /Ren/ }).click();
+  await groups.nth(0).getByRole('radio', { name: /Momo/ }).click();
+  await groups.nth(1).getByRole('radio', { name: /Yuki/ }).click();
   await page.getByRole('button', { name: 'Vào sân đấu' }).click();
   await expect(page.getByTestId('battle')).toHaveAttribute('data-battle-state', 'questionActive', { timeout: 20_000 });
 }
@@ -83,9 +83,9 @@ test('a whole battle round can be played with the keyboard alone', async ({ page
   expect(await focusedText()).toBe('Chọn đấu sĩ');
 
   const groups = page.getByRole('radiogroup');
-  await tabTo(groups.nth(0).getByRole('radio', { name: /Akari/ }));
+  await tabTo(groups.nth(0).getByRole('radio', { name: /Momo/ }));
   await page.keyboard.press('Space');
-  await tabTo(groups.nth(1).getByRole('radio', { name: /Ren/ }));
+  await tabTo(groups.nth(1).getByRole('radio', { name: /Yuki/ }));
   await page.keyboard.press('Space');
   await tabTo(page.getByRole('button', { name: 'Vào sân đấu' }));
   await page.keyboard.press('Enter');

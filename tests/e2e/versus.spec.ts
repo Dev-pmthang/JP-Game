@@ -32,14 +32,14 @@ test('two windows meet by room code and play a round against each other', async 
 
   // The host creates a room.
   await host.goto('./#/versus');
-  await host.getByRole('radio', { name: /Akari/ }).click();
+  await host.getByRole('radio', { name: /Momo/ }).click();
   await host.getByRole('button', { name: 'Tạo phòng' }).click();
   const code = (await host.getByTestId('room-code').textContent({ timeout: 30_000 })) ?? '';
   expect(code).toMatch(/^[A-Z2-9]{6}$/);
 
   // A wrong code is explained; the right one connects.
   await guest.goto('./#/versus');
-  await guest.getByRole('radio', { name: /Ren/ }).click();
+  await guest.getByRole('radio', { name: /Yuki/ }).click();
   const wrong = code.startsWith('Z') ? `Y${code.slice(1)}` : `Z${code.slice(1)}`;
   await guest.getByLabel('Mã phòng').fill(wrong);
   await guest.getByRole('button', { name: 'Vào phòng' }).click();
@@ -52,8 +52,8 @@ test('two windows meet by room code and play a round against each other', async 
   await expect(battle(host)).toHaveAttribute('data-battle-state', 'questionActive', { timeout: 45_000 });
   await expect(battle(guest)).toHaveAttribute('data-battle-state', 'questionActive', { timeout: 45_000 });
   expect(await questionId(guest)).toBe(await questionId(host));
-  await expect(host.getByText('Akari (Bạn)')).toBeVisible();
-  await expect(guest.getByText('Ren (Bạn)')).toBeVisible();
+  await expect(host.getByText('Momo (Bạn)')).toBeVisible();
+  await expect(guest.getByText('Yuki (Bạn)')).toBeVisible();
   await host.screenshot({ path: testInfo.outputPath('versus-host.png') });
   await guest.screenshot({ path: testInfo.outputPath('versus-guest.png') });
 
@@ -62,7 +62,7 @@ test('two windows meet by room code and play a round against each other', async 
   const feedback = guest.getByTestId('feedback');
   await expect(feedback).toHaveAttribute('data-outcome', /^(correct|incorrect)$/);
   const outcome = await feedback.getAttribute('data-outcome');
-  const loser = outcome === 'correct' ? /Akari/ : /Ren/;
+  const loser = outcome === 'correct' ? /Momo/ : /Yuki/;
   const full = await maxHpOf(host, loser);
   await expect.poll(() => hpOf(host, loser)).toBeLessThan(full);
   await expect.poll(async () => hpOf(guest, loser)).toBe(await hpOf(host, loser));

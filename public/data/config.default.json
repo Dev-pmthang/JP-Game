@@ -22,6 +22,7 @@
     "timeoutPenalty": 30,
     "criticalChance": 0,
     "specialEvery": 3,
+    "ultimateEvery": 5,
     "criticalMultiplier": 1.5,
     "comboStep": 0.1,
     "comboMaxMultiplier": 2

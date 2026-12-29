@@ -14,7 +14,7 @@ import { selectBattlePacks } from '../core/character/questionPool';
 import type { BattleEvent, BattleResult } from '../core/battle/types';
 import type { Character } from '../core/schemas/character';
 import { localize } from '../core/schemas/localized';
-import { PhaserStage, type StageStatus } from '../game/PhaserStage';
+import { BattleStage, type StageStatus } from '../game/BattleStage';
 import type { StageHandle } from '../game/StageHandle';
 import { useT } from '../localization/useT';
 import { useBattle } from './battle/useBattle';
@@ -60,9 +60,11 @@ function BattleArena({ player, opponent }: BattleArenaProps) {
   const stageRef = useRef<StageHandle | null>(null);
   // The battle waits for the stage, but a stage that fails must not block play.
   const [stageSettled, setStageSettled] = useState(false);
+  const [stageFailed, setStageFailed] = useState(false);
   const onStageStatus = useCallback((status: StageStatus, stage: StageHandle | null) => {
     stageRef.current = stage;
     if (status !== 'loading') setStageSettled(true);
+    setStageFailed(status === 'error');
   }, []);
 
   // Decided once, when the battle starts: the packs that are switched on, plus the player's own.
@@ -90,6 +92,12 @@ function BattleArena({ player, opponent }: BattleArenaProps) {
   });
   const { snapshot, pause, resume } = battle;
   const paused = snapshot.state === 'paused';
+
+  // Without a stage there is no animation to wait for, however long the move's film is.
+  const { completeAnimation } = battle;
+  useEffect(() => {
+    if (stageFailed && snapshot.state === 'attackAnimation') completeAnimation();
+  }, [stageFailed, snapshot.state, completeAnimation]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent): void => {
@@ -127,7 +135,7 @@ function BattleArena({ player, opponent }: BattleArenaProps) {
         <BattleHud snapshot={snapshot} playerName={playerName} opponentName={opponentName} onPause={pause} />
 
         <div className="relative mb-3">
-          <PhaserStage
+          <BattleStage
             left={player.visual}
             right={opponent.visual}
             label={t.battle.stageLabel(playerName, opponentName)}

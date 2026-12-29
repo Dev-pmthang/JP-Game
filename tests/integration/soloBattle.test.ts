@@ -24,9 +24,9 @@ beforeAll(async () => {
 });
 
 function battleWith(seed: number, config = content.config): BattleManager {
-  const [akari, ren] = content.characters;
-  if (!akari || !ren) throw new Error('Expected two bundled characters');
-  return createSoloBattle({ player: akari, opponent: ren, questionPacks: content.questionPacks, config, seed });
+  const [momo, yuki] = content.characters;
+  if (!momo || !yuki) throw new Error('Expected two bundled characters');
+  return createSoloBattle({ player: momo, opponent: yuki, questionPacks: content.questionPacks, config, seed });
 }
 
 type Strategy = (battle: BattleManager) => AnswerId | null;
@@ -58,8 +58,8 @@ function play(battle: BattleManager, strategy: Strategy, thinkMs: number): Battl
 describe('a Solo battle with the bundled content and default configuration', () => {
   it('starts from a valid question pack with HP scaled by each character', () => {
     const snapshot = battleWith(1).getSnapshot();
-    expect(snapshot.sides.left).toMatchObject({ characterId: 'akari', hp: 1000, controller: 'human', answers: true });
-    expect(snapshot.sides.right).toMatchObject({ characterId: 'ren', hp: 1100, controller: 'ai', answers: false });
+    expect(snapshot.sides.left).toMatchObject({ characterId: 'momo', hp: 1000, controller: 'human', answers: true });
+    expect(snapshot.sides.right).toMatchObject({ characterId: 'yuki', hp: 1100, controller: 'ai', answers: false });
   });
 
   it('is won by knockout when every answer is correct', () => {
