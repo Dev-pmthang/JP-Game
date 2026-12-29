@@ -1,4 +1,5 @@
 import { useContent } from '../app/providers/ContentProvider';
+import { usePlayerData } from '../app/providers/PlayerDataProvider';
 import { LanguageSwitch } from '../components/common/LanguageSwitch';
 import { NeonLink } from '../components/common/NeonButton';
 import { StorageNotice } from '../components/common/StorageNotice';
@@ -7,7 +8,8 @@ import { useT } from '../localization/useT';
 export function MainMenuPage() {
   const { t } = useT();
   const content = useContent();
-  const questionCount = content.questionPacks.reduce((total, pack) => total + pack.questions.length, 0);
+  const { importedPacks } = usePlayerData();
+  const questionCount = [...content.questionPacks, ...importedPacks].reduce((total, pack) => total + pack.questions.length, 0);
 
   return (
     <div className="mx-auto flex min-h-full max-w-3xl flex-col items-center px-4 py-6 text-center">
@@ -38,6 +40,9 @@ export function MainMenuPage() {
           </NeonLink>
           <NeonLink to="/progress" variant="secondary">
             {t.menu.progress}
+          </NeonLink>
+          <NeonLink to="/packs" variant="secondary">
+            {t.menu.packs}
           </NeonLink>
           <NeonLink to="/settings" variant="secondary">
             {t.menu.settings}

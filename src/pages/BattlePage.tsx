@@ -9,6 +9,7 @@ import { NeonLink } from '../components/common/NeonButton';
 import { PageShell } from '../components/common/PageShell';
 import { QuizPanel } from '../components/quiz/QuizPanel';
 import { isPausable } from '../core/battle/stateMachine';
+import { selectBattlePacks } from '../core/character/questionPool';
 import type { BattleEvent, BattleResult } from '../core/battle/types';
 import type { Character } from '../core/schemas/character';
 import { localize } from '../core/schemas/localized';
@@ -16,6 +17,7 @@ import { PhaserStage, type StageStatus } from '../game/PhaserStage';
 import type { StageHandle } from '../game/StageHandle';
 import { useT } from '../localization/useT';
 import { useBattle } from './battle/useBattle';
+import { usePackLibrary } from './shared/usePackLibrary';
 
 export function BattlePage() {
   const { t } = useT();
@@ -48,7 +50,6 @@ interface BattleArenaProps {
 /** One battle from start to finish. Mounting it again starts a new battle. */
 function BattleArena({ player, opponent }: BattleArenaProps) {
   const { t, language } = useT();
-  const content = useContent();
   const { config, recordBattle } = usePlayerData();
   const navigate = useNavigate();
   const showFurigana = useAppStore((state) => state.showFurigana);
@@ -63,10 +64,15 @@ function BattleArena({ player, opponent }: BattleArenaProps) {
     if (status !== 'loading') setStageSettled(true);
   }, []);
 
+  // Decided once, when the battle starts: the packs that are switched on, plus the player's own.
+  const library = usePackLibrary();
+  const [packs] = useState(() => selectBattlePacks(player, library));
+
   const battle = useBattle({
     player,
     opponent,
-    questionPacks: content.questionPacks,
+    questionPacks: packs.packs,
+    extraPackIds: packs.extraPackIds,
     config,
     enabled: stageSettled,
     onEvent: (event: BattleEvent) => stageRef.current?.handleEvent(event),

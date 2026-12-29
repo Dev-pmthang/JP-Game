@@ -2,6 +2,26 @@
 
 Newest first. Phase numbers follow `MASTER_IMPLEMENTATION.md`.
 
+## Phase 5 — Question bank import and export (2026-12-29)
+
+### Added
+- Import your own question packs from JSON, CSV, Excel (.xlsx), Word (.docx), PDF with selectable text, and plain text.
+- A preview before anything is saved: every question with its status and problems, a form to correct it, removal of single or of all invalid questions, and adding a question by hand.
+- The game never guesses an answer. A question whose file states none is saved as "no answer yet" and stays out of battles until you add the answer.
+- Question packs screen: switch packs on and off for battles and practice, export any pack as JSON, CSV or XLSX, edit and delete your own packs.
+- Six downloadable templates and examples, one per format.
+- Clear refusals for scanned PDFs, old `.doc` and `.xls` files, protected PDFs and renamed files.
+- `docs/QUESTION_PACK_FORMAT.md` describes every format.
+
+### Changed
+- Battles, practice, the fighter summary and the review list use imported packs.
+- A question ID is asked once even if two packs contain it.
+- The menu footer counts all questions, not only N5.
+
+### Engineering
+- New dependencies: `papaparse`, `xlsx` (from the SheetJS site), `mammoth`, `pdfjs-dist`; each document library loads only when a file is imported or exported.
+- 168 new tests (532 in total) and three new browser tests.
+
 ## Phase 4 — Persistence, settings and learning feedback (2026-12-29)
 
 ### Added

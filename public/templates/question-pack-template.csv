@@ -1,0 +1,4 @@
+﻿id,level,category,question,furigana,answerA,answerB,answerC,answerD,correctAnswer,translation,translation_vi,translation_en,explanation,explanation_vi,explanation_en,difficulty,timeLimit,tags
+sample-001,N5,vocabulary,「ねこ」の いみは どれですか。,,con chó,con mèo,con chim,con cá,B,,"Nghĩa của ""ねこ"" là gì?","What does ""ねこ"" mean?",,ねこ (猫) là con mèo.,ねこ (猫) means cat.,1,,animals
+sample-002,N5,grammar,わたしは まいにち がっこう（　）いきます。,,を,に,が,で,B,,Tôi đi đến trường mỗi ngày.,I go to school every day.,,Trợ từ に chỉ điểm đến của động từ いきます.,The particle に marks the destination of いきます.,1,,particles
+sample-003,N5,kanji,「水」の よみかたは どれですか。,,みず,ひ,き,つち,,,Cách đọc của chữ 「水」 là gì?,How is 「水」 read?,,,,1,,

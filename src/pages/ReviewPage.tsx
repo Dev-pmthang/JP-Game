@@ -15,9 +15,9 @@ import { useLoaded } from './shared/useLoaded';
 export function ReviewPage() {
   const { t } = useT();
   const content = useContent();
-  const { storage } = usePlayerData();
+  const { storage, importedPacks } = usePlayerData();
   const showFurigana = useAppStore((state) => state.showFurigana);
-  const questions = useMemo(() => indexQuestions(content.questionPacks), [content.questionPacks]);
+  const questions = useMemo(() => indexQuestions([...content.questionPacks, ...importedPacks]), [content.questionPacks, importedPacks]);
 
   const load = useCallback(async () => (await storage.progress.listQuestionProgress()).filter(needsReview), [storage]);
   const { state, reload } = useLoaded(load);

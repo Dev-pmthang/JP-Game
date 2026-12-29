@@ -80,7 +80,7 @@ describe('main menu', () => {
     open('/');
     await screen.findByRole('link', { name: 'Bắt đầu trận đấu' });
     expect(screen.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual([
-      '/select', '/practice', '/review', '/progress', '/settings', '/about',
+      '/select', '/practice', '/review', '/progress', '/packs', '/settings', '/about',
     ]);
     expect(screen.queryByRole('alert')).toBeNull();
   });

@@ -1,6 +1,6 @@
 # Japanese Quiz Battle — Development Plan
 
-Status: **Phase 4 complete. Phase 5 next** (all phases pre-approved by the owner on 2026-12-29)
+Status: **Phase 5 complete. Phase 6 next** (all phases pre-approved by the owner on 2026-12-29)
 Contract: `MASTER_IMPLEMENTATION.md`
 Last updated: 2026-12-29
 
@@ -152,21 +152,23 @@ JP_GAME/
 │  │  ├─ damage/                 DamageCalculator and the critical-hit roll
 │  │  ├─ combo/                  Combo rules
 │  │  ├─ stats/                  Results summary
+│  │  ├─ import/                 Drafts, validation, table/JSON/free-text readers, pack building and export rows
 │  │  ├─ progress/               Per-question progress, review rule, battle records, overall statistics
 │  │  ├─ config/                 Difficulty presets
-│  │  ├─ character/              Question pool for a character
+│  │  ├─ character/              Question pool for a character, pack selection
 │  │  └─ util/                   Seedable random source, event emitter, furigana parser
 │  ├─ application/               2. Use cases, ports and UI/application state
-│  │  ├─ ports/                  ContentRepository, Storage (settings, progress, question packs)
+│  │  ├─ ports/                  ContentRepository, Storage (settings, progress, question packs), QuestionFiles (import and export)
 │  │  ├─ services/               Cross-file content checks, frame ticker, configuration file reading and writing
 │  │  ├─ use-cases/              createSoloBattle, recordBattle
 │  │  └─ store/                  Zustand store (language, furigana, fighter selection, last result)
 │  ├─ infrastructure/            3. Implementations of ports
 │  │  ├─ repositories/           StaticContentRepository (bundled JSON)
-│  │  └─ storage/                IndexedDB storage (Dexie) and the in-memory fallback
+│  │  ├─ storage/                IndexedDB storage (Dexie) and the in-memory fallback
+│  │  └─ importers/              CSV, XLSX, DOCX and PDF readers; text decoding; CSV and XLSX writers
 │  ├─ game/                      4. Phaser: stage scene, fighter views, backdrop, impact effects
 │  ├─ components/                5. Presentation: common/, menu/, quiz/ (QuizPanel, AnswerGrid, AnswerNotes), battle/ (HUD, pause overlay)
-│  ├─ pages/                     Main menu, fighter selection, arena, results, practice, review, progress, settings, about
+│  ├─ pages/                     Main menu, fighter selection, arena, results, practice, review, progress, question packs, import, settings, about
 │  ├─ localization/              vi.ts (default, defines the dictionary type), en.ts
 │  ├─ app/                       App shell, router, providers
 │  ├─ styles/
@@ -505,8 +507,8 @@ The phases are those of `MASTER_IMPLEMENTATION.md` section 14. One phase at a ti
 | **2 — Core quiz and battle domain** | Explicit battle state machine with rejected invalid transitions, answer evaluation, timers, damage formula and configuration, HP and end conditions, combo and critical rules, injected randomness. Pure TypeScript with unit tests. Report: `docs/reports/PHASE_2_REPORT.md`. | ✅ Complete |
 | **3 — Playable battle loop** | Quiz UI wired to use cases, battle events driving Phaser animations (attack, hit, idle, victory, defeat), HP bars, countdown, feedback, pause, results screen. Full Playwright path from menu to result. Report: `docs/reports/PHASE_3_REPORT.md`. | ✅ Complete |
 | **4 — Persistence, settings, learning feedback** | Repository interfaces on IndexedDB (Dexie), settings screen with validated JSON import and export, saved progress and statistics, incorrect-question review, practice mode. Report: `docs/reports/PHASE_4_REPORT.md`. | ✅ Complete |
-| **5 — Question bank import and export** | JSON, CSV, XLSX, DOCX and text-PDF import with preview, validation, correction and confirmation; templates; JSON export. | Next |
-| **6 — Polish and release** | Accessibility and responsive polish, loading and error states, GitHub Pages base path and Actions workflow, README, clean-clone verification, release notes. | Pending |
+| **5 — Question bank import and export** | JSON, CSV, XLSX, DOCX and text-PDF import with preview, validation, correction and confirmation; templates; JSON export. Report: `docs/reports/PHASE_5_REPORT.md`. | ✅ Complete |
+| **6 — Polish and release** | Accessibility and responsive polish, loading and error states, GitHub Pages base path and Actions workflow, README, clean-clone verification, release notes. | Next |
 
 ### Post-MVP backlog
 
@@ -531,6 +533,8 @@ Planned in the first version of this document and not part of the master roadmap
 - **Practice** is untimed, up to 10 questions per session, and counts towards per-question progress but not towards battle history.
 - **Feedback setting.** `immediate`: explanation after each question and on the results screen. `afterBattle`: results screen only. `none`: never (the correct answer is still shown).
 - **Imported configuration files** are checked more strictly than bundled ones: unknown names are errors, so a file of another kind is not silently accepted as "all defaults".
+- **Question packs (Phase 5).** Formats and rules are in `docs/QUESTION_PACK_FORMAT.md`. Imported packs belong to every fighter. Which packs are switched on is a LocalStorage preference; if they hold no usable question the bundled packs are used. A question ID is asked once, from the first pack that has it. An answer is never inferred: a record without one is stored as `needs_review`.
+- The document libraries (SheetJS, Mammoth, PDF.js) are separate chunks loaded on demand. `vite.config.ts` copies the PDF.js character maps into `dist/pdfjs/cmaps`. `npm run make:samples` regenerates the templates and PDF fixtures.
 - A stage that has not reported ready within 8 seconds is treated as failed and the battle starts without it.
 - The stage plays back battle events and never decides anything. If an animation fails or never reports back, the battle continues after `attackAnimationDuration`; an error thrown by any event listener is logged and cannot interrupt the rules.
 - Battle time comes from a replaceable ticker (`BattleEnvironment`), so component tests run a whole battle without waiting.

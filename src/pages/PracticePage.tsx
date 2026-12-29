@@ -1,7 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useBattleEnvironment } from '../app/providers/BattleEnvironment';
-import { useContent } from '../app/providers/ContentProvider';
 import { usePlayerData } from '../app/providers/PlayerDataProvider';
 import { useAppStore } from '../application/store/appStore';
 import { JapaneseText } from '../components/common/JapaneseText';
@@ -9,12 +8,13 @@ import { NeonButton, NeonLink } from '../components/common/NeonButton';
 import { PageShell } from '../components/common/PageShell';
 import { AnswerGrid } from '../components/quiz/AnswerGrid';
 import { AnswerNotes } from '../components/quiz/AnswerNotes';
+import { playableQuestions, practiceQuestions } from '../core/character/questionPool';
 import { needsReview } from '../core/progress/progress';
 import { evaluateAnswer, QuizManager, type PreparedQuestion } from '../core/quiz/QuizManager';
-import { isPlayable, type AnswerId, type PlayableQuestion } from '../core/schemas/question';
+import type { AnswerId, PlayableQuestion } from '../core/schemas/question';
 import { createRng } from '../core/util/rng';
 import { useT } from '../localization/useT';
-import { indexQuestions } from './shared/questions';
+import { usePackLibrary } from './shared/usePackLibrary';
 import { useLoaded } from './shared/useLoaded';
 
 /** Questions in one practice session. A shorter pool is used whole. */
@@ -28,13 +28,17 @@ type Source = 'all' | 'review';
  */
 export function PracticePage() {
   const { t } = useT();
-  const content = useContent();
   const { storage } = usePlayerData();
   const [params] = useSearchParams();
   const source: Source = params.get('source') === 'review' ? 'review' : 'all';
   const [session, setSession] = useState(0);
 
-  const playable = useMemo(() => [...indexQuestions(content.questionPacks).values()].filter(isPlayable), [content.questionPacks]);
+  // "All questions" means the packs that are switched on. Mistakes are practised whichever pack they are in.
+  const library = usePackLibrary();
+  const playable = useMemo(
+    () => (source === 'all' ? practiceQuestions(library).questions : playableQuestions([...library.bundled, ...library.imported])),
+    [source, library],
+  );
 
   const load = useCallback(async (): Promise<PlayableQuestion[]> => {
     if (source === 'all') return playable;

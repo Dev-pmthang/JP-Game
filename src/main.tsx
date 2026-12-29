@@ -3,6 +3,8 @@ import './styles/index.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './app/App';
+import { loadPdfjs } from './infrastructure/importers/pdfjsBrowser';
+import { createQuestionFiles } from './infrastructure/importers/questionFiles';
 import { StaticContentRepository } from './infrastructure/repositories/StaticContentRepository';
 import { openStorage } from './infrastructure/storage/indexedDbStorage';
 
@@ -15,8 +17,11 @@ const repository = new StaticContentRepository(import.meta.env.BASE_URL);
 // A stable function, so the storage is opened once.
 const openBrowserStorage = () => openStorage();
 
+// The document libraries behind this are loaded only when a file is imported or exported.
+const questionFiles = createQuestionFiles(loadPdfjs);
+
 createRoot(root).render(
   <StrictMode>
-    <App repository={repository} openStorage={openBrowserStorage} />
+    <App repository={repository} openStorage={openBrowserStorage} questionFiles={questionFiles} />
   </StrictMode>,
 );

@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "id": "my_first_pack",
+  "name": {
+    "vi": "Bộ câu hỏi mẫu",
+    "en": "Example pack"
+  },
+  "description": {
+    "vi": "Ba câu hỏi mẫu để bạn sửa lại.",
+    "en": "Three example questions for you to edit."
+  },
+  "level": "N5",
+  "tags": [
+    "example"
+  ],
+  "source": "template",
+  "questions": [
+    {
+      "id": "sample-001",
+      "level": "N5",
+      "category": "vocabulary",
+      "question": "「ねこ」の いみは どれですか。",
+      "furigana": "",
+      "translation": {
+        "vi": "Nghĩa của \"ねこ\" là gì?",
+        "en": "What does \"ねこ\" mean?"
+      },
+      "answers": [
+        {
+          "id": "A",
+          "text": "con chó"
+        },
+        {
+          "id": "B",
+          "text": "con mèo"
+        },
+        {
+          "id": "C",
+          "text": "con chim"
+        },
+        {
+          "id": "D",
+          "text": "con cá"
+        }
+      ],
+      "correctAnswer": "B",
+      "explanation": {
+        "vi": "ねこ (猫) là con mèo.",
+        "en": "ねこ (猫) means cat."
+      },
+      "difficulty": 1,
+      "tags": [
+        "animals"
+      ],
+      "status": "ready",
+      "reviewNotes": []
+    },
+    {
+      "id": "sample-002",
+      "level": "N5",
+      "category": "grammar",
+      "question": "わたしは まいにち がっこう（　）いきます。",
+      "furigana": "",
+      "translation": {
+        "vi": "Tôi đi đến trường mỗi ngày.",
+        "en": "I go to school every day."
+      },
+      "answers": [
+        {
+          "id": "A",
+          "text": "を"
+        },
+        {
+          "id": "B",
+          "text": "に"
+        },
+        {
+          "id": "C",
+          "text": "が"
+        },
+        {
+          "id": "D",
+          "text": "で"
+        }
+      ],
+      "correctAnswer": "B",
+      "explanation": {
+        "vi": "Trợ từ に chỉ điểm đến của động từ いきます.",
+        "en": "The particle に marks the destination of いきます."
+      },
+      "difficulty": 1,
+      "tags": [
+        "particles"
+      ],
+      "status": "ready",
+      "reviewNotes": []
+    },
+    {
+      "id": "sample-003",
+      "level": "N5",
+      "category": "kanji",
+      "question": "「水」の よみかたは どれですか。",
+      "furigana": "",
+      "translation": {
+        "vi": "Cách đọc của chữ 「水」 là gì?",
+        "en": "How is 「水」 read?"
+      },
+      "answers": [
+        {
+          "id": "A",
+          "text": "みず"
+        },
+        {
+          "id": "B",
+          "text": "ひ"
+        },
+        {
+          "id": "C",
+          "text": "き"
+        },
+        {
+          "id": "D",
+          "text": "つち"
+        }
+      ],
+      "difficulty": 1,
+      "tags": [],
+      "status": "needs_review",
+      "reviewNotes": [
+        "noAnswerKey"
+      ]
+    }
+  ]
+}

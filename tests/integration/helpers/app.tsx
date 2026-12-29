@@ -7,7 +7,10 @@ import { ContentProvider } from '../../../src/app/providers/ContentProvider';
 import { PlayerDataProvider } from '../../../src/app/providers/PlayerDataProvider';
 import { AppRoutes } from '../../../src/app/router/AppRoutes';
 import type { ContentRepository } from '../../../src/application/ports/ContentRepository';
+import { QuestionFilesProvider } from '../../../src/app/providers/QuestionFilesProvider';
+import type { QuestionFiles } from '../../../src/application/ports/QuestionFiles';
 import type { AppStorage } from '../../../src/application/ports/Storage';
+import { questionFilesForTests } from '../../helpers/questionFiles';
 import { createMemoryStorage } from '../../../src/infrastructure/storage/memoryStorage';
 import type { Ticker } from '../../../src/application/services/ticker';
 import { useAppStore } from '../../../src/application/store/appStore';
@@ -67,6 +70,8 @@ export interface RenderOptions {
   seed?: number;
   /** The player's storage. Default: empty, and reported as persistent like a normal browser. */
   storage?: AppStorage;
+  /** Default: the real readers and writers. */
+  questionFiles?: QuestionFiles;
 }
 
 /** Empty storage that behaves like a working browser database. */
@@ -80,16 +85,19 @@ export function renderApp({
   clock = manualClock(),
   seed = 7,
   storage = workingStorage(),
+  questionFiles = questionFilesForTests(),
 }: RenderOptions = {}) {
   const openStorage = () => Promise.resolve(storage);
   return render(
     <ContentProvider repository={repository}>
       <PlayerDataProvider openStorage={openStorage}>
-        <BattleEnvironmentProvider value={{ ticker: clock.ticker, nextSeed: () => seed }}>
-          <MemoryRouter initialEntries={[path]}>
-            <AppRoutes />
-          </MemoryRouter>
-        </BattleEnvironmentProvider>
+        <QuestionFilesProvider value={questionFiles}>
+          <BattleEnvironmentProvider value={{ ticker: clock.ticker, nextSeed: () => seed }}>
+            <MemoryRouter initialEntries={[path]}>
+              <AppRoutes />
+            </MemoryRouter>
+          </BattleEnvironmentProvider>
+        </QuestionFilesProvider>
       </PlayerDataProvider>
     </ContentProvider>,
   );
@@ -102,5 +110,6 @@ export function resetApp(): void {
     showFurigana: true,
     selection: { playerId: null, opponentId: null },
     lastBattle: null,
+    disabledPackIds: [],
   });
 }

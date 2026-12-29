@@ -20,6 +20,9 @@ interface AppState {
   showFurigana: boolean;
   selection: FighterSelection;
   lastBattle: FinishedBattle | null;
+  /** Question packs the player has switched off. */
+  disabledPackIds: string[];
+  setPackEnabled(id: string, enabled: boolean): void;
   setLanguage(language: Language): void;
   setShowFurigana(show: boolean): void;
   selectPlayer(id: string): void;
@@ -29,8 +32,8 @@ interface AppState {
 
 /**
  * UI and application state only. Battle state lives in the core domain.
- * Language and the furigana switch are lightweight preferences kept in
- * LocalStorage; the selection and the last result last for the browser session.
+ * Language, the furigana switch and the packs switched off are lightweight
+ * preferences kept in LocalStorage; the selection and the last result last for the browser session.
  */
 export const useAppStore = create<AppState>()(
   persist(
@@ -39,6 +42,11 @@ export const useAppStore = create<AppState>()(
       showFurigana: true,
       selection: { playerId: null, opponentId: null },
       lastBattle: null,
+      disabledPackIds: [],
+      setPackEnabled: (id, enabled) =>
+        set((state) => ({
+          disabledPackIds: enabled ? state.disabledPackIds.filter((other) => other !== id) : [...new Set([...state.disabledPackIds, id])],
+        })),
       setLanguage: (language) => set({ language }),
       setShowFurigana: (showFurigana) => set({ showFurigana }),
       selectPlayer: (playerId) => set((state) => ({ selection: { ...state.selection, playerId } })),
@@ -48,13 +56,16 @@ export const useAppStore = create<AppState>()(
     {
       name: 'jqb.preferences',
       version: 1,
-      partialize: (state) => ({ language: state.language, showFurigana: state.showFurigana }),
+      partialize: (state) => ({ language: state.language, showFurigana: state.showFurigana, disabledPackIds: state.disabledPackIds }),
       merge: (persisted, current) => {
-        const saved = (persisted ?? {}) as { language?: unknown; showFurigana?: unknown };
+        const saved = (persisted ?? {}) as { language?: unknown; showFurigana?: unknown; disabledPackIds?: unknown };
         return {
           ...current,
           language: isLanguage(saved.language) ? saved.language : current.language,
           showFurigana: typeof saved.showFurigana === 'boolean' ? saved.showFurigana : current.showFurigana,
+          disabledPackIds: Array.isArray(saved.disabledPackIds)
+            ? saved.disabledPackIds.filter((id): id is string => typeof id === 'string')
+            : current.disabledPackIds,
         };
       },
     },

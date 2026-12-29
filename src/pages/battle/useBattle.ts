@@ -41,6 +41,7 @@ export function useBattle(options: UseBattleOptions): BattleController {
       player: options.player,
       opponent: options.opponent,
       questionPacks: options.questionPacks,
+      extraPackIds: options.extraPackIds,
       config: options.config,
       seed: environment.nextSeed(),
     }),

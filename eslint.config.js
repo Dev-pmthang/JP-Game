@@ -18,6 +18,11 @@ export default tseslint.config(
     },
   },
   {
+    // Maintenance scripts run in Node and, through Playwright, hand functions to a browser.
+    files: ['scripts/**/*.mjs'],
+    languageOptions: { globals: { ...globals.browser, ...globals.node } },
+  },
+  {
     // The core domain is pure TypeScript: no UI, rendering, state or storage libraries,
     // and no imports from the outer layers.
     files: ['src/core/**/*.ts'],

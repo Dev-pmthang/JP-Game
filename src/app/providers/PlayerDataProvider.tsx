@@ -4,6 +4,7 @@ import { recordBattle } from '../../application/use-cases/recordBattle';
 import type { BattleResult } from '../../core/battle/types';
 import type { AnswerEntry } from '../../core/progress/progress';
 import type { GameConfig } from '../../core/schemas/config';
+import type { QuestionSet } from '../../core/schemas/question';
 import { useT } from '../../localization/useT';
 import { useContent } from './ContentProvider';
 
@@ -24,6 +25,12 @@ export interface PlayerData {
   recordAnswers(entries: readonly AnswerEntry[]): Promise<void>;
   /** True after a save of progress failed, until the next one succeeds. */
   saveFailed: boolean;
+  /** Question packs the player added. A stored pack with the ID of a bundled pack is left out. */
+  importedPacks: readonly QuestionSet[];
+  /** Adds the pack, or replaces the one with the same ID. Rejects if storage fails; nothing changes then. */
+  savePack(pack: QuestionSet): Promise<void>;
+  /** Rejects if storage fails; the pack stays then. */
+  removePack(id: string): Promise<void>;
 }
 
 const PlayerDataContext = createContext<PlayerData | null>(null);
@@ -37,6 +44,7 @@ interface PlayerDataProviderProps {
 interface Loaded {
   storage: AppStorage;
   saved: GameConfig | null;
+  packs: QuestionSet[];
 }
 
 /**
@@ -45,7 +53,7 @@ interface Loaded {
  */
 export function PlayerDataProvider({ openStorage, children }: PlayerDataProviderProps) {
   const { t } = useT();
-  const { config: defaults } = useContent();
+  const { config: defaults, questionPacks: bundledPacks } = useContent();
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [saveFailed, setSaveFailed] = useState(false);
 
@@ -58,7 +66,12 @@ export function PlayerDataProvider({ openStorage, children }: PlayerDataProvider
         console.error('Saved settings could not be read.', cause);
         return null;
       });
-      if (!cancelled) setLoaded({ storage, saved });
+      // The same goes for the player's own packs: the bundled ones are always there.
+      const packs = await storage.questionPacks.list().catch((cause: unknown) => {
+        console.error('Saved question packs could not be read.', cause);
+        return [];
+      });
+      if (!cancelled) setLoaded({ storage, saved, packs });
     })();
     return () => {
       cancelled = true;
@@ -71,7 +84,7 @@ export function PlayerDataProvider({ openStorage, children }: PlayerDataProvider
     async (config: GameConfig) => {
       if (!storage) return;
       await storage.settings.save(config);
-      setLoaded({ storage, saved: config });
+      setLoaded((current) => current && { ...current, saved: config });
     },
     [storage],
   );
@@ -79,8 +92,31 @@ export function PlayerDataProvider({ openStorage, children }: PlayerDataProvider
   const resetConfig = useCallback(async () => {
     if (!storage) return;
     await storage.settings.clear();
-    setLoaded({ storage, saved: null });
+    setLoaded((current) => current && { ...current, saved: null });
   }, [storage]);
+
+  const savePack = useCallback(
+    async (pack: QuestionSet) => {
+      if (!storage) return;
+      await storage.questionPacks.save(pack);
+      setLoaded((current) => current && { ...current, packs: [...current.packs.filter((other) => other.id !== pack.id), pack] });
+    },
+    [storage],
+  );
+
+  const removePack = useCallback(
+    async (id: string) => {
+      if (!storage) return;
+      await storage.questionPacks.remove(id);
+      setLoaded((current) => current && { ...current, packs: current.packs.filter((pack) => pack.id !== id) });
+    },
+    [storage],
+  );
+
+  const importedPacks = useMemo(() => {
+    const reserved = new Set(bundledPacks.map((pack) => pack.id));
+    return (loaded?.packs ?? []).filter((pack) => !reserved.has(pack.id));
+  }, [loaded, bundledPacks]);
 
   const guarded = useCallback(async (save: () => Promise<void>) => {
     try {
@@ -106,8 +142,11 @@ export function PlayerDataProvider({ openStorage, children }: PlayerDataProvider
         guarded(() => recordBattle(opened.progress, result, playerId, opponentId, new Date().toISOString())),
       recordAnswers: (entries) => guarded(() => opened.progress.recordAnswers(entries, new Date().toISOString())),
       saveFailed,
+      importedPacks,
+      savePack,
+      removePack,
     };
-  }, [loaded, defaults, saveConfig, resetConfig, guarded, saveFailed]);
+  }, [loaded, defaults, saveConfig, resetConfig, guarded, saveFailed, importedPacks, savePack, removePack]);
 
   if (!value) {
     return (

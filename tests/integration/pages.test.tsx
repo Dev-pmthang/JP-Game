@@ -22,7 +22,7 @@ describe('main menu', () => {
     expect(await screen.findByRole('link', { name: 'Bắt đầu trận đấu' })).toBeTruthy();
     const title = screen.getByText('日本語クイズバトル');
     expect(title.getAttribute('lang')).toBe('ja');
-    expect(screen.getByText('24 câu hỏi N5 · 2 đấu sĩ')).toBeTruthy();
+    expect(screen.getByText('24 câu hỏi · 2 đấu sĩ')).toBeTruthy();
   });
 
   it('switches to English and back, and remembers the choice', async () => {
@@ -40,7 +40,7 @@ describe('main menu', () => {
     renderApp();
     await screen.findByRole('link', { name: 'Bắt đầu trận đấu' });
     const links = screen.getAllByRole('link').map((link) => link.getAttribute('href'));
-    expect(links).toEqual(['/select', '/practice', '/review', '/progress', '/settings', '/about']);
+    expect(links).toEqual(['/select', '/practice', '/review', '/progress', '/packs', '/settings', '/about']);
   });
 });
 

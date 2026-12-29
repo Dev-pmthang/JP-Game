@@ -5,7 +5,9 @@ import { useT } from '../../localization/useT';
 import { AboutPage } from '../../pages/AboutPage';
 import { BattlePage } from '../../pages/BattlePage';
 import { FighterSelectPage } from '../../pages/FighterSelectPage';
+import { ImportPage } from '../../pages/ImportPage';
 import { MainMenuPage } from '../../pages/MainMenuPage';
+import { PacksPage } from '../../pages/PacksPage';
 import { PracticePage } from '../../pages/PracticePage';
 import { ProgressPage } from '../../pages/ProgressPage';
 import { ResultPage } from '../../pages/ResultPage';
@@ -34,6 +36,8 @@ export function AppRoutes() {
       <Route path="/practice" element={<PracticePage />} />
       <Route path="/review" element={<ReviewPage />} />
       <Route path="/progress" element={<ProgressPage />} />
+      <Route path="/packs" element={<PacksPage />} />
+      <Route path="/packs/import" element={<ImportPage />} />
       <Route path="/settings" element={<SettingsPage />} />
       <Route path="/about" element={<AboutPage />} />
       <Route path="*" element={<NotFoundPage />} />

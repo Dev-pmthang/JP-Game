@@ -4,15 +4,17 @@ import { useAppStore } from '../application/store/appStore';
 import { NeonButton } from '../components/common/NeonButton';
 import { PageShell } from '../components/common/PageShell';
 import { FighterCard } from '../components/menu/FighterCard';
-import { questionPoolFor } from '../core/character/questionPool';
+import { questionPoolFor, selectBattlePacks } from '../core/character/questionPool';
 import type { Character } from '../core/schemas/character';
 import { localize } from '../core/schemas/localized';
 import { useT } from '../localization/useT';
+import { usePackLibrary } from './shared/usePackLibrary';
 
 export function FighterSelectPage() {
   const { t, language } = useT();
   const navigate = useNavigate();
   const content = useContent();
+  const library = usePackLibrary();
   const selection = useAppStore((state) => state.selection);
   const selectPlayer = useAppStore((state) => state.selectPlayer);
   const selectOpponent = useAppStore((state) => state.selectOpponent);
@@ -23,11 +25,13 @@ export function FighterSelectPage() {
     players.some((character) => character.id === selection.playerId) &&
     opponents.some((character) => character.id === selection.opponentId);
 
+  // The packs a battle with this fighter would really use, as chosen on the question packs page.
   const packSummary = (character: Character): string => {
-    const names = content.questionPacks
-      .filter((pack) => character.questionSetIds.includes(pack.id))
+    const { packs, extraPackIds } = selectBattlePacks(character, library);
+    const names = packs
+      .filter((pack) => character.questionSetIds.includes(pack.id) || extraPackIds.includes(pack.id))
       .map((pack) => localize(pack.name, language));
-    const count = questionPoolFor(character, content.questionPacks).length;
+    const count = questionPoolFor(character, packs, extraPackIds).length;
     return `${names.join(', ')} (${t.select.questionCount(count)})`;
   };
 
