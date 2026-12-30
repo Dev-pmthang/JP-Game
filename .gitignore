@@ -27,6 +27,8 @@ Thumbs.db
 
 # Local tooling
 .claude/settings.local.json
+# A third-party skill with no licence: used locally, not redistributed (docs/AI_SKILLS.md)
+.claude/skills/sprite-animation/
 
 # Playwright
 test-results/
