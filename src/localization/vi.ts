@@ -337,6 +337,7 @@ export const vi = {
     choose: 'Chọn đấu sĩ để xem',
     none: 'Chưa có đấu sĩ nào.',
     moves: (name: string) => `Chiêu thức của ${name}`,
+    attributes: (name: string) => `Thuộc tính của ${name}`,
     specialBadge: 'Kỹ năng',
     ultimateBadge: 'Ulti',
     finisherBadge: 'Kết liễu',

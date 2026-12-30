@@ -203,21 +203,25 @@ describe('the fighters page', () => {
 
     const moves = within(screen.getByRole('region', { name: 'Chiêu thức của Momo' })).getAllByRole('listitem');
     expect(moves.map((item) => item.getAttribute('data-tier'))).toEqual(['normal', 'special', 'ultimate', 'finisher']);
-    expect(moves[0]?.textContent).toContain('Trảm');
-    expect(moves[0]?.textContent).toContain('Đánh thường');
-    expect(moves[0]?.textContent).toContain('Dùng mỗi khi bạn trả lời đúng.');
-    expect(moves[1]?.textContent).toContain('Bão Hoa');
-    expect(moves[1]?.textContent).toContain('Sức mạnh ×1.15');
-    expect(moves[1]?.textContent).toContain('mỗi câu đúng thứ 3 liên tiếp (thứ 3, 6, 9…)');
-    expect(moves[2]?.textContent).toContain('Anh Đào Mãn Khai');
-    expect(moves[2]?.textContent).toContain('Ulti');
-    expect(moves[2]?.textContent).toContain('Sức mạnh ×1.4');
-    expect(moves[2]?.textContent).toContain('mỗi câu đúng thứ 5 liên tiếp (thứ 5, 10, 15…)');
+    // The row of moves only names each move; what it does is told in the fighter's own panel.
+    expect(moves.map((item) => item.textContent)).toEqual(['TrảmĐánh thường', 'Bão HoaKỹ năng', 'Anh Đào Mãn KhaiUlti', 'Nhất ThiểmKết liễu']);
+    const told = [...screen.getByRole('region', { name: 'Thuộc tính của Momo' }).querySelectorAll('dl > div')].map((entry) => entry.textContent ?? '');
+    expect(told).toHaveLength(4);
+    expect(told[0]).toContain('Trảm');
+    expect(told[0]).toContain('Đánh thường');
+    expect(told[0]).toContain('Dùng mỗi khi bạn trả lời đúng.');
+    expect(told[1]).toContain('Bão Hoa');
+    expect(told[1]).toContain('Sức mạnh ×1.15');
+    expect(told[1]).toContain('mỗi câu đúng thứ 3 liên tiếp (thứ 3, 6, 9…)');
+    expect(told[2]).toContain('Anh Đào Mãn Khai');
+    expect(told[2]).toContain('Ulti');
+    expect(told[2]).toContain('Sức mạnh ×1.4');
+    expect(told[2]).toContain('mỗi câu đúng thứ 5 liên tiếp (thứ 5, 10, 15…)');
     // The finisher only names the knockout blow, so it shows no strength of its own.
-    expect(moves[3]?.textContent).toContain('Nhất Thiểm');
-    expect(moves[3]?.textContent).toContain('Kết liễu');
-    expect(moves[3]?.textContent).toContain('đòn hạ gục đối thủ');
-    expect(moves[3]?.textContent).not.toContain('Sức mạnh');
+    expect(told[3]).toContain('Nhất Thiểm');
+    expect(told[3]).toContain('Kết liễu');
+    expect(told[3]).toContain('đòn hạ gục đối thủ');
+    expect(told[3]).not.toContain('Sức mạnh');
 
     fireEvent.click(fighters[1] as HTMLElement);
     const other = within(await screen.findByRole('region', { name: 'Chiêu thức của Yuki' })).getAllByRole('listitem');

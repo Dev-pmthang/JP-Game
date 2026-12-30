@@ -4,7 +4,6 @@ import { useContent } from '../app/providers/ContentProvider';
 import { usePlayerData } from '../app/providers/PlayerDataProvider';
 import { SkillCallout, type Callout } from '../components/battle/SkillCallout';
 import { JapaneseText } from '../components/common/JapaneseText';
-import { NeonButton } from '../components/common/NeonButton';
 import { PageShell } from '../components/common/PageShell';
 import { FighterPortrait } from '../components/menu/FighterPortrait';
 import type { HitInfo } from '../core/battle/types';
@@ -198,9 +197,9 @@ function MoveTrial({ fighter, partner, specialEvery, ultimateEvery }: MoveTrialP
   };
 
   return (
-    <div className="grid gap-4 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-      {/* The stage stays in view while the list of moves scrolls, so a move is always seen being played. */}
-      <div className="sticky top-2 z-20 self-start">
+    <div className="flex flex-col gap-3">
+      {/* Sized by the height of the screen, so the stage and the row of moves under it are seen together. */}
+      <div className="mx-auto w-full max-w-[max(27rem,calc((100dvh-17rem)*16/9))]">
         <div className="relative">
           <BattleStage
             left={fighter.visual}
@@ -214,49 +213,61 @@ function MoveTrial({ fighter, partner, specialEvery, ultimateEvery }: MoveTrialP
           />
           <SkillCallout callout={callout} fighters={{ left: fighter.visual, right: partner.visual }} />
         </div>
-        {fighter.description && <p className="mt-2 hidden text-sm text-slate-300 md:block">{localize(fighter.description, language)}</p>}
+
+        <section aria-labelledby="moves-heading" className="mt-3">
+          <h2 id="moves-heading" className="sr-only">
+            {t.fighters.moves(name)}
+          </h2>
+          <ul className="grid grid-cols-4 gap-2">
+            {fighter.skills.map((skill) => {
+              const tier = tierOf(skill);
+              const moveName = stripFurigana(localize(skill.name, language));
+              return (
+                <li key={skill.id} data-tier={tier} className="flex">
+                  <button
+                    type="button"
+                    disabled={!ready || busy}
+                    onClick={() => tryMove(skill)}
+                    aria-label={t.fighters.tryMove(moveName)}
+                    className={`panel flex min-h-16 w-full flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-center ring-2 transition ${CARD_RING[tier]} enabled:hover:brightness-125 enabled:active:scale-95 disabled:opacity-50`}
+                  >
+                    <span className="text-sm font-extrabold leading-tight text-white sm:text-base">{moveName}</span>
+                    <span className={`rounded px-1.5 text-[0.65rem] font-black uppercase sm:text-xs ${BADGE[tier]}`}>{badgeText[tier]}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+          <p className="mt-1 min-h-5 text-sm text-slate-400" role="status">
+            {ready ? '' : t.fighters.stageNeeded}
+          </p>
+        </section>
       </div>
 
-      <section aria-labelledby="moves-heading" className="flex flex-col gap-2">
-        <h2 id="moves-heading" className="text-lg font-bold uppercase tracking-widest text-neon-pink">
-          {t.fighters.moves(name)}
+      <section aria-labelledby="attributes-heading" className="panel rounded-xl p-4 ring-1 ring-white/10">
+        <h2 id="attributes-heading" className="text-lg font-bold uppercase tracking-widest text-neon-pink">
+          {t.fighters.attributes(name)}
         </h2>
-        <ul className="flex flex-col gap-2">
+        {fighter.description && <p className="mt-2 text-slate-300">{localize(fighter.description, language)}</p>}
+        <dl className="mt-3 grid gap-3 sm:grid-cols-2">
           {fighter.skills.map((skill) => {
             const tier = tierOf(skill);
-            const moveName = stripFurigana(localize(skill.name, language));
             return (
-              <li
-                key={skill.id}
-                data-tier={tier}
-                className={`panel flex items-center gap-3 rounded-xl px-3 py-2 ring-1 ${CARD_RING[tier]}`}
-              >
-                <div className="min-w-0 flex-1">
+              <div key={skill.id}>
+                <dt>
                   <MoveName name={skill.name} badge={badgeText[tier]} kind={tier} />
-                  <p className="text-sm text-slate-300">
+                </dt>
+                <dd className="text-sm text-slate-300">
+                  <p>
                     {t.element[skill.element]}
                     {tier !== 'finisher' && <> · {t.fighters.power(Number(skill.damageMultiplier.toFixed(2)))}</>}
-                    {' · '}
-                    <span>{when(skill)}</span>
                   </p>
-                </div>
-                <NeonButton
-                  variant="secondary"
-                  className="shrink-0"
-                  disabled={!ready || busy}
-                  onClick={() => tryMove(skill)}
-                  aria-label={t.fighters.tryMove(moveName)}
-                >
-                  {t.fighters.try}
-                </NeonButton>
-              </li>
+                  <p>{when(skill)}</p>
+                </dd>
+              </div>
             );
           })}
-        </ul>
-        <p className="min-h-5 text-sm text-slate-400" role="status">
-          {ready ? '' : t.fighters.stageNeeded}
-        </p>
-        {fighter.description && <p className="text-sm text-slate-300 md:hidden">{localize(fighter.description, language)}</p>}
+        </dl>
       </section>
     </div>
   );

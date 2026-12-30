@@ -4,7 +4,7 @@ Newest first. Phase numbers follow `MASTER_IMPLEMENTATION.md`.
 
 ## Unreleased
 
-- Fighters page: the stage stays in view while the moves scroll, the move cards are compact with the try button at the side, and the list of fighters moved below. A move can be tried and watched without scrolling back up.
+- Fighters page: the four moves are a row of buttons right under the stage, which is sized to the height of the screen so both are seen together. What each move does is told in a panel about the fighter, and the list of fighters sits below.
 - Ten more fighters are drawn frame by frame, 15 poses each for attack, skill and finisher: Amaya, Enma, Fumi, Hibiki, Hotaru, Kagura, Kai, Kasumi, Kodama and Kuri. None has a drawn pose for being hit yet.
 - Akane is drawn frame by frame too: 15 drawn poses for her attack, skill and finisher (`public/characters/akane/frames.webp`). She has no drawn pose for being hit yet.
 - Hana is drawn frame by frame on the arena: her attack, skill, finisher, hit, victory and defeat show drawn poses from a sheet of 17 frames (`public/characters/hana/frames.webp`) instead of her painting bent into shape. A fighter gets this by adding `frames` to its cut-out data; the others are unchanged. Her portrait and cut-in paintings still show the earlier design.

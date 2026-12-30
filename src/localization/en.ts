@@ -334,6 +334,7 @@ export const en: Dictionary = {
     choose: 'Choose a fighter to look at',
     none: 'There are no fighters yet.',
     moves: (name: string) => `${name}'s moves`,
+    attributes: (name: string) => `About ${name}`,
     specialBadge: 'Skill',
     ultimateBadge: 'Ultimate',
     finisherBadge: 'Finisher',
