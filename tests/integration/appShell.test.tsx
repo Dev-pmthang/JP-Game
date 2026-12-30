@@ -35,8 +35,9 @@ describe('moving between pages', () => {
     expect(document.activeElement).toBe(document.body);
 
     fireEvent.click(screen.getByRole('link', { name: 'Giới thiệu' }));
-    const heading = await screen.findByRole('heading', { level: 1 });
-    expect(document.activeElement).toBe(heading);
+    const heading = await screen.findByRole('heading', { level: 1, name: 'Giới thiệu' });
+    // The page is loaded on demand, so its effects run a moment after it is in the document.
+    await waitFor(() => expect(document.activeElement).toBe(heading));
 
     fireEvent.click(screen.getByRole('link', { name: /Quay lại/ }));
     await waitFor(() => expect(document.activeElement?.textContent).toBe('Japanese Quiz Battle'));

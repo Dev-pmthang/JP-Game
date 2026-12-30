@@ -37,6 +37,15 @@ export default defineConfig({
   plugins: [react(), tailwindcss(), pdfCharacterMaps()],
   build: {
     chunkSizeWarningLimit: 1600, // Phaser is one large chunk, loaded only when the stage opens
+    rolldownOptions: {
+      output: {
+        // The libraries every screen needs change far less often than the game: in a file of their own they
+        // stay in the browser cache from one release to the next.
+        advancedChunks: {
+          groups: [{ name: 'vendor', test: /node_modules[\\/](react|react-dom|react-router|react-router-dom|scheduler|zod|dexie|zustand)[\\/]/ }],
+        },
+      },
+    },
   },
   test: {
     // Unit tests run in Node. Component tests opt into jsdom with a

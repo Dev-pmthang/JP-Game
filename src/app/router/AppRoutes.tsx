@@ -4,20 +4,21 @@ import { ErrorBoundary } from '../../components/common/ErrorBoundary';
 import { NeonLink } from '../../components/common/NeonButton';
 import { PageShell } from '../../components/common/PageShell';
 import { useT } from '../../localization/useT';
-import { AboutPage } from '../../pages/AboutPage';
 import { BattlePage } from '../../pages/BattlePage';
 import { FighterSelectPage } from '../../pages/FighterSelectPage';
 import { MainMenuPage } from '../../pages/MainMenuPage';
-import { PracticePage } from '../../pages/PracticePage';
-import { ProgressPage } from '../../pages/ProgressPage';
 import { ResultPage } from '../../pages/ResultPage';
-import { ReviewPage } from '../../pages/ReviewPage';
-import { SettingsPage } from '../../pages/SettingsPage';
 
 // The question pack screens are loaded when first opened: most visits never need them.
 const PacksPage = lazy(() => import('../../pages/PacksPage').then((module) => ({ default: module.PacksPage })));
 const VersusPage = lazy(() => import('../../pages/VersusPage').then((module) => ({ default: module.VersusPage })));
 const FightersPage = lazy(() => import('../../pages/FightersPage').then((module) => ({ default: module.FightersPage })));
+// Side screens, opened from the menu: not needed to start a battle.
+const AboutPage = lazy(() => import('../../pages/AboutPage').then((module) => ({ default: module.AboutPage })));
+const PracticePage = lazy(() => import('../../pages/PracticePage').then((module) => ({ default: module.PracticePage })));
+const ProgressPage = lazy(() => import('../../pages/ProgressPage').then((module) => ({ default: module.ProgressPage })));
+const ReviewPage = lazy(() => import('../../pages/ReviewPage').then((module) => ({ default: module.ReviewPage })));
+const SettingsPage = lazy(() => import('../../pages/SettingsPage').then((module) => ({ default: module.SettingsPage })));
 const ImportPage = lazy(() => import('../../pages/ImportPage').then((module) => ({ default: module.ImportPage })));
 
 function PageLoading() {

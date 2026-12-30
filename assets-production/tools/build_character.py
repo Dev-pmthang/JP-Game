@@ -290,7 +290,7 @@ def main():
     cutout["frames"] = sheet
     cutout["facing"] = "right"
     os.makedirs(os.path.join(ROOT, "public", "characters", cid), exist_ok=True)
-    Image.open(os.path.join(home, "export", f"{cid}.png")).save(os.path.join(ROOT, "public", "characters", cid, "frames.webp"), "WEBP", quality=92, method=6)
+    Image.open(os.path.join(home, "export", f"{cid}.png")).save(os.path.join(ROOT, "public", "characters", cid, "frames.webp"), "WEBP", quality=86, method=6)
     open(data_path, "w", encoding="utf-8", newline="").write((json.dumps(data, indent=2, ensure_ascii=False) + "\n").replace("\n", newline))
     print(f"game updated: public/characters/{cid}/frames.webp, {len(frames)} frames, runs {[n for n in ROWS if n in animations]}")
     return 0
