@@ -1,0 +1,12 @@
+{
+  "sheets": [
+    { "file": "kodama_sheet_1_attack_skill_ultimate.png", "rows": ["attack", "skill", "ultimate", null] }
+  ],
+  "darkClothes": true,
+  "shift": { "skill": [0, 0, 0, -50, 0], "ultimate": [0, 0, -80, 0, 0] },
+  "durationsMs": {
+    "attack": [130, 100, 120, 150, 160],
+    "skill": [150, 180, 220, 280, 200],
+    "ultimate": [300, 240, 200, 460, 300]
+  }
+}

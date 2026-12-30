@@ -6,7 +6,9 @@
 
 A sheet is a picture of poses on a flat dark ground, in rows; the figures must not touch each other.
 `rows.json` names the rows of every sheet, top to bottom, and null skips a row ("darkClothes": true is for a
-fighter whose clothes are as dark as the ground; "shift": {"attack": [0, -40, ...]} moves single frames sideways):
+fighter whose clothes are as dark as the ground, and with it "flatBelow": 14 clears faintly lit ground
+shut in by rings of light and "thinGaps": true clears slivers of ground shut in by cords; "shift": {"attack": [0, -40, ...]} moves single frames sideways;
+"cut": [757] on a sheet names heights where a figure above must not join one below):
 
     { "sheets": [ { "file": "a.png", "rows": ["attack", "skill", "hit"] },
                   { "file": "b.png", "rows": [null, null, "ultimate", null] } ] }
@@ -36,17 +38,37 @@ MIN_AREA = 20000
 COLUMNS = 6
 
 
-def find(sheet_path):
+def find(sheet_path, cuts=()):
     """The figures of a sheet, grouped into rows from the top, each row from the left."""
     pixels = np.asarray(Image.open(sheet_path).convert("RGB")).astype(np.float32)
-    ground = np.median(pixels.reshape(-1, 3), axis=0)
+    # The ground is read line by line from the sheet's two side edges, because some sheets give every row of
+    # poses a band of its own shade.
+    ground = np.median(np.concatenate([pixels[:, :6], pixels[:, -6:]], axis=1), axis=1)[:, None, :]
     diff = np.abs(pixels - ground).max(axis=2)
-    labels, _ = ni.label(ni.binary_dilation(diff > 40, iterations=6))
-    boxes = []
-    for index, box in enumerate(ni.find_objects(labels)):
-        area = int((labels[box] == index + 1).sum())
-        if area >= MIN_AREA:
-            boxes.append((box[0].start, box[0].stop, box[1].start, box[1].stop, index + 1))
+    strong = ni.binary_dilation(diff > 40, iterations=6)
+    # Where one band ends and the next begins, nothing may join a figure above to one below.
+    for y in np.nonzero(np.abs(np.diff(ground[:, 0], axis=0)).max(axis=1) > 6)[0]:
+        strong[max(0, y - 7):y + 9] = False
+        diff[max(0, y - 1):y + 3] = 0
+    for y in cuts:
+        strong[max(0, y - 7):y + 8] = False
+    labels, _ = ni.label(strong)
+    found = ni.find_objects(labels)
+    areas = [int((labels[box] == index + 1).sum()) for index, box in enumerate(found)]
+    boxes = [[box[0].start, box[0].stop, box[1].start, box[1].stop, index + 1]
+             for index, box in enumerate(found) if areas[index] >= MIN_AREA]
+    # Small things floating beside a figure (blades, sparks) belong to it, as the figure was first found.
+    first = [tuple(box) for box in boxes]
+    for index, box in enumerate(found):
+        if 60 <= areas[index] < MIN_AREA:
+            cy, cx = (box[0].start + box[0].stop) / 2, (box[1].start + box[1].stop) / 2
+            for big, was in zip(boxes, first):
+                if was[0] - 30 <= cy <= was[1] + 30 and was[2] - 30 <= cx <= was[3] + 30:
+                    labels[box][labels[box] == index + 1] = big[4]
+                    big[0], big[1] = min(big[0], box[0].start), max(big[1], box[0].stop)
+                    big[2], big[3] = min(big[2], box[1].start), max(big[3], box[1].stop)
+                    break
+    boxes = [tuple(box) for box in boxes]
     boxes.sort(key=lambda b: (b[0] + b[1]) / 2)
     tall = float(np.median([b[1] - b[0] for b in boxes])) if boxes else 0
     rows = []
@@ -60,12 +82,12 @@ def find(sheet_path):
     return pixels, ground, diff, labels, [sorted(row["boxes"], key=lambda b: b[2]) for row in rows]
 
 
-def cut(pixels, ground, diff, labels, box, dark_clothes=False):
+def cut(pixels, ground, diff, labels, box, dark_clothes=False, flat_below=5, thin=False):
     """One figure with a real alpha channel, where its body stands and where its feet are."""
     y0, y1, x0, x1, label = box
     pad = 10
     y0, y1, x0, x1 = max(0, y0 - pad), min(pixels.shape[0], y1 + pad), max(0, x0 - pad), min(pixels.shape[1], x1 + pad)
-    rgb, d = pixels[y0:y1, x0:x1], diff[y0:y1, x0:x1]
+    rgb, d, ground = pixels[y0:y1, x0:x1], diff[y0:y1, x0:x1], ground[y0:y1]
     own = ni.binary_dilation(labels[y0:y1, x0:x1] == label, iterations=4)
     # Only what can be reached from outside without crossing something solid may turn transparent: the
     # ground, the glows that fade into it, and pockets of ground shut in by a sleeve or a weapon.
@@ -84,15 +106,23 @@ def cut(pixels, ground, diff, labels, box, dark_clothes=False):
         keep.update(np.unique(reach[pockets == index + 1]).tolist())
     if dark_clothes:
         # Shut-in ground is flat through and through; cloth, however dark, is not.
-        flat, n = ni.label(ni.binary_erosion(d < 5, iterations=3))
+        flat, n = ni.label(ni.binary_erosion(d < flat_below, iterations=1 if thin else 3))
         sizes = ni.sum(np.ones_like(flat), flat, range(1, n + 1))
-        for index in np.nonzero(sizes >= 120)[0]:
+        for index in np.nonzero(sizes >= (50 if thin else 120))[0]:
             keep.update(np.unique(reach[flat == index + 1]).tolist())
     keep.discard(0)
     soft = np.isin(reach, list(keep))
     alpha = np.ones(d.shape, np.float32)
     alpha[soft] = np.clip((d[soft] - LOW) / (HIGH - LOW), 0, 1)
     alpha[~own] = 0
+    # A painted backdrop that the sheet cuts off in a straight line across the top fades out instead.
+    # The same for a straight cut down either side.
+    for turn in range(3):
+        side = alpha if turn == 0 else alpha.T if turn == 1 else alpha.T[::-1]
+        filled = np.nonzero((side > 0.5).sum(axis=1) > 0)[0]
+        if len(filled) and (side[filled[0]:filled[0] + 4] > 0.5).sum(axis=1).max() > 0.25 * side.shape[1]:
+            fade = np.clip((np.arange(side.shape[0]) - filled[0]) / 56.0, 0, 1)
+            side *= (fade * fade * (3 - 2 * fade))[:, None]
     a = np.clip(alpha, 1e-3, 1)[..., None]
     colour = np.clip((rgb - (1 - a) * ground) / a, 0, 255)
     image = Image.fromarray(np.dstack([colour, alpha[..., None] * 255]).round().astype(np.uint8), "RGBA")
@@ -148,10 +178,10 @@ def main():
     runs = {}
     reference = None
     for sheet in config["sheets"]:
-        pixels, ground, diff, labels, rows = find(os.path.join(sprites, sheet["file"]))
+        pixels, ground, diff, labels, rows = find(os.path.join(sprites, sheet["file"]), sheet.get("cut", ()))
         if len(rows) != len(sheet["rows"]):
             raise SystemExit(f"{sheet['file']}: {len(rows)} rows found, {len(sheet['rows'])} named")
-        kept = [(name, [cut(pixels, ground, diff, labels, box, config.get("darkClothes", False)) for box in row]) for name, row in zip(sheet["rows"], rows) if name]
+        kept = [(name, [cut(pixels, ground, diff, labels, box, config.get("darkClothes", False), config.get("flatBelow", 5), config.get("thinGaps", False)) for box in row]) for name, row in zip(sheet["rows"], rows) if name]
         for name, figures in kept:
             # "shift": how far right of the found middle the body really stands, per frame, in sheet pixels.
             for figure, shift in zip(figures, config.get("shift", {}).get(name, [])):

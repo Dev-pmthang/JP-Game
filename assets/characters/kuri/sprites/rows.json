@@ -1,0 +1,13 @@
+{
+  "sheets": [
+    { "file": "kuri_sheet_1_attack_skill_ultimate.png", "rows": ["attack", "skill", "ultimate", null] }
+  ],
+  "darkClothes": true,
+  "thinGaps": true,
+  "shift": { "ultimate": [0, 0, 0, -170, 0] },
+  "durationsMs": {
+    "attack": [130, 110, 120, 140, 150],
+    "skill": [150, 180, 200, 240, 200],
+    "ultimate": [280, 260, 240, 460, 300]
+  }
+}

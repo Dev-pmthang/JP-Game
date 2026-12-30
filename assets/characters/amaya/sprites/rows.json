@@ -1,0 +1,11 @@
+{
+  "sheets": [
+    { "file": "amaya_sheet_1_attack_skill_ultimate.png", "rows": ["attack", "skill", "ultimate", null] }
+  ],
+  "darkClothes": true,
+  "durationsMs": {
+    "attack": [130, 110, 100, 160, 150],
+    "skill": [150, 220, 180, 260, 200],
+    "ultimate": [260, 260, 300, 420, 280]
+  }
+}

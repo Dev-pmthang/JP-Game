@@ -1,0 +1,11 @@
+{
+  "sheets": [
+    { "file": "kasumi_sheet_1_attack_skill_ultimate.png", "rows": ["attack", "skill", "ultimate", null], "cut": [752] }
+  ],
+  "darkClothes": true,
+  "durationsMs": {
+    "attack": [130, 110, 120, 150, 150],
+    "skill": [150, 200, 200, 280, 200],
+    "ultimate": [260, 260, 260, 460, 300]
+  }
+}

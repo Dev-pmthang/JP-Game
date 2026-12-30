@@ -828,13 +828,78 @@
         "cutout": {
           "way": "slash",
           "foot": 257,
-          "facing": "left",
+          "facing": "right",
           "shape": "rise",
           "bit": "ember",
           "colours": [
             "#e0142c",
             "#ffa066"
-          ]
+          ],
+          "frames": {
+            "sheet": "characters/kagura/frames.webp",
+            "size": [
+              664,
+              456
+            ],
+            "columns": 6,
+            "count": 15,
+            "origin": [
+              267,
+              378
+            ],
+            "height": 308,
+            "stand": 4,
+            "cheer": 12,
+            "down": 4,
+            "attack": {
+              "frames": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "at": [
+                0.03,
+                0.195,
+                0.36,
+                0.57,
+                0.78
+              ]
+            },
+            "skill": {
+              "frames": [
+                5,
+                6,
+                7,
+                8,
+                9
+              ],
+              "at": [
+                0.03,
+                0.195,
+                0.36,
+                0.57,
+                0.78
+              ]
+            },
+            "ultimate": {
+              "frames": [
+                10,
+                11,
+                12,
+                13,
+                14
+              ],
+              "at": [
+                0.03,
+                0.195,
+                0.36,
+                0.57,
+                0.78
+              ]
+            }
+          }
         }
       },
       "cutIns": {
@@ -1072,13 +1137,78 @@
         "cutout": {
           "way": "slash",
           "foot": 305,
-          "facing": "left",
+          "facing": "right",
           "shape": "rings",
           "bit": "drop",
           "colours": [
             "#1f55c8",
             "#9ccbff"
-          ]
+          ],
+          "frames": {
+            "sheet": "characters/kai/frames.webp",
+            "size": [
+              672,
+              400
+            ],
+            "columns": 6,
+            "count": 15,
+            "origin": [
+              282,
+              375
+            ],
+            "height": 318,
+            "stand": 4,
+            "cheer": 12,
+            "down": 4,
+            "attack": {
+              "frames": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "at": [
+                0.03,
+                0.195,
+                0.36,
+                0.57,
+                0.78
+              ]
+            },
+            "skill": {
+              "frames": [
+                5,
+                6,
+                7,
+                8,
+                9
+              ],
+              "at": [
+                0.03,
+                0.195,
+                0.36,
+                0.57,
+                0.78
+              ]
+            },
+            "ultimate": {
+              "frames": [
+                10,
+                11,
+                12,
+                13,
+                14
+              ],
+              "at": [
+                0.03,
+                0.195,
+                0.36,
+                0.57,
+                0.78
+              ]
+            }
+          }
         }
       },
       "cutIns": {
@@ -1445,7 +1575,72 @@
           "colours": [
             "#d9640f",
             "#ffdf8a"
-          ]
+          ],
+          "frames": {
+            "sheet": "characters/kuri/frames.webp",
+            "size": [
+              696,
+              416
+            ],
+            "columns": 6,
+            "count": 15,
+            "origin": [
+              254,
+              366
+            ],
+            "height": 307,
+            "stand": 4,
+            "cheer": 12,
+            "down": 4,
+            "attack": {
+              "frames": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "at": [
+                0.03,
+                0.195,
+                0.36,
+                0.57,
+                0.78
+              ]
+            },
+            "skill": {
+              "frames": [
+                5,
+                6,
+                7,
+                8,
+                9
+              ],
+              "at": [
+                0.03,
+                0.195,
+                0.36,
+                0.57,
+                0.78
+              ]
+            },
+            "ultimate": {
+              "frames": [
+                10,
+                11,
+                12,
+                13,
+                14
+              ],
+              "at": [
+                0.03,
+                0.195,
+                0.36,
+                0.57,
+                0.78
+              ]
+            }
+          }
         }
       },
       "cutIns": {
@@ -1683,13 +1878,78 @@
         "cutout": {
           "way": "shot",
           "foot": 358,
-          "facing": "left",
+          "facing": "right",
           "shape": "cyclone",
           "bit": "glow",
           "colours": [
             "#2f9e4a",
             "#e4ff86"
-          ]
+          ],
+          "frames": {
+            "sheet": "characters/hotaru/frames.webp",
+            "size": [
+              680,
+              440
+            ],
+            "columns": 6,
+            "count": 15,
+            "origin": [
+              242,
+              378
+            ],
+            "height": 284,
+            "stand": 4,
+            "cheer": 12,
+            "down": 4,
+            "attack": {
+              "frames": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "at": [
+                0.03,
+                0.195,
+                0.36,
+                0.57,
+                0.78
+              ]
+            },
+            "skill": {
+              "frames": [
+                5,
+                6,
+                7,
+                8,
+                9
+              ],
+              "at": [
+                0.03,
+                0.195,
+                0.36,
+                0.57,
+                0.78
+              ]
+            },
+            "ultimate": {
+              "frames": [
+                10,
+                11,
+                12,
+                13,
+                14
+              ],
+              "at": [
+                0.03,
+                0.195,
+                0.36,
+                0.57,
+                0.78
+              ]
+            }
+          }
         }
       },
       "cutIns": {
@@ -1806,13 +2066,78 @@
         "cutout": {
           "way": "slash",
           "foot": 353,
-          "facing": "left",
+          "facing": "right",
           "shape": "rise",
           "bit": "leaf",
           "colours": [
             "#5c8a1c",
             "#fff0a0"
-          ]
+          ],
+          "frames": {
+            "sheet": "characters/kodama/frames.webp",
+            "size": [
+              648,
+              408
+            ],
+            "columns": 6,
+            "count": 15,
+            "origin": [
+              291,
+              377
+            ],
+            "height": 313,
+            "stand": 4,
+            "cheer": 12,
+            "down": 4,
+            "attack": {
+              "frames": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "at": [
+                0.03,
+                0.195,
+                0.36,
+                0.57,
+                0.78
+              ]
+            },
+            "skill": {
+              "frames": [
+                5,
+                6,
+                7,
+                8,
+                9
+              ],
+              "at": [
+                0.03,
+                0.195,
+                0.36,
+                0.57,
+                0.78
+              ]
+            },
+            "ultimate": {
+              "frames": [
+                10,
+                11,
+                12,
+                13,
+                14
+              ],
+              "at": [
+                0.03,
+                0.195,
+                0.36,
+                0.57,
+                0.78
+              ]
+            }
+          }
         }
       },
       "cutIns": {
@@ -2115,13 +2440,78 @@
         "cutout": {
           "way": "shot",
           "foot": 213,
-          "facing": "left",
+          "facing": "right",
           "shape": "rings",
           "bit": "bolt",
           "colours": [
             "#5a4be0",
             "#ffe08a"
-          ]
+          ],
+          "frames": {
+            "sheet": "characters/hibiki/frames.webp",
+            "size": [
+              584,
+              400
+            ],
+            "columns": 6,
+            "count": 15,
+            "origin": [
+              288,
+              376
+            ],
+            "height": 275,
+            "stand": 4,
+            "cheer": 12,
+            "down": 4,
+            "attack": {
+              "frames": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "at": [
+                0.03,
+                0.195,
+                0.36,
+                0.57,
+                0.78
+              ]
+            },
+            "skill": {
+              "frames": [
+                5,
+                6,
+                7,
+                8,
+                9
+              ],
+              "at": [
+                0.03,
+                0.195,
+                0.36,
+                0.57,
+                0.78
+              ]
+            },
+            "ultimate": {
+              "frames": [
+                10,
+                11,
+                12,
+                13,
+                14
+              ],
+              "at": [
+                0.03,
+                0.195,
+                0.36,
+                0.57,
+                0.78
+              ]
+            }
+          }
         }
       },
       "cutIns": {
@@ -2360,13 +2750,78 @@
         "cutout": {
           "way": "slash",
           "foot": 309,
-          "facing": "left",
+          "facing": "right",
           "shape": "cyclone",
           "bit": "ember",
           "colours": [
             "#d8330a",
             "#ffc35c"
-          ]
+          ],
+          "frames": {
+            "sheet": "characters/enma/frames.webp",
+            "size": [
+              656,
+              400
+            ],
+            "columns": 6,
+            "count": 15,
+            "origin": [
+              274,
+              371
+            ],
+            "height": 295,
+            "stand": 4,
+            "cheer": 12,
+            "down": 4,
+            "attack": {
+              "frames": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "at": [
+                0.03,
+                0.195,
+                0.36,
+                0.57,
+                0.78
+              ]
+            },
+            "skill": {
+              "frames": [
+                5,
+                6,
+                7,
+                8,
+                9
+              ],
+              "at": [
+                0.03,
+                0.195,
+                0.36,
+                0.57,
+                0.78
+              ]
+            },
+            "ultimate": {
+              "frames": [
+                10,
+                11,
+                12,
+                13,
+                14
+              ],
+              "at": [
+                0.03,
+                0.195,
+                0.36,
+                0.57,
+                0.78
+              ]
+            }
+          }
         }
       },
       "cutIns": {
@@ -2604,13 +3059,78 @@
         "cutout": {
           "way": "shot",
           "foot": 327,
-          "facing": "left",
+          "facing": "right",
           "shape": "rings",
           "bit": "ink",
           "colours": [
             "#4a2a86",
             "#d9c8ff"
-          ]
+          ],
+          "frames": {
+            "sheet": "characters/fumi/frames.webp",
+            "size": [
+              712,
+              424
+            ],
+            "columns": 6,
+            "count": 15,
+            "origin": [
+              239,
+              386
+            ],
+            "height": 313,
+            "stand": 4,
+            "cheer": 12,
+            "down": 4,
+            "attack": {
+              "frames": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "at": [
+                0.03,
+                0.195,
+                0.36,
+                0.57,
+                0.78
+              ]
+            },
+            "skill": {
+              "frames": [
+                5,
+                6,
+                7,
+                8,
+                9
+              ],
+              "at": [
+                0.03,
+                0.195,
+                0.36,
+                0.57,
+                0.78
+              ]
+            },
+            "ultimate": {
+              "frames": [
+                10,
+                11,
+                12,
+                13,
+                14
+              ],
+              "at": [
+                0.03,
+                0.195,
+                0.36,
+                0.57,
+                0.78
+              ]
+            }
+          }
         }
       },
       "cutIns": {
@@ -2732,7 +3252,72 @@
           "colours": [
             "#2f62ff",
             "#ffd27a"
-          ]
+          ],
+          "frames": {
+            "sheet": "characters/kasumi/frames.webp",
+            "size": [
+              672,
+              448
+            ],
+            "columns": 6,
+            "count": 15,
+            "origin": [
+              325,
+              358
+            ],
+            "height": 277,
+            "stand": 4,
+            "cheer": 12,
+            "down": 4,
+            "attack": {
+              "frames": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "at": [
+                0.03,
+                0.195,
+                0.36,
+                0.57,
+                0.78
+              ]
+            },
+            "skill": {
+              "frames": [
+                5,
+                6,
+                7,
+                8,
+                9
+              ],
+              "at": [
+                0.03,
+                0.195,
+                0.36,
+                0.57,
+                0.78
+              ]
+            },
+            "ultimate": {
+              "frames": [
+                10,
+                11,
+                12,
+                13,
+                14
+              ],
+              "at": [
+                0.03,
+                0.195,
+                0.36,
+                0.57,
+                0.78
+              ]
+            }
+          }
         }
       },
       "cutIns": {
@@ -2855,7 +3440,72 @@
           "colours": [
             "#6a35c9",
             "#ffdf8f"
-          ]
+          ],
+          "frames": {
+            "sheet": "characters/amaya/frames.webp",
+            "size": [
+              632,
+              408
+            ],
+            "columns": 6,
+            "count": 15,
+            "origin": [
+              289,
+              358
+            ],
+            "height": 297,
+            "stand": 4,
+            "cheer": 12,
+            "down": 4,
+            "attack": {
+              "frames": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "at": [
+                0.03,
+                0.195,
+                0.36,
+                0.57,
+                0.78
+              ]
+            },
+            "skill": {
+              "frames": [
+                5,
+                6,
+                7,
+                8,
+                9
+              ],
+              "at": [
+                0.03,
+                0.195,
+                0.36,
+                0.57,
+                0.78
+              ]
+            },
+            "ultimate": {
+              "frames": [
+                10,
+                11,
+                12,
+                13,
+                14
+              ],
+              "at": [
+                0.03,
+                0.195,
+                0.36,
+                0.57,
+                0.78
+              ]
+            }
+          }
         }
       },
       "cutIns": {

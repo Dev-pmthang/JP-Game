@@ -1,0 +1,12 @@
+{
+  "sheets": [
+    { "file": "fumi_sheet_1_attack_skill_ultimate.png", "rows": ["attack", "skill", "ultimate", null] }
+  ],
+  "darkClothes": true,
+  "shift": { "ultimate": [0, 0, 0, -170, 0] },
+  "durationsMs": {
+    "attack": [130, 100, 110, 150, 160],
+    "skill": [160, 180, 180, 300, 200],
+    "ultimate": [260, 280, 180, 480, 300]
+  }
+}

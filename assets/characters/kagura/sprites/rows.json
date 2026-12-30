@@ -1,0 +1,12 @@
+{
+  "sheets": [
+    { "file": "kagura_sheet_1_attack_skill_ultimate.png", "rows": ["attack", "skill", "ultimate", null], "cut": [752] }
+  ],
+  "darkClothes": true,
+  "shift": { "skill": [0, 0, -60, -150, 0], "ultimate": [0, 0, -80, -80, 0] },
+  "durationsMs": {
+    "attack": [130, 100, 120, 150, 160],
+    "skill": [150, 180, 160, 300, 200],
+    "ultimate": [300, 240, 200, 460, 300]
+  }
+}

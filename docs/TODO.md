@@ -8,7 +8,7 @@ Cập nhật: 2026-12-30. File này để phiên làm việc sau nắm được 
 - 22 nhân vật chơi được. Momo và Yuki dùng rig khớp; 20 nhân vật còn lại là tranh một mảnh được bẻ cong.
 - **Hana** là nhân vật đầu tiên dùng khung vẽ từng tư thế (22 khung: ra đòn, kỹ năng, tối thượng, chịu đòn).
 - **Akane** là nhân vật thứ hai (15 khung: ra đòn, kỹ năng, tối thượng; chưa có khung chịu đòn vì bảng ảnh vẽ đối thủ ở hàng đó). Quần áo trùng màu nền nên `rows.json` của cô dùng `"darkClothes": true` và `"shift"`.
-- **Dựng nhân vật làm theo từng bảng ảnh** bạn tạo tay trong Gemini; còn 18 nhân vật chưa có bảng.
+- **Dựng nhân vật làm theo từng bảng ảnh** bạn tạo tay trong Gemini; đã dựng thêm Amaya, Enma, Fumi, Hibiki, Hotaru, Kagura, Kai, Kasumi, Kodama, Kuri (mỗi nhân vật 15 khung, chưa có khung chịu đòn). Còn 8 nhân vật chưa có bảng: ren, tsuru, nami, shizuku, ryujin, take, raika, sora.
 
 ## Đang tạm dừng: khung vẽ cho 19 nhân vật
 
