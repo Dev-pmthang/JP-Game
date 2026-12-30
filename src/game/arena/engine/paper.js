@@ -51,11 +51,11 @@ const FRAG=`varying vec2 v,p;uniform sampler2D map;uniform vec2 px;uniform vec3 
 // Stage fighters are a single cut-out. It is laid into the same 1490-tall space as the originals, facing its opponent.
 function onePiece(d,img){const k=1490/(img.height-32),w=img.width*k,h=img.height*k,turn=d.face!==(d.side?-1:1),f=(turn?img.width-d.foot:d.foot)*k,b=16*k,face=d.side?-1:1
  return {S:{size:[w,h],body:[0,0,w,h,0,0],turn},R:{face,foot:[f,h-b],waist:[f,h*.46],neck:[f,h*.19],hand:[f,h*.40],cuffs:[[-9e3,-9e3]],tip:[f+face*w*.30,h*.34],hairRoot:[f,h*.12],solo:{h,f},hair:(x,y)=>smooth(h*.24,h*.17,y),
- cloth:(x,y)=>.6*smooth(0,300,Math.abs(x-f)-120)*smooth(h*.34,h*.62,y)*(1-smooth(h*.84,h*.93,y))}}}
+ cloth:(x,y)=>.95*smooth(0,300,Math.abs(x-f)-120)*smooth(h*.34,h*.62,y)*(1-smooth(h*.84,h*.93,y))}}}
 // A painting in one piece has no cut limbs. Whatever stands out to either side of the trunk (arms, weapon, wings) swings from
 // the shoulders, the lower half strides, loose ends trail, and the trunk turns in depth. sw swing, fw 1 on the opponent's side, lg leg.
 function solo(R,x,y){const {h,f}=R.solo,d=(x-f)*R.face,a=Math.abs(d),low=smooth(h*.60,h*.78,y)*(1-smooth(h*.16,h*.26,a)),up=Math.max(smooth(h*.10,h*.20,y),smooth(h*.14,h*.22,a))
- return {sw:smooth(h*.07,h*.15,a)*up*(1-low),fw:smooth(-h*.03,h*.03,d),lg:smooth(h*.56,h*.92,y)*(1-smooth(h*.16,h*.26,a)),hs:smooth(h*.06,h*.18,a)*(1-smooth(h*.28,h*.42,y))*(d<0?.5:.18)}}
+ return {sw:smooth(h*.07,h*.15,a)*up*(1-low),fw:smooth(-h*.03,h*.03,d),lg:smooth(h*.56,h*.92,y)*(1-smooth(h*.16,h*.26,a)),hs:smooth(h*.06,h*.18,a)*(1-smooth(h*.28,h*.42,y))*(d<0?.9:.4)}}
 const STILL={br:0,sw:0,tw:0}
 export class Fighter{
  // flip: -1 mirrors a painting that was drawn facing the other way, so either fighter can stand on either side.
@@ -82,13 +82,13 @@ export class Fighter{
  const p=this.p,c=CLIP[this.i][name];c?pose(c,t,p):Object.assign(p,Z);const h=this.h??={...Z};if(hurt!=null&&name!=='Defeat'){
  // Repeated blows overlap, so the reaction eases from one to the next.
  pose(CLIP[this.i].Hit,hurt,this.q);const e=1-Math.exp(-dt*55);for(const k of K){h[k]+=(this.q[k]-h[k])*e;p[k]+=h[k]*(c?.6:1)}}else Object.assign(h,Z)
- const L=this.calm=(this.calm??1)+((c?.45:1)-(this.calm??1))*(1-Math.exp(-dt*6));p.tor+=.014*sin(time*2.0+this.i)*L;p.head+=.018*sin(time*1.3+this.i*2)*L;p.hy+=(5*sin(time*2.0+this.i)-5)*L;p.ar+=.022*sin(time*2.0+1.1+this.i)*L;p.ay+=4*sin(time*2.0+.6+this.i)*L;if(this.one)p.head+=.025*sin(time*.9+this.ph)*L
+ const L=this.calm=(this.calm??1)+((c?.45:1)-(this.calm??1))*(1-Math.exp(-dt*6));p.tor+=.014*sin(time*2.0+this.i)*L;p.head+=.018*sin(time*1.3+this.i*2)*L;p.hy+=(5*sin(time*2.0+this.i)-5)*L;p.ar+=.022*sin(time*2.0+1.1+this.i)*L;p.ay+=4*sin(time*2.0+.6+this.i)*L;if(this.one){const f=this.ph;p.head+=.04*sin(time*.9+f)*L;p.hy+=(9*sin(time*1.7+f)-9)*L;p.hx+=11*sin(time*.8+f)*L;p.lean+=.012*sin(time*.8+f+.5)*L}
  // Weight drifts from foot to foot, with the shoulders answering.
  const w=sin(time*.95+this.i*1.7)*L;p.hx+=8*w;p.lean-=.006*w;p.tor+=.010*sin(time*.95+this.i*1.7-.7)*L
  // A new clip starts from wherever the body is: the gap closes over a quarter second instead of snapping.
  const o=this.off??={...Z},was=this.was;if(was&&(name!==this.clip||t<this.clock-.2)){for(const k of K)o[k]=k==='go'||k==='fade'||k==='glow'?0:was[k]-p[k];this.age=0;this.fresh=true}this.clip=name;this.clock=t
  this.age=(this.age??1)+dt;const e=1-smooth(0,.28,this.age);if(e>0)for(const k of K)p[k]+=o[k]*e;this.was=Object.assign(was||{},p)
- if(this.one){const g=this.g??={},f=this.ph;g.br=sin(time*1.7+f);g.sw=p.ar*.45+.05*sin(time*1.3+f+1)*L;g.tw=p.ar*.32+p.tor*.5+.16*sin(time*.62+f)*L}
+ if(this.one){const g=this.g??={},f=this.ph;g.br=sin(time*1.7+f);g.sw=p.ar*.45+.13*sin(time*1.3+f+1)*L;g.tw=p.ar*.32+p.tor*.5+.30*sin(time*.62+f)*L;p.glow=Math.max(p.glow,(.34+.2*sin(time*2.3+f))*L)}
  this.time=time;this.legs=this.r.legs?.map(l=>this.leg(l));this.flash=hurt!=null?.85*sat(1-Math.abs(hurt-.59)/.05):0;return this}
  leg(l){
  const {p,s,r}=this,f=l.side>0,rot=(x,y,a,ox,oy)=>{const c=cos(a*s),d=sin(a*s);return [ox+(x-ox)*c-(y-oy)*d,oy+(x-ox)*d+(y-oy)*c]},air=sat(p.y/.3)*.6
@@ -108,7 +108,7 @@ export class Fighter{
  if(v.head)turn(r.neck[0],r.neck[1],p.head*v.head)
  if(v.tor)turn(r.waist[0],r.waist[1],p.tor*v.tor)
  x+=p.hx*s*v.hip;y-=p.hy*v.hip
- if(o){const b=g.br*v.tor,a=g.tw*v.tor,D=(x-o.f-p.hx*s*v.hip)*s,Z=(v.z||0)/UNIT;y-=6*b;x+=(x-o.f)*.014*b
+ if(o){const b=g.br*v.tor,a=g.tw*v.tor,D=(x-o.f-p.hx*s*v.hip)*s,Z=(v.z||0)/UNIT;y-=13*b;x+=(x-o.f)*.028*b
  if(v.lg){const k=v.lg*.45,w=v.fw;x+=(p.fx*w+p.bx*(1-w))*s*k;y-=(p.fy*w+p.by*(1-w))*k}
  if(a){c=cos(a);d=sin(a);x+=s*(D*(c-1)+Z*d);zt=Z*UNIT*(c-1)-D*d*UNIT}}
  if(p.st){const m=r.waist;x=m[0]+(x-m[0])*(1+p.st);y=r.foot[1]+(y-r.foot[1])*(1-p.st*.45)}
