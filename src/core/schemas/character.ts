@@ -40,6 +40,35 @@ export const CUTOUT_RIG = 'cutout';
 export const CUTOUT_SHAPES = ['cyclone', 'fan', 'rain', 'rise', 'rings'] as const;
 export const CUTOUT_BITS = ['petal', 'leaf', 'feather', 'drop', 'ember', 'shard', 'bolt', 'glow', 'spark', 'star', 'ink', 'flame'] as const;
 
+/** Frames of one move and when each begins, as a share of the move from 0 to 1. */
+const FrameRunSchema = z
+  .object({ frames: z.array(z.number().int().min(0)).min(1), at: z.array(z.number().min(0).max(1)).min(1) })
+  .refine((run) => run.frames.length === run.at.length, { message: 'frames and at must be the same length' });
+
+/** A sheet of drawn poses for a fighter animated frame by frame: every frame on the same canvas, numbered row by row. */
+export const FrameSheetSchema = z.object({
+  /** The sheet, from the site root. */
+  sheet: z.string().min(1),
+  /** Size of one frame in pixels. */
+  size: z.tuple([z.number().int().positive(), z.number().int().positive()]),
+  columns: z.number().int().positive(),
+  count: z.number().int().positive(),
+  /** Where the feet are in a frame, in pixels from its top left. */
+  origin: z.tuple([z.number().nonnegative(), z.number().nonnegative()]),
+  /** Height of the standing figure in pixels. */
+  height: z.number().positive(),
+  /** The frames shown standing still, after winning and after falling. */
+  stand: z.number().int().min(0),
+  cheer: z.number().int().min(0),
+  down: z.number().int().min(0),
+  attack: FrameRunSchema,
+  /** Without these the skill plays the attack, the big moves play the skill, and a blow bends the standing frame. */
+  skill: FrameRunSchema.optional(),
+  ultimate: FrameRunSchema.optional(),
+  hit: FrameRunSchema.optional(),
+});
+export type FrameSheet = z.infer<typeof FrameSheetSchema>;
+
 /** A fighter painted in one piece: where it stands in its picture and what its moves look like. */
 export const CutoutSchema = z.object({
   /** `slash` runs up to the target and strikes; `shot` stays back and throws. */
@@ -54,6 +83,8 @@ export const CutoutSchema = z.object({
   bit: z.enum(CUTOUT_BITS),
   /** The two colours of the fighter's effects. */
   colours: z.tuple([HexColor, HexColor]),
+  /** Drawn frames for its moves. Without them the painting itself is bent into each pose. */
+  frames: FrameSheetSchema.optional(),
 });
 export type Cutout = z.infer<typeof CutoutSchema>;
 

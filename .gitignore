@@ -36,3 +36,12 @@ playwright-report/
 
 # The owner's source videos: not used by the game, and large
 char/
+
+# Python environment for the sprite asset tools (Pillow); recreate with: py -3.12 -m venv .venv-assets
+.venv-assets/
+
+# Built from the sheets in assets/characters/<id>/sprites by assets-production/tools/build_character.py
+assets/characters/*/frames/
+assets/characters/*/export/
+assets/characters/*/previews/
+assets/characters/*/animations/

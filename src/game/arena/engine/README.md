@@ -20,3 +20,5 @@ Changes made here, compared with the source:
 - `paper.js`: a painting in one piece swings what stands out from its trunk, strides, breathes and turns in depth (`solo`), instead of only leaning.
 - `stage.js`: the layers are loaded from addresses given by the caller instead of `/art/`.
 - `mesh.js`: only the maths the four modules use.
+
+`paper.js` `framed`: a fighter whose cut-out data has `frames` shows cells of a sheet of drawn poses. `set` picks the cell from the clip and its time (or the hit time); while a drawn pose shows, the mesh is held rigid, and standing still it sways like any painting in one piece. After-images are off for these fighters, since the frames carry their own effects.

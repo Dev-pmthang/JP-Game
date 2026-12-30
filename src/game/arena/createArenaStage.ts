@@ -573,7 +573,7 @@ export function createArenaStage(parent: HTMLElement, options: ArenaStageOptions
         const cutout = plans[seat].cutout;
         if (cutout) {
           const [c1, c2] = cutout.colours;
-          return new Fighter(scene, kind[seat], map, relief, { way: cutout.way, c1: hex(c1), c2: hex(c2), face: cutout.facing === 'right' ? 1 : -1, foot: cutout.foot, side: seat });
+          return new Fighter(scene, kind[seat], map, relief, { way: cutout.way, c1: hex(c1), c2: hex(c2), face: cutout.facing === 'right' ? 1 : -1, foot: cutout.foot, side: seat, frames: cutout.frames });
         }
         // A jointed painting drawn for the other side is mirrored to face its opponent.
         return new Fighter(scene, kind[seat], map, relief, undefined, kind[seat] === seat ? 1 : -1);

@@ -1,0 +1,8 @@
+{
+  "sheets": [
+    { "file": "hana_sheet_1_attack_skill_hit.png", "rows": ["attack", "skill", "hit"] },
+    { "file": "hana_sheet_2_attack_skill_ultimate.png", "rows": [null, null, "ultimate", null] }
+  ],
+  "durationsMs": { "attack": [110, 90, 70, 120, 110, 150], "skill": [150, 120, 130, 260, 150, 170], "hit": [70, 120, 130, 120, 150] },
+  "at": { "attack": [0.03, 0.14, 0.29, 0.36, 0.62, 0.78], "hit": [0, 0.1, 0.35, 0.6, 0.82] }
+}

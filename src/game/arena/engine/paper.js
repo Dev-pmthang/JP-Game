@@ -54,13 +54,21 @@ function onePiece(d,img){const k=1490/(img.height-32),w=img.width*k,h=img.height
  cloth:(x,y)=>.95*smooth(0,300,Math.abs(x-f)-120)*smooth(h*.34,h*.62,y)*(1-smooth(h*.84,h*.93,y))}}}
 // A painting in one piece has no cut limbs. Whatever stands out to either side of the trunk (arms, weapon, wings) swings from
 // the shoulders, the lower half strides, loose ends trail, and the trunk turns in depth. sw swing, fw 1 on the opponent's side, lg leg.
-function solo(R,x,y){const {h,f}=R.solo,d=(x-f)*R.face,a=Math.abs(d),low=smooth(h*.60,h*.78,y)*(1-smooth(h*.16,h*.26,a)),up=Math.max(smooth(h*.10,h*.20,y),smooth(h*.14,h*.22,a))
+function solo(R,x,y){const {h,f,top=0}=R.solo;y-=top;const d=(x-f)*R.face,a=Math.abs(d),low=smooth(h*.60,h*.78,y)*(1-smooth(h*.16,h*.26,a)),up=Math.max(smooth(h*.10,h*.20,y),smooth(h*.14,h*.22,a))
  return {sw:smooth(h*.07,h*.15,a)*up*(1-low),fw:smooth(-h*.03,h*.03,d),lg:smooth(h*.56,h*.92,y)*(1-smooth(h*.16,h*.26,a)),hs:smooth(h*.06,h*.18,a)*(1-smooth(h*.28,h*.42,y))*(d<0?.9:.4)}}
 const STILL={br:0,sw:0,tw:0}
+// A fighter drawn frame by frame: every pose is one cell of a sheet, all on the same canvas. The mesh covers one cell and d.frames
+// says which cell shows when. Standing still it sways like any painting in one piece; during a move the drawn pose is shown as it is.
+function framed(d){const F=d.frames,k=1490/F.height,w=F.size[0]*k,h=F.size[1]*k,face=d.side?-1:1,turn=d.face!==face,f=(turn?F.size[0]-F.origin[0]:F.origin[0])*k,g=F.origin[1]*k,H=1490,top=g-H
+ return {S:{size:[w,h],body:[0,0,w,h,0,0],turn},R:{face,foot:[f,g],waist:[f,top+H*.46],neck:[f,top+H*.19],hand:[f,top+H*.40],cuffs:[[-9e3,-9e3]],tip:[f+face*H*.22,top+H*.34],hairRoot:[f,top+H*.12],solo:{h:H,f,top},hair:(x,y)=>smooth(H*.24,H*.17,y-top),
+ cloth:(x,y)=>.95*smooth(0,300,Math.abs(x-f)-120)*smooth(H*.34,H*.62,y-top)*(1-smooth(H*.84,H*.93,y-top))}}}
+const FLAT=()=>{const t=new T.DataTexture(new Uint8Array([128,128,255,255]),1,1);t.needsUpdate=true;return t}
+// Which frame of a run is showing at u, a share of the move from 0 to 1; -1 before the first.
+const pick=(run,u)=>{let k=-1;for(let j=0;j<run.at.length;j++)if(u>=run.at[j])k=j;return k<0?-1:run.frames[k]}
 export class Fighter{
  // flip: -1 mirrors a painting that was drawn facing the other way, so either fighter can stand on either side.
  constructor(scene,i,map,relief,design,flip=1){this.flip=flip
- const one=design&&onePiece(design,map.image),S=one?one.S:SHEET[i],R=one?one.R:RIG[i];if(one)i=design.way==='slash'?0:1;this.i=i;this.one=!!one;this.ph=one?design.foot*.013+design.side*2.1:0;this.r=R;this.s=R.face;this.p={...Z};this.q={...Z};this.lag=[0,0,0,0];this.trail=[];this.last=null;this.warp=0
+ const F=design&&design.frames||null,one=design&&(F?framed(design):onePiece(design,map.image));this.fr=F;this.rigid=0;this.cell={value:new T.Vector4(0,0,1,1)};if(F)relief=FLAT();const cell=this.cell,grid=F?[F.columns,Math.ceil(F.count/F.columns)]:[1,1],S=one?one.S:SHEET[i],R=one?one.R:RIG[i];if(one)i=design.way==='slash'?0:1;this.i=i;this.one=!!one;this.ph=one?design.foot*.013+design.side*2.1:0;this.r=R;this.s=R.face;this.p={...Z};this.q={...Z};this.lag=[0,0,0,0];this.trail=[];this.last=null;this.warp=0
  const pos=[],uv=[],idx=[];this.v=[]
  // Bent sleeves first, body behind them, the rigid weapon with both fists on top.
  for(const [part,nx,ny] of one?[['body',30,44]]:[['body',30,44],['arm',14,10],['tool',10,14]]){const [x0,y0,x1,y1,sx,sy]=S[part],o=this.v.length,m=one?0:part==='body'?18:3
@@ -73,10 +81,10 @@ export class Fighter{
  for(let k=o;k<this.v.length;k++){const w=this.v[k],c=R.waist[0]+(R.neck[0]-R.waist[0])*sat((R.waist[1]-w.y)/(R.waist[1]-R.neck[1]));w.z=part==='body'?.34*Math.sqrt(Math.max(0,1-((w.x-c)/330)**2))-.42*w.hs-.34*w.cs-(w.leg?(w.side?.16:-.10)*w.leg:0):part==='arm'?.40:.50}
  for(let b=0;b<ny;b++)for(let a=0;a<nx;a++){const n=o+b*(nx+1)+a;idx.push(n,n+nx+1,n+1,n+1,n+nx+1,n+nx+2)}}
  const uvs=new T.Float32BufferAttribute(uv,2),src=new T.Float32BufferAttribute(this.v.flatMap(v=>[v.x,v.y]),2),make=(order,ghost)=>{const g=new T.BufferGeometry(),b=new T.BufferAttribute(new Float32Array(pos),3);b.setUsage(T.DynamicDrawUsage);g.setAttribute('position',b);g.setAttribute('uv',uvs);g.setAttribute('src',src);g.setIndex(idx)
- const m=new T.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,side:T.DoubleSide,premultipliedAlpha:true,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,uniforms:{map:{value:map},px:{value:new T.Vector2(1/S.size[0],1/S.size[1])},tone:{value:one?new T.Color(design.c1):new T.Color(...(i?[.42,.30,1]:[1,.32,.58]))},aura:{value:one?new T.Color(design.c2):new T.Color(...(i?[.55,.45,1]:[1,.42,.66]))},turnX:{value:(S.turn?-1:1)*flip},rel:{value:relief},rim:{value:new T.Vector3()},key:{value:new T.Vector4(0,0,0,0)},hue:{value:new T.Color(1,.72,.45)},turn:{value:0},flash:{value:0},ghost:{value:ghost},fade:{value:0},glow:{value:0},time:{value:0}},vertexShader:'attribute vec2 src;varying vec2 v,p;void main(){v=uv;p=src;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:FRAG}),o=new T.Mesh(g,m);o.frustumCulled=false;o.renderOrder=order;return o}
+ const m=new T.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,side:T.DoubleSide,premultipliedAlpha:true,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,uniforms:{map:{value:map},cell,px:{value:new T.Vector2(1/S.size[0]/grid[0],1/S.size[1]/grid[1])},tone:{value:one?new T.Color(design.c1):new T.Color(...(i?[.42,.30,1]:[1,.32,.58]))},aura:{value:one?new T.Color(design.c2):new T.Color(...(i?[.55,.45,1]:[1,.42,.66]))},turnX:{value:(S.turn?-1:1)*flip},rel:{value:relief},rim:{value:new T.Vector3()},key:{value:new T.Vector4(0,0,0,0)},hue:{value:new T.Color(1,.72,.45)},turn:{value:0},flash:{value:0},ghost:{value:ghost},fade:{value:0},glow:{value:0},time:{value:0}},vertexShader:'attribute vec2 src;varying vec2 v,p;uniform vec4 cell;void main(){v=uv*cell.zw+cell.xy;p=src;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:FRAG}),o=new T.Mesh(g,m);o.frustumCulled=false;o.renderOrder=order;return o}
  this.root=new T.Group();scene.add(this.root);this.body=make(2,0);this.ghosts=[.42,.28,.16].map(a=>make(0,a));this.root.add(this.body);
  // A shadow is the same figure laid on the ground, away from the sunset.
- const sm=new T.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,side:T.DoubleSide,uniforms:{map:{value:map},px:{value:new T.Vector2(1/S.size[0],1/S.size[1])},a:{value:0},dir:{value:new T.Vector2(.2*flip,.42)}},vertexShader:'varying vec2 v;varying float h;uniform vec2 dir;void main(){v=uv;h=max(0.,position.y);vec4 w=modelMatrix*vec4(position.x+h*dir.x,0.,h*dir.y,1.);w.y=.012;gl_Position=projectionMatrix*viewMatrix*w;}',fragmentShader:'varying vec2 v;varying float h;uniform sampler2D map;uniform vec2 px;uniform float a;void main(){float s=0.,r=3.+h*7.;for(int i=0;i<8;i++){float t=float(i)*.785;s+=texture2D(map,v+vec2(cos(t),sin(t))*px*r*(mod(float(i),2.)*.6+.4)).a;}gl_FragColor=vec4(.13,.04,.20,s*.125*a*smoothstep(5.2,.3,h));}'});this.shadow=new T.Mesh(this.body.geometry,sm);this.shadow.frustumCulled=false;this.shadow.renderOrder=-5;this.root.add(this.shadow);this.ghosts.forEach(g=>{g.visible=false;scene.add(g)})}
+ const sm=new T.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,side:T.DoubleSide,uniforms:{map:{value:map},cell,px:{value:new T.Vector2(1/S.size[0]/grid[0],1/S.size[1]/grid[1])},a:{value:0},dir:{value:new T.Vector2(.2*flip,.42)}},vertexShader:'varying vec2 v;varying float h;uniform vec2 dir;uniform vec4 cell;void main(){v=uv*cell.zw+cell.xy;h=max(0.,position.y);vec4 w=modelMatrix*vec4(position.x+h*dir.x,0.,h*dir.y,1.);w.y=.012;gl_Position=projectionMatrix*viewMatrix*w;}',fragmentShader:'varying vec2 v;varying float h;uniform sampler2D map;uniform vec2 px;uniform float a;void main(){float s=0.,r=3.+h*7.;for(int i=0;i<8;i++){float t=float(i)*.785;s+=texture2D(map,v+vec2(cos(t),sin(t))*px*r*(mod(float(i),2.)*.6+.4)).a;}gl_FragColor=vec4(.13,.04,.20,s*.125*a*smoothstep(5.2,.3,h));}'});this.shadow=new T.Mesh(this.body.geometry,sm);this.shadow.frustumCulled=false;this.shadow.renderOrder=-5;this.root.add(this.shadow);this.ghosts.forEach(g=>{g.visible=false;scene.add(g)})}
  // name: clip, t: its time, hurt: time into a hit laid over it, or null.
  set(name,t,hurt,time,dt){
  const p=this.p,c=CLIP[this.i][name];c?pose(c,t,p):Object.assign(p,Z);const h=this.h??={...Z};if(hurt!=null&&name!=='Defeat'){
@@ -89,6 +97,12 @@ export class Fighter{
  const o=this.off??={...Z},was=this.was;if(was&&(name!==this.clip||t<this.clock-.2)){for(const k of K)o[k]=k==='go'||k==='fade'||k==='glow'?0:was[k]-p[k];this.age=0;this.fresh=true}this.clip=name;this.clock=t
  this.age=(this.age??1)+dt;const e=1-smooth(0,.28,this.age);if(e>0)for(const k of K)p[k]+=o[k]*e;this.was=Object.assign(was||{},p)
  if(this.one){const g=this.g??={},f=this.ph;g.br=sin(time*1.7+f);g.sw=p.ar*.45+.13*sin(time*1.3+f+1)*L;g.tw=p.ar*.32+p.tor*.5+.30*sin(time*.62+f)*L;p.glow=Math.max(p.glow,(.34+.2*sin(time*2.3+f))*L)}
+ if(this.fr){const F=this.fr,run=name==='Attack'?F.attack:name==='Attack2'?F.skill||F.attack:name==='Critical'||name==='Finish'?F.ultimate||F.skill||F.attack:null;let n=-1
+ if(run)n=pick(run,t/c.len);else if(name==='Victory')n=t>.3?F.cheer:-1;else if(name==='Defeat')n=t>.1?F.down:-1
+ if(F.hit&&hurt!=null&&name!=='Defeat'&&hurt>=.57){const k=pick(F.hit,(hurt-.57)/.73);if(k>=0)n=k}
+ // The drawn pose replaces the sway at once; the sway comes back gently when the move is over.
+ const on=n>=0&&n!==F.stand?1:0;this.rigid=on?1:this.rigid*Math.exp(-dt*9);if(n<0)n=F.stand
+ const cols=F.columns,rows=Math.ceil(F.count/cols);this.cell.value.set((n%cols)/cols,1-(Math.floor(n/cols)+1)/rows,1/cols,1/rows)}
  this.time=time;this.legs=this.r.legs?.map(l=>this.leg(l));this.flash=hurt!=null?.85*sat(1-Math.abs(hurt-.59)/.05):0;return this}
  leg(l){
  const {p,s,r}=this,f=l.side>0,rot=(x,y,a,ox,oy)=>{const c=cos(a*s),d=sin(a*s);return [ox+(x-ox)*c-(y-oy)*d,oy+(x-ox)*d+(y-oy)*c]},air=sat(p.y/.3)*.6
@@ -102,7 +116,7 @@ export class Fighter{
  const {p,r,s,time:t,lag:l}=this,g=this.g||STILL,o=r.solo;let x=v.x,y=v.y,X,Y,c,d,zt=0
  const turn=(ox,oy,a)=>{c=cos(a*s);d=sin(a*s);X=x-ox;Y=y-oy;x=ox+X*c-Y*d;y=oy+X*d+Y*c}
  if(v.arm){const w=v.arm;turn(r.hand[0],r.hand[1],p.ar*w);x+=p.ax*s*w;y-=p.ay*w}
- if(v.sw){const near=v.fw>.5;turn(o.f+(near?s:-s)*o.h*.06,o.h*.21,g.sw*(near?1:.3)*v.sw)}
+ if(v.sw){const near=v.fw>.5;turn(o.f+(near?s:-s)*o.h*.06,(o.top||0)+o.h*.21,g.sw*(near?1:.3)*v.sw)}
  if(v.hs){const w=v.hs,f=t*2.5-w*4.6;y+=w*(30*sin(f)+12*sin(f*1.9+v.y*.012))+w*l[1]*150;x+=w*9*sin(f*.8+1)-w*l[0]*230}
  if(v.cs){const w=v.cs,f=t*2.1-w*3.4+v.x*.004;y+=w*(17*sin(f)+7*sin(f*2.1))+w*l[3]*120;x+=w*(15*sin(f*.9+.7))-w*l[2]*190}
  if(v.head)turn(r.neck[0],r.neck[1],p.head*v.head)
@@ -114,6 +128,7 @@ export class Fighter{
  if(p.st){const m=r.waist;x=m[0]+(x-m[0])*(1+p.st);y=r.foot[1]+(y-r.foot[1])*(1-p.st*.45)}
  turn(r.foot[0],r.foot[1],p.lean)
  if(v.leg){const l=this.r.legs[v.side],g=this.legs[v.side],to=(a,b,t,k)=>{const c=cos(t)*k,d=sin(t)*k,x=v.x-a[0],y=v.y-a[1];return [b[0]+x*c-y*d,b[1]+x*d+y*c]},T=to(l.hip,g.H,g.t,g.kt),S=to(l.knee,g.N,g.n,g.kn),B=to(l.foot,g.F,g.f,1),k=v.knee,q=v.ankle,m=v.leg;for(let i=0;i<2;i++)T[i]+=(S[i]-T[i])*k+(B[i]-S[i])*k*q;x+=(T[0]-x)*m;y+=(T[1]-y)*m}
+ if(this.fr){const k=this.rigid;x+=(v.x-x)*k;y+=(v.y-y)*k;out[n]=(x-r.foot[0])*UNIT;out[n+1]=(r.foot[1]-y)*UNIT+p.y*(1-k);out[n+2]=(v.z||0)*(1-k)+zt*(1-k);return}
  out[n]=(x-r.foot[0])*UNIT;out[n+1]=(r.foot[1]-y)*UNIT+p.y;out[n+2]=(v.z||0)+zt}
  // x: stage position, z: size, yaw: how far the card turns to face the camera.
  place(x,z,yaw,dt,lite){
@@ -125,7 +140,7 @@ export class Fighter{
  const arr=this.body.geometry.attributes.position.array;for(let k=0;k<this.v.length;k++)this.warpPoint(this.v[k],arr,k*3);this.body.geometry.attributes.position.needsUpdate=true
  R.position.set(x,0,0);R.rotation.y=yaw;R.scale.set(z*this.flip,z,z);const u=this.body.material.uniforms;u.flash.value=this.flash;u.fade.value=sat(p.fade);u.glow.value=lite?0:sat(p.glow);u.turn.value=-sin(yaw)*.0+(yaw-(this.view||0))*.9;this.shadow.material.uniforms.a.value=.72*(1-sat(p.fade*1.4))*(1-.45*sat(y/1.4));u.time.value=this.time
  // Echoes of the last moments show only during fast moves.
- const speed=Math.hypot(vx,vy)+Math.abs(p.ar-(this.ar??p.ar))/h*.55;this.ar=p.ar;this.swing=(this.swing||0)*.55+(Math.abs(p.ar-(this.arOld??p.ar))/h)*.45;this.arOld=p.ar;this.warp=Math.max(this.warp-dt*5,lite||p.fade>.01?0:sat((speed-3.2)/6));this.wait=(this.wait||0)+dt
+ const speed=Math.hypot(vx,vy)+Math.abs(p.ar-(this.ar??p.ar))/h*.55;this.ar=p.ar;this.swing=(this.swing||0)*.55+(Math.abs(p.ar-(this.arOld??p.ar))/h)*.45;this.arOld=p.ar;this.warp=Math.max(this.warp-dt*5,lite||this.fr||p.fade>.01?0:sat((speed-3.2)/6));this.wait=(this.wait||0)+dt
  if(this.wait>.024){this.wait=0;this.trail.unshift({a:arr.slice(),x});this.trail.length=Math.min(this.trail.length,4)}
  this.ghosts.forEach((g,k)=>{const o=this.trail[k+1];g.visible=R.visible&&!!o&&this.warp>.02;if(!g.visible)return;g.geometry.attributes.position.array.set(o.a);g.geometry.attributes.position.needsUpdate=true;g.position.set(o.x,0,0);g.rotation.y=yaw;g.scale.set(z*this.flip,z,z);g.material.uniforms.ghost.value=[.42,.28,.16][k]*this.warp})
  return {x,ground:(1-.45*sat(y/1.4))*(1-sat(p.fade*1.3))}}

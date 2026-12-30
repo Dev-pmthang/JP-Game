@@ -4,6 +4,8 @@ Newest first. Phase numbers follow `MASTER_IMPLEMENTATION.md`.
 
 ## Unreleased
 
+- Hana is drawn frame by frame on the arena: her attack, skill, finisher, hit, victory and defeat show drawn poses from a sheet of 17 frames (`public/characters/hana/frames.webp`) instead of her painting bent into shape. A fighter gets this by adding `frames` to its cut-out data; the others are unchanged. Her portrait and cut-in paintings still show the earlier design.
+
 ### Changed
 - The twenty stage fighters move more on the jointed arena. A painting in one piece used only to lean, bend at the waist and nod; now whatever stands out to either side of the trunk (arms, weapon, fans, wings) swings from the shoulders with the same joint that turns Momo's blade, the lower half strides with the foot joints, the trunk turns in depth, the chest breathes and loose ends trail the body. No fighter is named in code and no data changed: the weights come from where each point of the painting lies relative to its feet. Momo and Yuki are untouched.
 

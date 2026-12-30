@@ -45,7 +45,8 @@ export function planArena(fighters: Record<SideId, CharacterVisual>): ArenaPlan 
     if (!rig) return null;
     if (rig.key === CUTOUT_RIG) {
       if (!rig.cutout) return null;
-      planned[side] = { rig: rig.cutout.way === 'slash' ? 0 : 1, layers: rig.layers, relief: rig.relief, cutout: rig.cutout };
+      // A fighter drawn frame by frame shows its sheet of frames instead of its painting.
+      planned[side] = { rig: rig.cutout.way === 'slash' ? 0 : 1, layers: rig.cutout.frames?.sheet ?? rig.layers, relief: rig.relief, cutout: rig.cutout };
       continue;
     }
     const index = RIGS.get(rig.key);

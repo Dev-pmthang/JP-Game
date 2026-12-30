@@ -39,6 +39,35 @@ export interface OnePiece {
   foot: number;
   /** The seat it stands on: 0 left, 1 right. */
   side: number;
+  /** Set for a fighter drawn frame by frame; the texture is then its sheet of frames. */
+  frames?: FrameSheet;
+}
+
+/** Frames of a run and when each begins, as a share of the move from 0 to 1. */
+export interface FrameRun {
+  frames: number[];
+  at: number[];
+}
+
+/** A sheet of drawn poses, all on one canvas size, numbered row by row from the top left. */
+export interface FrameSheet {
+  /** Size of one frame in pixels. */
+  size: [number, number];
+  columns: number;
+  count: number;
+  /** Where the feet are in a frame, in pixels from its top left. */
+  origin: [number, number];
+  /** Height of the standing figure in pixels. */
+  height: number;
+  /** The frame shown standing still, after winning and after falling. */
+  stand: number;
+  cheer: number;
+  down: number;
+  attack: FrameRun;
+  /** Without these the skill plays the attack, the big moves play the skill, and a blow bends the standing frame. */
+  skill?: FrameRun;
+  ultimate?: FrameRun;
+  hit?: FrameRun;
 }
 
 export class Fighter {
