@@ -45,6 +45,12 @@ export function FightersPage() {
   const { config } = usePlayerData();
   const [chosenId, setChosenId] = useState(characters[0]?.id);
   const chosen = characters.find((character) => character.id === chosenId) ?? characters[0];
+  const trial = useRef<HTMLDivElement | null>(null);
+  // The list of fighters is below the stage: bring the stage back into view for the one just picked.
+  const choose = (id: string): void => {
+    setChosenId(id);
+    trial.current?.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
+  };
 
   if (!chosen) {
     return (
@@ -58,9 +64,19 @@ export function FightersPage() {
 
   return (
     <PageShell title={t.fighters.title} backTo="/" wide>
-      <p className="mb-4 text-slate-300">{t.fighters.intro}</p>
+      <p className="mb-3 text-slate-300">{t.fighters.intro}</p>
 
-      <div role="radiogroup" aria-label={t.fighters.choose} className="mb-5 flex flex-col gap-3">
+      {/* A new fighter gets a new stage and a clean slate. */}
+      <div ref={trial} className="scroll-mt-2" />
+      <MoveTrial
+        key={chosen.id}
+        fighter={chosen}
+        partner={partner}
+        specialEvery={config.damage.specialEvery}
+        ultimateEvery={config.damage.ultimateEvery}
+      />
+
+      <div role="radiogroup" aria-label={t.fighters.choose} className="mt-6 flex flex-col gap-3">
         {groupFighters(characters).map((group, index) => (
           <div key={index} className="flex flex-wrap items-center gap-2">
             {group.name && (
@@ -74,7 +90,7 @@ export function FightersPage() {
               type="button"
               role="radio"
               aria-checked={selected}
-              onClick={() => setChosenId(character.id)}
+              onClick={() => choose(character.id)}
               className={`panel flex min-h-14 items-center gap-3 rounded-xl py-2 pl-2 pr-4 text-left transition ${
                 selected ? 'ring-2 ring-neon-pink shadow-[0_0_24px_rgb(255_45_120/0.45)]' : 'ring-1 ring-white/10 hover:ring-white/40'
               }`}
@@ -90,15 +106,6 @@ export function FightersPage() {
           </div>
         ))}
       </div>
-
-      {/* A new fighter gets a new stage and a clean slate. */}
-      <MoveTrial
-        key={chosen.id}
-        fighter={chosen}
-        partner={partner}
-        specialEvery={config.damage.specialEvery}
-        ultimateEvery={config.damage.ultimateEvery}
-      />
     </PageShell>
   );
 }
@@ -191,8 +198,9 @@ function MoveTrial({ fighter, partner, specialEvery, ultimateEvery }: MoveTrialP
   };
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-      <div>
+    <div className="grid gap-4 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      {/* The stage stays in view while the list of moves scrolls, so a move is always seen being played. */}
+      <div className="sticky top-2 z-20 self-start">
         <div className="relative">
           <BattleStage
             left={fighter.visual}
@@ -206,14 +214,14 @@ function MoveTrial({ fighter, partner, specialEvery, ultimateEvery }: MoveTrialP
           />
           <SkillCallout callout={callout} fighters={{ left: fighter.visual, right: partner.visual }} />
         </div>
-        {fighter.description && <p className="mt-3 text-slate-300">{localize(fighter.description, language)}</p>}
+        {fighter.description && <p className="mt-2 hidden text-sm text-slate-300 md:block">{localize(fighter.description, language)}</p>}
       </div>
 
-      <section aria-labelledby="moves-heading" className="flex flex-col gap-3">
+      <section aria-labelledby="moves-heading" className="flex flex-col gap-2">
         <h2 id="moves-heading" className="text-lg font-bold uppercase tracking-widest text-neon-pink">
           {t.fighters.moves(name)}
         </h2>
-        <ul className="flex flex-col gap-3">
+        <ul className="flex flex-col gap-2">
           {fighter.skills.map((skill) => {
             const tier = tierOf(skill);
             const moveName = stripFurigana(localize(skill.name, language));
@@ -221,17 +229,20 @@ function MoveTrial({ fighter, partner, specialEvery, ultimateEvery }: MoveTrialP
               <li
                 key={skill.id}
                 data-tier={tier}
-                className={`panel rounded-xl p-4 ring-1 ${CARD_RING[tier]}`}
+                className={`panel flex items-center gap-3 rounded-xl px-3 py-2 ring-1 ${CARD_RING[tier]}`}
               >
-                <MoveName name={skill.name} badge={badgeText[tier]} kind={tier} />
-                <p className="mt-1 text-sm text-slate-300">
-                  {t.element[skill.element]}
-                  {tier !== 'finisher' && <> · {t.fighters.power(Number(skill.damageMultiplier.toFixed(2)))}</>}
-                </p>
-                <p className="text-sm text-slate-300">{when(skill)}</p>
+                <div className="min-w-0 flex-1">
+                  <MoveName name={skill.name} badge={badgeText[tier]} kind={tier} />
+                  <p className="text-sm text-slate-300">
+                    {t.element[skill.element]}
+                    {tier !== 'finisher' && <> · {t.fighters.power(Number(skill.damageMultiplier.toFixed(2)))}</>}
+                    {' · '}
+                    <span>{when(skill)}</span>
+                  </p>
+                </div>
                 <NeonButton
                   variant="secondary"
-                  className="mt-3"
+                  className="shrink-0"
                   disabled={!ready || busy}
                   onClick={() => tryMove(skill)}
                   aria-label={t.fighters.tryMove(moveName)}
@@ -245,6 +256,7 @@ function MoveTrial({ fighter, partner, specialEvery, ultimateEvery }: MoveTrialP
         <p className="min-h-5 text-sm text-slate-400" role="status">
           {ready ? '' : t.fighters.stageNeeded}
         </p>
+        {fighter.description && <p className="text-sm text-slate-300 md:hidden">{localize(fighter.description, language)}</p>}
       </section>
     </div>
   );
