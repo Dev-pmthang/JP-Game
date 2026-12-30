@@ -12,8 +12,7 @@ Cập nhật: 2026-12-30. File này để phiên làm việc sau nắm được 
 
 ## Đang tạm dừng: khung vẽ cho 19 nhân vật
 
-Còn thiếu: ren, tsuru, kagura, nami, kai, shizuku, ryujin, kuri, take, hotaru, kodama, hibiki, raika,
-enma, sora, fumi, kasumi, amaya.
+Còn thiếu: ren, tsuru, nami, shizuku, ryujin, take, raika, sora.
 
 Quy trình đã có sẵn:
 
