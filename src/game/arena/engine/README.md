@@ -17,5 +17,6 @@ the typed surface the rest of the game uses. ESLint skips this folder.
 Changes made here, compared with the source:
 
 - `paper.js`: a `flip` argument mirrors a fighter (scale, shadow, hair lag, lighting, weapon tip), so either fighter can stand on either side.
+- `paper.js`: a painting in one piece swings what stands out from its trunk, strides, breathes and turns in depth (`solo`), instead of only leaning.
 - `stage.js`: the layers are loaded from addresses given by the caller instead of `/art/`.
 - `mesh.js`: only the maths the four modules use.

@@ -2,6 +2,14 @@
 
 Newest first. Phase numbers follow `MASTER_IMPLEMENTATION.md`.
 
+## Unreleased
+
+### Changed
+- The twenty stage fighters move more on the jointed arena. A painting in one piece used only to lean, bend at the waist and nod; now whatever stands out to either side of the trunk (arms, weapon, fans, wings) swings from the shoulders with the same joint that turns Momo's blade, the lower half strides with the foot joints, the trunk turns in depth, the chest breathes and loose ends trail the body. No fighter is named in code and no data changed: the weights come from where each point of the painting lies relative to its feet. Momo and Yuki are untouched.
+
+### Notes
+- The painting is still one piece, so an arm cannot pass in front of the body, and a long weapon bends a little where it crosses from the swinging part to the still part.
+
 ## 1.6.0 — Background music and sound effects (2026-12-29)
 
 ### Added

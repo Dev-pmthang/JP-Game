@@ -50,12 +50,17 @@ const FRAG=`varying vec2 v,p;uniform sampler2D map;uniform vec2 px;uniform vec3 
  gl_FragColor=c;}`
 // Stage fighters are a single cut-out. It is laid into the same 1490-tall space as the originals, facing its opponent.
 function onePiece(d,img){const k=1490/(img.height-32),w=img.width*k,h=img.height*k,turn=d.face!==(d.side?-1:1),f=(turn?img.width-d.foot:d.foot)*k,b=16*k,face=d.side?-1:1
- return {S:{size:[w,h],body:[0,0,w,h,0,0],turn},R:{face,foot:[f,h-b],waist:[f,h*.46],neck:[f,h*.19],hand:[f,h*.40],cuffs:[[-9e3,-9e3]],tip:[f+face*w*.30,h*.34],hairRoot:[f,h*.12],hair:(x,y)=>smooth(h*.24,h*.17,y),
- cloth:(x,y)=>.42*smooth(0,300,Math.abs(x-f)-120)*smooth(h*.34,h*.62,y)*(1-smooth(h*.84,h*.93,y))}}}
+ return {S:{size:[w,h],body:[0,0,w,h,0,0],turn},R:{face,foot:[f,h-b],waist:[f,h*.46],neck:[f,h*.19],hand:[f,h*.40],cuffs:[[-9e3,-9e3]],tip:[f+face*w*.30,h*.34],hairRoot:[f,h*.12],solo:{h,f},hair:(x,y)=>smooth(h*.24,h*.17,y),
+ cloth:(x,y)=>.6*smooth(0,300,Math.abs(x-f)-120)*smooth(h*.34,h*.62,y)*(1-smooth(h*.84,h*.93,y))}}}
+// A painting in one piece has no cut limbs. Whatever stands out to either side of the trunk (arms, weapon, wings) swings from
+// the shoulders, the lower half strides, loose ends trail, and the trunk turns in depth. sw swing, fw 1 on the opponent's side, lg leg.
+function solo(R,x,y){const {h,f}=R.solo,d=(x-f)*R.face,a=Math.abs(d),low=smooth(h*.60,h*.78,y)*(1-smooth(h*.16,h*.26,a)),up=Math.max(smooth(h*.10,h*.20,y),smooth(h*.14,h*.22,a))
+ return {sw:smooth(h*.07,h*.15,a)*up*(1-low),fw:smooth(-h*.03,h*.03,d),lg:smooth(h*.56,h*.92,y)*(1-smooth(h*.16,h*.26,a)),hs:smooth(h*.06,h*.18,a)*(1-smooth(h*.28,h*.42,y))*(d<0?.5:.18)}}
+const STILL={br:0,sw:0,tw:0}
 export class Fighter{
  // flip: -1 mirrors a painting that was drawn facing the other way, so either fighter can stand on either side.
  constructor(scene,i,map,relief,design,flip=1){this.flip=flip
- const one=design&&onePiece(design,map.image),S=one?one.S:SHEET[i],R=one?one.R:RIG[i];if(one)i=design.way==='slash'?0:1;this.i=i;this.one=!!one;this.r=R;this.s=R.face;this.p={...Z};this.q={...Z};this.lag=[0,0,0,0];this.trail=[];this.last=null;this.warp=0
+ const one=design&&onePiece(design,map.image),S=one?one.S:SHEET[i],R=one?one.R:RIG[i];if(one)i=design.way==='slash'?0:1;this.i=i;this.one=!!one;this.ph=one?design.foot*.013+design.side*2.1:0;this.r=R;this.s=R.face;this.p={...Z};this.q={...Z};this.lag=[0,0,0,0];this.trail=[];this.last=null;this.warp=0
  const pos=[],uv=[],idx=[];this.v=[]
  // Bent sleeves first, body behind them, the rigid weapon with both fists on top.
  for(const [part,nx,ny] of one?[['body',30,44]]:[['body',30,44],['arm',14,10],['tool',10,14]]){const [x0,y0,x1,y1,sx,sy]=S[part],o=this.v.length,m=one?0:part==='body'?18:3
@@ -63,7 +68,7 @@ export class Fighter{
  const near=Math.min(...R.cuffs.map(c=>Math.hypot(x-c[0],y-c[1]))),arm=part==='tool'?1:part==='arm'?smooth(18,92,near):0,hair=part==='body'?R.hair(x,y):0,yy=y+(R.hand[1]-y)*arm
  const head=part==='body'?Math.max(hair,1-smooth(R.neck[1]-45,R.neck[1]+45,y)):0
  this.v.push({x,y,arm,head,tor:Math.max(hair,1-smooth(R.waist[1]-175,R.waist[1]+175,yy)),hip:1-smooth(R.waist[1]+90,R.foot[1]-150,yy),
- hs:part==='body'?head*Math.pow(sat((Math.hypot(x-R.hairRoot[0],y-R.hairRoot[1])-130)/430),1.25)*sat(((R.hairRoot[0]-x)*R.face+40)/160):0,cs:part==='body'?R.cloth(x,y)*(1-hair):0,...(R.legs&&part==='body'?{side:x>515?0:1,leg:smooth(862,965,y)*(1-smooth(20,110,Math.abs(x-515)-(150+Math.max(0,y-900)*.30))*(1-smooth(1130,1210,y))),knee:smooth(1035,1155,y),ankle:smooth(1365,1440,y)}:{})})}
+ hs:part==='body'?head*Math.pow(sat((Math.hypot(x-R.hairRoot[0],y-R.hairRoot[1])-130)/430),1.25)*sat(((R.hairRoot[0]-x)*R.face+40)/160):0,cs:part==='body'?R.cloth(x,y)*(1-hair):0,...(R.legs&&part==='body'?{side:x>515?0:1,leg:smooth(862,965,y)*(1-smooth(20,110,Math.abs(x-515)-(150+Math.max(0,y-900)*.30))*(1-smooth(1130,1210,y))),knee:smooth(1035,1155,y),ankle:smooth(1365,1440,y)}:{}),...(one&&part==='body'?solo(R,x,y):{})})}
  // Volume: the trunk bulges towards the viewer, hair and hems fall back, arms and weapon are carried in front.
  for(let k=o;k<this.v.length;k++){const w=this.v[k],c=R.waist[0]+(R.neck[0]-R.waist[0])*sat((R.waist[1]-w.y)/(R.waist[1]-R.neck[1]));w.z=part==='body'?.34*Math.sqrt(Math.max(0,1-((w.x-c)/330)**2))-.42*w.hs-.34*w.cs-(w.leg?(w.side?.16:-.10)*w.leg:0):part==='arm'?.40:.50}
  for(let b=0;b<ny;b++)for(let a=0;a<nx;a++){const n=o+b*(nx+1)+a;idx.push(n,n+nx+1,n+1,n+1,n+nx+1,n+nx+2)}}
@@ -77,12 +82,13 @@ export class Fighter{
  const p=this.p,c=CLIP[this.i][name];c?pose(c,t,p):Object.assign(p,Z);const h=this.h??={...Z};if(hurt!=null&&name!=='Defeat'){
  // Repeated blows overlap, so the reaction eases from one to the next.
  pose(CLIP[this.i].Hit,hurt,this.q);const e=1-Math.exp(-dt*55);for(const k of K){h[k]+=(this.q[k]-h[k])*e;p[k]+=h[k]*(c?.6:1)}}else Object.assign(h,Z)
- const L=this.calm=(this.calm??1)+((c?.45:1)-(this.calm??1))*(1-Math.exp(-dt*6));p.tor+=.014*sin(time*2.0+this.i)*L;p.head+=.018*sin(time*1.3+this.i*2)*L;p.hy+=(5*sin(time*2.0+this.i)-5)*L;p.ar+=.022*sin(time*2.0+1.1+this.i)*L;p.ay+=4*sin(time*2.0+.6+this.i)*L
+ const L=this.calm=(this.calm??1)+((c?.45:1)-(this.calm??1))*(1-Math.exp(-dt*6));p.tor+=.014*sin(time*2.0+this.i)*L;p.head+=.018*sin(time*1.3+this.i*2)*L;p.hy+=(5*sin(time*2.0+this.i)-5)*L;p.ar+=.022*sin(time*2.0+1.1+this.i)*L;p.ay+=4*sin(time*2.0+.6+this.i)*L;if(this.one)p.head+=.025*sin(time*.9+this.ph)*L
  // Weight drifts from foot to foot, with the shoulders answering.
  const w=sin(time*.95+this.i*1.7)*L;p.hx+=8*w;p.lean-=.006*w;p.tor+=.010*sin(time*.95+this.i*1.7-.7)*L
  // A new clip starts from wherever the body is: the gap closes over a quarter second instead of snapping.
  const o=this.off??={...Z},was=this.was;if(was&&(name!==this.clip||t<this.clock-.2)){for(const k of K)o[k]=k==='go'||k==='fade'||k==='glow'?0:was[k]-p[k];this.age=0;this.fresh=true}this.clip=name;this.clock=t
  this.age=(this.age??1)+dt;const e=1-smooth(0,.28,this.age);if(e>0)for(const k of K)p[k]+=o[k]*e;this.was=Object.assign(was||{},p)
+ if(this.one){const g=this.g??={},f=this.ph;g.br=sin(time*1.7+f);g.sw=p.ar*.45+.05*sin(time*1.3+f+1)*L;g.tw=p.ar*.32+p.tor*.5+.16*sin(time*.62+f)*L}
  this.time=time;this.legs=this.r.legs?.map(l=>this.leg(l));this.flash=hurt!=null?.85*sat(1-Math.abs(hurt-.59)/.05):0;return this}
  leg(l){
  const {p,s,r}=this,f=l.side>0,rot=(x,y,a,ox,oy)=>{const c=cos(a*s),d=sin(a*s);return [ox+(x-ox)*c-(y-oy)*d,oy+(x-ox)*d+(y-oy)*c]},air=sat(p.y/.3)*.6
@@ -93,18 +99,22 @@ export class Fighter{
  const ang=(a,b)=>Math.atan2(b[1]-a[1],b[0]-a[0]),wrap=x=>Math.atan2(sin(x),cos(x));return {H,N,F,kt:dist(H,N)/a,kn:dist(N,F)/b,t:wrap(ang(H,N)-ang(l.hip,l.knee)),n:wrap(ang(N,F)-ang(l.knee,l.foot)),f:(f?p.fr:p.br)*s}}
  // Painting pixels to local units, with x towards the viewer's right and the feet at the origin.
  warpPoint(v,out,n){
- const {p,r,s,time:t,lag:l}=this;let x=v.x,y=v.y,X,Y,c,d
+ const {p,r,s,time:t,lag:l}=this,g=this.g||STILL,o=r.solo;let x=v.x,y=v.y,X,Y,c,d,zt=0
  const turn=(ox,oy,a)=>{c=cos(a*s);d=sin(a*s);X=x-ox;Y=y-oy;x=ox+X*c-Y*d;y=oy+X*d+Y*c}
  if(v.arm){const w=v.arm;turn(r.hand[0],r.hand[1],p.ar*w);x+=p.ax*s*w;y-=p.ay*w}
+ if(v.sw){const near=v.fw>.5;turn(o.f+(near?s:-s)*o.h*.06,o.h*.21,g.sw*(near?1:.3)*v.sw)}
  if(v.hs){const w=v.hs,f=t*2.5-w*4.6;y+=w*(30*sin(f)+12*sin(f*1.9+v.y*.012))+w*l[1]*150;x+=w*9*sin(f*.8+1)-w*l[0]*230}
  if(v.cs){const w=v.cs,f=t*2.1-w*3.4+v.x*.004;y+=w*(17*sin(f)+7*sin(f*2.1))+w*l[3]*120;x+=w*(15*sin(f*.9+.7))-w*l[2]*190}
  if(v.head)turn(r.neck[0],r.neck[1],p.head*v.head)
  if(v.tor)turn(r.waist[0],r.waist[1],p.tor*v.tor)
  x+=p.hx*s*v.hip;y-=p.hy*v.hip
+ if(o){const b=g.br*v.tor,a=g.tw*v.tor,D=(x-o.f-p.hx*s*v.hip)*s,Z=(v.z||0)/UNIT;y-=6*b;x+=(x-o.f)*.014*b
+ if(v.lg){const k=v.lg*.45,w=v.fw;x+=(p.fx*w+p.bx*(1-w))*s*k;y-=(p.fy*w+p.by*(1-w))*k}
+ if(a){c=cos(a);d=sin(a);x+=s*(D*(c-1)+Z*d);zt=Z*UNIT*(c-1)-D*d*UNIT}}
  if(p.st){const m=r.waist;x=m[0]+(x-m[0])*(1+p.st);y=r.foot[1]+(y-r.foot[1])*(1-p.st*.45)}
  turn(r.foot[0],r.foot[1],p.lean)
  if(v.leg){const l=this.r.legs[v.side],g=this.legs[v.side],to=(a,b,t,k)=>{const c=cos(t)*k,d=sin(t)*k,x=v.x-a[0],y=v.y-a[1];return [b[0]+x*c-y*d,b[1]+x*d+y*c]},T=to(l.hip,g.H,g.t,g.kt),S=to(l.knee,g.N,g.n,g.kn),B=to(l.foot,g.F,g.f,1),k=v.knee,q=v.ankle,m=v.leg;for(let i=0;i<2;i++)T[i]+=(S[i]-T[i])*k+(B[i]-S[i])*k*q;x+=(T[0]-x)*m;y+=(T[1]-y)*m}
- out[n]=(x-r.foot[0])*UNIT;out[n+1]=(r.foot[1]-y)*UNIT+p.y;out[n+2]=v.z||0}
+ out[n]=(x-r.foot[0])*UNIT;out[n+1]=(r.foot[1]-y)*UNIT+p.y;out[n+2]=(v.z||0)+zt}
  // x: stage position, z: size, yaw: how far the card turns to face the camera.
  place(x,z,yaw,dt,lite){
  // Cut short mid-dash, the body glides home; a finisher's long run is hidden by a camera cut instead.
