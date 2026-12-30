@@ -5,7 +5,8 @@
     python build_character.py <id> --no-game    build the files but leave the game alone
 
 A sheet is a picture of poses on a flat dark ground, in rows; the figures must not touch each other.
-`rows.json` names the rows of every sheet, top to bottom, and null skips a row:
+`rows.json` names the rows of every sheet, top to bottom, and null skips a row ("darkClothes": true is for a
+fighter whose clothes are as dark as the ground; "shift": {"attack": [0, -40, ...]} moves single frames sideways):
 
     { "sheets": [ { "file": "a.png", "rows": ["attack", "skill", "hit"] },
                   { "file": "b.png", "rows": [null, null, "ultimate", null] } ] }
@@ -59,7 +60,7 @@ def find(sheet_path):
     return pixels, ground, diff, labels, [sorted(row["boxes"], key=lambda b: b[2]) for row in rows]
 
 
-def cut(pixels, ground, diff, labels, box):
+def cut(pixels, ground, diff, labels, box, dark_clothes=False):
     """One figure with a real alpha channel, where its body stands and where its feet are."""
     y0, y1, x0, x1, label = box
     pad = 10
@@ -68,13 +69,25 @@ def cut(pixels, ground, diff, labels, box):
     own = ni.binary_dilation(labels[y0:y1, x0:x1] == label, iterations=4)
     # Only what can be reached from outside without crossing something solid may turn transparent: the
     # ground, the glows that fade into it, and pockets of ground shut in by a sleeve or a weapon.
-    reach, _ = ni.label(d < HIGH)
+    if dark_clothes:
+        # Clothes as dark as the ground: the drawn outline, darker than the ground, also shuts the body in,
+        # and inside it only a flat patch is taken for ground.
+        outline = (ground - rgb).max(axis=2) > 10
+        reach, _ = ni.label(~ni.binary_closing((d >= HIGH) | outline, iterations=2) & (d < HIGH))
+    else:
+        reach, _ = ni.label(d < HIGH)
     edge = np.unique(np.concatenate([reach[0], reach[-1], reach[:, 0], reach[:, -1]]))
     keep = set(edge[edge > 0].tolist())
     pockets, n = ni.label(d < 14)
     sizes = ni.sum(np.ones_like(pockets), pockets, range(1, n + 1))
-    for index in np.nonzero(sizes >= 150)[0]:
+    for index in np.nonzero(sizes >= 150)[0] if not dark_clothes else []:
         keep.update(np.unique(reach[pockets == index + 1]).tolist())
+    if dark_clothes:
+        # Shut-in ground is flat through and through; cloth, however dark, is not.
+        flat, n = ni.label(ni.binary_erosion(d < 5, iterations=3))
+        sizes = ni.sum(np.ones_like(flat), flat, range(1, n + 1))
+        for index in np.nonzero(sizes >= 120)[0]:
+            keep.update(np.unique(reach[flat == index + 1]).tolist())
     keep.discard(0)
     soft = np.isin(reach, list(keep))
     alpha = np.ones(d.shape, np.float32)
@@ -138,7 +151,11 @@ def main():
         pixels, ground, diff, labels, rows = find(os.path.join(sprites, sheet["file"]))
         if len(rows) != len(sheet["rows"]):
             raise SystemExit(f"{sheet['file']}: {len(rows)} rows found, {len(sheet['rows'])} named")
-        kept = [(name, [cut(pixels, ground, diff, labels, box) for box in row]) for name, row in zip(sheet["rows"], rows) if name]
+        kept = [(name, [cut(pixels, ground, diff, labels, box, config.get("darkClothes", False)) for box in row]) for name, row in zip(sheet["rows"], rows) if name]
+        for name, figures in kept:
+            # "shift": how far right of the found middle the body really stands, per frame, in sheet pixels.
+            for figure, shift in zip(figures, config.get("shift", {}).get(name, [])):
+                figure["centre"] += shift
         if not kept:
             continue
         # The standing figure at the end of this sheet's first row sets the sheet's size against the first sheet.

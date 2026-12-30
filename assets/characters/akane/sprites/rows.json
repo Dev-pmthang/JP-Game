@@ -1,0 +1,16 @@
+{
+  "sheets": [
+    { "file": "akane_sheet_1_attack_skill_ultimate.png", "rows": ["attack", "skill", "ultimate", null] }
+  ],
+  "darkClothes": true,
+  "shift": {
+    "attack": [0, -72, -130, 0, -66],
+    "skill": [-92, 28, -60, -112, -52],
+    "ultimate": [0, 0, -92, -132, 0]
+  },
+  "durationsMs": {
+    "attack": [120, 80, 150, 130, 170],
+    "skill": [140, 170, 110, 320, 240],
+    "ultimate": [320, 220, 200, 460, 300]
+  }
+}

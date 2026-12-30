@@ -1928,13 +1928,78 @@
         "cutout": {
           "way": "slash",
           "foot": 354,
-          "facing": "left",
+          "facing": "right",
           "shape": "rise",
           "bit": "ember",
           "colours": [
             "#e2470d",
             "#ffcf6b"
-          ]
+          ],
+          "frames": {
+            "sheet": "characters/akane/frames.webp",
+            "size": [
+              632,
+              432
+            ],
+            "columns": 6,
+            "count": 15,
+            "origin": [
+              241,
+              362
+            ],
+            "height": 296,
+            "stand": 4,
+            "cheer": 12,
+            "down": 4,
+            "attack": {
+              "frames": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "at": [
+                0.03,
+                0.195,
+                0.36,
+                0.57,
+                0.78
+              ]
+            },
+            "skill": {
+              "frames": [
+                5,
+                6,
+                7,
+                8,
+                9
+              ],
+              "at": [
+                0.03,
+                0.195,
+                0.36,
+                0.57,
+                0.78
+              ]
+            },
+            "ultimate": {
+              "frames": [
+                10,
+                11,
+                12,
+                13,
+                14
+              ],
+              "at": [
+                0.03,
+                0.195,
+                0.36,
+                0.57,
+                0.78
+              ]
+            }
+          }
         }
       },
       "cutIns": {

@@ -7,11 +7,12 @@ Cập nhật: 2026-12-30. File này để phiên làm việc sau nắm được 
 - Game chạy tại <https://dev-pmthang.github.io/JP-Game/>, tự triển khai khi đẩy lên `main`.
 - 22 nhân vật chơi được. Momo và Yuki dùng rig khớp; 20 nhân vật còn lại là tranh một mảnh được bẻ cong.
 - **Hana** là nhân vật đầu tiên dùng khung vẽ từng tư thế (22 khung: ra đòn, kỹ năng, tối thượng, chịu đòn).
-- **Việc dựng nhân vật đang tạm dừng** theo yêu cầu, ở bước tạo bảng ảnh cho 19 nhân vật còn lại.
+- **Akane** là nhân vật thứ hai (15 khung: ra đòn, kỹ năng, tối thượng; chưa có khung chịu đòn vì bảng ảnh vẽ đối thủ ở hàng đó). Quần áo trùng màu nền nên `rows.json` của cô dùng `"darkClothes": true` và `"shift"`.
+- **Dựng nhân vật làm theo từng bảng ảnh** bạn tạo tay trong Gemini; còn 18 nhân vật chưa có bảng.
 
 ## Đang tạm dừng: khung vẽ cho 19 nhân vật
 
-Còn thiếu: ren, tsuru, kagura, nami, kai, shizuku, ryujin, kuri, take, hotaru, kodama, akane, hibiki, raika,
+Còn thiếu: ren, tsuru, kagura, nami, kai, shizuku, ryujin, kuri, take, hotaru, kodama, hibiki, raika,
 enma, sora, fumi, kasumi, amaya.
 
 Quy trình đã có sẵn:
